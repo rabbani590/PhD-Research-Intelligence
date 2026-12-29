@@ -1,0 +1,14 @@
+id: systematic-review
+title: Systematic or scoping review
+description: Protocol-led review with PRISMA-style records.
+steps:
+  - {id: protocol, title: Write the review protocol, skill: 02-literature-review, produces: [review_protocol], gate: researcher}
+  - {id: search, title: Run and record searches, skill: 02-literature-review, requires: [review_protocol], produces: [search_log, records]}
+  - {id: dedupe, title: Remove duplicates, skill: 02-literature-review, requires: [records], produces: [unique_records]}
+  - {id: screen, title: Screen titles and abstracts then full texts, skill: 02-literature-review, requires: [unique_records], produces: [screening_log], gate: researcher}
+  - {id: extract, title: Extract data from included papers, skill: 03-paper-analysis, requires: [screening_log], produces: [literature_matrix]}
+  - {id: appraise, title: Appraise quality, skill: 03-paper-analysis, requires: [literature_matrix], produces: [quality_appraisal]}
+  - {id: synthesise, title: Synthesise findings, skill: 02-literature-review, requires: [literature_matrix, quality_appraisal], produces: [synthesis, gap_analysis]}
+  - {id: flow, title: Draw the flow diagram, skill: 08-research-visualization, requires: [screening_log], produces: [prisma_diagram]}
+  - {id: write, title: Write the review, skill: 06-academic-writing, requires: [synthesis], produces: [manuscript]}
+  - {id: references, title: Verify references, skill: 07-citation-manager, requires: [manuscript], produces: [reference_audit]}

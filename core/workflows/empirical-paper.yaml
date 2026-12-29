@@ -1,0 +1,11 @@
+id: empirical-paper
+title: Paper from completed data
+description: From a dataset to a submitted manuscript.
+steps:
+  - {id: profile, title: Profile and clean the data, skill: 05-statistical-analysis, produces: [data_profile]}
+  - {id: plan, title: Fix the analysis plan before testing, skill: 05-statistical-analysis, requires: [data_profile], produces: [analysis_plan], gate: researcher}
+  - {id: analyse, title: Run the planned analysis, skill: 05-statistical-analysis, requires: [analysis_plan], produces: [analysis_record]}
+  - {id: figures, title: Prepare figures, skill: 08-research-visualization, requires: [analysis_record], produces: [figures]}
+  - {id: write, title: Write the manuscript, skill: 06-academic-writing, requires: [analysis_record], produces: [manuscript]}
+  - {id: references, title: Verify references, skill: 07-citation-manager, requires: [manuscript], produces: [reference_audit]}
+  - {id: journal, title: Choose and check the journal, skill: 10-journal-publication, requires: [manuscript], produces: [journal_shortlist], gate: researcher}

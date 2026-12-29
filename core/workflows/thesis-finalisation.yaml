@@ -1,0 +1,9 @@
+id: thesis-finalisation
+title: Thesis finalisation and viva
+description: From full draft to defence.
+steps:
+  - {id: check, title: Run consistency checks, skill: 09-thesis-development, produces: [consistency_report]}
+  - {id: references, title: Verify references, skill: 07-citation-manager, produces: [reference_audit]}
+  - {id: supervisor, title: Supervisor review, skill: 12-supervisor-assistant, requires: [consistency_report], produces: [supervisor_feedback], gate: document}
+  - {id: revise, title: Revise and recheck, skill: 09-thesis-development, requires: [supervisor_feedback, reference_audit], produces: [final_thesis], gate: researcher}
+  - {id: viva, title: Prepare for the viva, skill: 11-viva-preparation, requires: [final_thesis], produces: [viva_pack]}
