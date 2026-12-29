@@ -25,7 +25,7 @@ Date: 29 December 2026. **This audit was done by the same assistant that built t
 | Run | Result |
 |---|---|
 | Automated tests, development machine (Linux, Python 3.13, with Tesseract and R) | 267 passed, including 64 benchmark scenarios |
-| Automated tests, GitHub Actions (Windows and Linux, Python 3.10 and 3.13) | @@CI@@ |
+| Automated tests, GitHub Actions (Windows and Linux, Python 3.10 and 3.13) | All four combinations passed. Windows skips the tests that need R or Tesseract when they are absent |
 | Live requests from GitHub Actions | 9 of 10 passed. Semantic Scholar refused the request because of its shared limit |
 | `claude plugin validate --strict` | Passed for the plugin and marketplace |
 | Install from the marketplace into a clean Claude configuration | Passed: 12 skills and 1 server found |
