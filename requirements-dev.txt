@@ -2,3 +2,4 @@
 pytest>=8
 pytest-xdist>=3
 reportlab>=4
+pypdf>=4

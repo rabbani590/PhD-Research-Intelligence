@@ -22,8 +22,8 @@ def expect(got, want):
 
 def found(source):
     r = search_papers("molecular structure of nucleic acids", source, 3)
-    items = r.get("results") or r.get("records") or []
-    if not items or not items[0].get("title"):
+    items = r["papers"]
+    if not items or not items[0].get("title") or not any(i.get("year") for i in items):
         raise AssertionError(f"no usable records: {str(r)[:300]}")
 
 
@@ -40,16 +40,20 @@ CHECKS = {
     "semantic_scholar: search": lambda: found("semantic_scholar"),
 }
 
-failed = 0
+failed = limited = 0
 for name, fn in CHECKS.items():
     try:
         fn()
         print(f"PASS  {name}")
     except PhdriError as exc:
+        if exc.code == "rate_limited":  # expected at times for keyless use; says nothing about the code
+            limited += 1
+            print(f"LIMIT {name}: {exc.message}")
+            continue
         failed += 1
         print(f"FAIL  {name}: {exc.code}: {exc.message}")
     except Exception as exc:
         failed += 1
         print(f"FAIL  {name}: {type(exc).__name__}: {str(exc)[:300]}")
-print(f"{len(CHECKS) - failed} of {len(CHECKS)} live checks passed")
+print(f"{len(CHECKS) - failed - limited} of {len(CHECKS)} live checks passed, {limited} rate limited")
 raise SystemExit(bool(failed))

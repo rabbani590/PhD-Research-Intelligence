@@ -42,7 +42,7 @@ def parse(xml: str) -> list[dict]:
         kinds = {k.text for k in a.iterfind("PublicationTypeList/PublicationType")}
         pmid = c.findtext("PMID")
         out.append(http.paper("pubmed", id=f"PMID:{pmid}", title=(_all_text(a.find("ArticleTitle")) or "").rstrip(".") or None, authors=authors,
-                              year=http.year_of(_all_text(pub)), container=j.findtext("Title") if j is not None else None,
+                              year=http.year_of((pub.findtext("Year") or pub.findtext("MedlineDate")) if pub is not None else None), container=j.findtext("Title") if j is not None else None,
                               volume=j.findtext("JournalIssue/Volume") if j is not None else None, issue=j.findtext("JournalIssue/Issue") if j is not None else None,
                               pages=a.findtext("Pagination/MedlinePgn"), doi=normalise_doi(doi), url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
                               abstract=" ".join(parts) or None, retracted=True if "Retracted Publication" in kinds else None))

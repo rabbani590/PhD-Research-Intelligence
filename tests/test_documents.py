@@ -191,3 +191,23 @@ def test_formula_injection(tmp_path):
     assert wb.active["A2"].data_type == "s" and wb.active["A2"].value.startswith("'=")
     text = write_table(rows, tmp_path / "m.csv").read_text(encoding="utf-8-sig")
     assert "'=HYPERLINK" in text and "'@SUM" in text and ",-0.45," in text
+
+
+def test_two_column_qualitative_paper(tmp_path):
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph
+
+    from phdri.papers import analyse
+
+    f, s = tmp_path / "q.pdf", getSampleStyleSheet()
+    d = BaseDocTemplate(str(f))
+    d.addPageTemplates(PageTemplate(id="t", frames=[Frame(40, 60, 240, 720, id="a"), Frame(310, 60, 240, 720, id="b")]))
+    d.build([Paragraph(t, s[k]) for t, k in [
+        ("Urban Heat and Informal Work: An Interview Study", "Title"), ("Abstract", "Heading2"),
+        ("We interviewed 31 street vendors in two cities. Reflexive thematic analysis identified three themes.", "BodyText"),
+        ("1 Methodology", "Heading2"), ("Vendors were sampled purposively. " * 60, "BodyText"),
+        ("2 Findings", "Heading2"), ("Vendors described rest as a cost. " * 90, "BodyText")]])
+    r = analyse(f)
+    assert r["title"] == "Urban Heat and Informal Work: An Interview Study"
+    assert r["sample_sizes"][0]["n"] == 31 and "vendors" in r["sample_sizes"][0]["unit"]
+    assert r["designs"][0]["design"] == "thematic analysis" and "three themes" in r["results"][0]["text"]

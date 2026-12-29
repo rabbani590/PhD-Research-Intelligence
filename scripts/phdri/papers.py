@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from .common import PhdriError, check_path
+from .common import PhdriError, check_path, need
 from .documents import SUPPORTED, load
 
 SECTIONS = {
@@ -48,7 +48,8 @@ _LIMIT = re.compile(r"limitations?\b|\bshortcoming|threats? to validity|caution 
                     r"\bdid not (?:control|account|consider|measure)|future (?:work|research|studies) (?:should|could|will|may|is needed)", re.I)
 _CONTRIB = re.compile(r"\b(?:we|this (?:paper|study|article|work|thesis)|the (?:main|key) contributions?)\b[^.]{0,60}\b(?:propos\w+|introduc\w+|"
                       r"present\w*|contribut\w+|develop\w*|demonstrat\w+|show\w*|provid\w+|argu\w+)\b", re.I)
-_RESULT = re.compile(r"\bp\s*[<=>≤]\s*0?\.\d+|\b\d+(?:\.\d+)?\s?%|95\s?% CI|\b(?:r|β|OR|HR|RR|F1|AUC|R2|R²|d)\s*=\s*-?\d|significant(?:ly)?", re.I)
+_RESULT = re.compile(r"\bp\s*[<=>≤]\s*0?\.\d+|\b\d+(?:\.\d+)?\s?%|95\s?% CI|\b(?:r|β|OR|HR|RR|F1|AUC|R2|R²|d)\s*=\s*-?\d|significant(?:ly)?"
+                     r"|\bwe (?:find|found)\b|\b(?:identified|revealed|yielded) (?:\w+ ){0,2}themes\b|\bthemes? (?:\w+ ){0,3}(?:emerged|identified|developed)", re.I)
 _DATASET = re.compile(r"(?:\b(?:the\s+)?((?:[A-Z][\w-]+\s?){1,5})\s+(?:data ?set|corpus|database|cohort|benchmark)\b)|(?:data ?sets?\s*(?:used|:)[^.]{0,120})")
 _DATAURL = re.compile(r"(?:https?://)?(?:www\.)?(?:zenodo\.org|figshare\.com|osf\.io|github\.com|kaggle\.com|datadryad\.org|huggingface\.co|dataverse\.\w+)/[^\s)\],;]+", re.I)
 _DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>]+", re.I)
@@ -105,13 +106,32 @@ def _hits(secs: dict, names: list[str], rx, limit: int = 6) -> list[dict]:
     return out
 
 
-def _title(doc: dict, secs: dict) -> str | None:
+def _largest_text(path) -> str | None:
+    """The largest type in the upper part of page 1 is usually the title, even when it spans several lines."""
+    try:
+        pdfplumber = need("pdfplumber")
+        with pdfplumber.open(path) as pdf:
+            page = pdf.pages[0]
+            words = [w for w in page.extract_words(extra_attrs=["size"]) if w["top"] < page.height * .6 and any(c.isalpha() for c in w["text"])]
+    except Exception:  # a layout failure only costs this hint
+        return None
+    for size in sorted({round(w["size"], 1) for w in words}, reverse=True)[:3]:
+        line = " ".join(w["text"] for w in words if abs(w["size"] - size) < .3)
+        if 3 <= len(line.split()) <= 40 and len(line) > 15:
+            others = [w["size"] for w in words if w["size"] < size - .3]
+            return line if others else None
+    return None
+
+
+def _title(doc: dict, secs: dict, path=None) -> str | None:
     front = [l.strip() for _, l in secs["front"] if l.strip()]
     skip = re.compile(r"^(?:arxiv|doi|https?:|vol|issn|journal|received|accepted|©|copyright|original (?:article|research)|research article|\d+$)|@", re.I)
     lines = [l.lstrip("# ") for l in front[:15] if not skip.search(l) and len(l) > 8]
     meta = (doc["metadata"].get("Title") or "").strip()
     if len(meta) > 15 and not re.search(r"\.(docx?|pdf|tex|indd)$|^untitled|^microsoft word", meta, re.I):
         return meta
+    if doc["type"] == "pdf" and path and (big := _largest_text(path)):
+        return big[:300]
     if not lines:
         return None
     title = lines[0]
@@ -138,21 +158,23 @@ def analyse(path, ocr: str = "auto", lang: str = "eng") -> dict:
     designs.sort(key=lambda d: -d["mentions"])
     sizes, seen = [], set()
     rx_n = re.compile(r"\b[nN]\s*=\s*(\d[\d,]*)|\b(\d[\d,]*)\s+(?:adult |female |male |healthy |eligible )?(participants|patients|respondents|subjects|students|interviews|interviewees|"
-                      r"samples|firms|images|records|households|teachers|studies)\b")
+                      r"samples|firms|images|records|households|teachers|studies)\b"
+                      r"|\b(?:interviewed|surveyed|recruited|enrolled|sampled)\s+(?:a total of\s+)?(\d[\d,]*)\s+([a-z-]+(?:\s+[a-z-]+)?)")
     for k in [x for x in ("abstract", "methods", "results") if x in secs] or body:
         for page, line in secs[k]:
             for m in rx_n.finditer(line):
-                value = int((m[1] or m[2]).replace(",", ""))
-                if value > 1 and (value, m[3]) not in seen:
-                    seen.add((value, m[3]))
-                    sizes.append({"n": value, "unit": m[3], "page": page, "section": k})
+                value = int((m[1] or m[2] or m[4]).replace(",", ""))
+                unit = m[3] or m[5]
+                if value > 1 and (value, unit) not in seen:
+                    seen.add((value, unit))
+                    sizes.append({"n": value, "unit": unit, "page": page, "section": k})
     dois = [d.rstrip(".,;)]") for d in _DOI.findall(_text(secs["front"]) + " " + (abstract or "") + " " + (doc["metadata"].get("Subject") or ""))]
     urls = sorted(set(u.rstrip(".") for u in _DATAURL.findall(whole)))
     datasets = [h for h in _hits(secs, body, _DATASET, 6)]
     methods = _text(secs.get("methods", []))
     ref_lines = _text(secs.get("references", []))
     record = {
-        "file": doc["file"], "sha256": doc["sha256"], "title": _title(doc, secs), "doi": dois[0] if dois else None,
+        "file": doc["file"], "sha256": doc["sha256"], "title": _title(doc, secs, check_path(path)), "doi": dois[0] if dois else None,
         "abstract": abstract, "designs": designs[:5], "sample_sizes": sizes[:10],
         "methods_excerpt": methods[:1500] or None, "datasets": datasets, "data_links": urls,
         "results": _hits(secs, ["abstract", "results", "conclusion"], _RESULT, 8),

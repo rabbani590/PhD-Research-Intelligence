@@ -302,3 +302,14 @@ def test_mcp_config():
     cfg = json.loads((ROOT / ".mcp.json").read_text())["mcpServers"]["phd-research"]
     assert cfg["args"] == ["${CLAUDE_PLUGIN_ROOT}/integrations/mcp_server.py"]
     assert all(v == "1" or v == f"${{{k}:-}}" for k, v in cfg["env"].items())
+
+
+def test_pubmed_year_in_compact_xml():
+    """Real replies put no space between date parts; found by the live check."""
+    from integrations.pubmed import parse
+
+    x = ("<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>1</PMID><Article><Journal><JournalIssue><PubDate>{}</PubDate></JournalIssue><Title>J</Title></Journal>"
+         "<ArticleTitle>T.</ArticleTitle></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>")
+    assert parse(x.format("<Year>1953</Year><Month>Apr</Month><Day>25</Day>"))[0]["year"] == 1953
+    assert parse(x.format("<MedlineDate>1998 Dec-1999 Jan</MedlineDate>"))[0]["year"] == 1998
+    assert parse(x.format(""))[0]["year"] is None
