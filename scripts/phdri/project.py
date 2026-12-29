@@ -81,6 +81,15 @@ def show(folder, role) -> dict:
     return out
 
 
+def _privacy(data, kind):
+    """Accept "private": true/false as a plain way to set a note's visibility."""
+    if "private" not in data:
+        return data
+    if kind != "note" or not isinstance(data["private"], bool):
+        raise PhdriError("invalid_input", "'private' is for notes only, and must be true or false.", "Everything except a private note is visible to the supervisor.")
+    return {**{k: v for k, v in data.items() if k != "private"}, "visibility": "private" if data["private"] else "shared"}
+
+
 def add(folder, role, type, data) -> dict:
     if type not in set().union(*ADD.values()):
         raise PhdriError("invalid_input", f"Unknown item type '{type}'.", "Use: " + ", ".join(sorted(set().union(*ADD.values()))))
@@ -90,6 +99,7 @@ def add(folder, role, type, data) -> dict:
         raise PhdriError("invalid_input", "Item data must be a JSON object.")
     if set(data) & FIXED:
         raise PhdriError("invalid_input", f"These fields are set automatically: {sorted(set(data) & FIXED)}")
+    data = _privacy(data, type)
     if type == "milestone" and data.get("status") in ("approved", "revisions_requested"):
         _deny("A student cannot approve a milestone.", "Set it to submitted and ask the supervisor.")
     _date(data)
@@ -112,6 +122,7 @@ def update(folder, role, id, data) -> dict:
         raise PhdriError("not_found", f"No item '{id}' is visible to the {role}.")
     if set(data) & FIXED:
         raise PhdriError("invalid_input", f"These fields cannot be changed: {sorted(set(data) & FIXED)}")
+    data = _privacy(data, item["type"])
     kind, status = item["type"], data.get("status")
     if role == STUDENT:
         if kind == "milestone" and status in ("approved", "revisions_requested"):

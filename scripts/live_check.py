@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Make one small real request to each public service and check the answer. Needs network; sends no personal data."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+
+from integrations.search import get_metadata, search_papers  # noqa: E402
+from phdri.citations import verify_doi  # noqa: E402
+from phdri.common import PhdriError  # noqa: E402
+
+WATSON = "10.1038/171737a0"  # Watson and Crick, Nature, 1953
+
+
+def expect(got, want):
+    if got != want:
+        raise AssertionError(f"expected {want!r}, got {got!r}")
+
+
+def found(source):
+    r = search_papers("molecular structure of nucleic acids", source, 3)
+    items = r.get("results") or r.get("records") or []
+    if not items or not items[0].get("title"):
+        raise AssertionError(f"no usable records: {str(r)[:300]}")
+
+
+CHECKS = {
+    "crossref: real DOI verifies": lambda: expect(verify_doi(WATSON, "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid", 1953, "Watson")["status"], "verified"),
+    "crossref: wrong title is a mismatch": lambda: expect(verify_doi(WATSON, "Effects of coffee on sleep", 2011, "Smith")["status"], "mismatch"),
+    "doi.org: invented DOI is not found": lambda: expect(verify_doi("10.1038/this-does-not-exist-000000")["status"], "not_found"),
+    "datacite: dataset DOI is not called missing": lambda: expect(verify_doi("10.5281/zenodo.3242074")["status"], "resolved"),
+    "crossref: retracted paper is reported": lambda: expect(verify_doi("10.1016/S0140-6736(97)11096-0")["status"], "retracted"),
+    "crossref: search": lambda: found("crossref"),
+    "openalex: search": lambda: found("openalex"),
+    "pubmed: search": lambda: found("pubmed"),
+    "pubmed: metadata by PMID": lambda: expect(bool(get_metadata("PMID:13054692")), True),
+    "semantic_scholar: search": lambda: found("semantic_scholar"),
+}
+
+failed = 0
+for name, fn in CHECKS.items():
+    try:
+        fn()
+        print(f"PASS  {name}")
+    except PhdriError as exc:
+        failed += 1
+        print(f"FAIL  {name}: {exc.code}: {exc.message}")
+    except Exception as exc:
+        failed += 1
+        print(f"FAIL  {name}: {type(exc).__name__}: {str(exc)[:300]}")
+print(f"{len(CHECKS) - failed} of {len(CHECKS)} live checks passed")
+raise SystemExit(bool(failed))

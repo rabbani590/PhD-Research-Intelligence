@@ -7,13 +7,13 @@ The project file stores entries with their author role. Each command is checked 
 | Entry | Student creates | Student edits | Supervisor creates | Supervisor edits | Supervisor sees |
 |---|---|---|---|---|---|
 | Milestone | yes | yes, except approval | no | status only: approve, request revisions | yes |
-| Action | yes | yes | yes | yes | yes |
-| Decision | yes | own | no | no | yes |
-| Note, shared | yes | own | own | own | yes |
-| Note, private | yes | own | - | no | **no** |
-| Meeting | yes | yes | yes | yes | yes |
-| Feedback | no | no | yes | own | yes |
-| Document | yes | own | yes | own | yes |
+| Action | yes | own; status and response on the supervisor's | yes | own | yes |
+| Decision | yes | yes | no | no | yes |
+| Note, shared | yes | yes | no | no | yes |
+| Note, private (the default for notes) | yes | yes | no | no | **no** |
+| Meeting | yes | own; status and response on the supervisor's | yes | own | yes |
+| Feedback | no | status and response | yes | own | yes |
+| Document | yes | yes | no | no | yes |
 
 If the tool refuses something, the tool's answer wins over this table. Explain the refusal and who can do it.
 

@@ -23,7 +23,8 @@ Keeps one honest record of the project that both sides can rely on: what was agr
 
 | Action | Student | Supervisor |
 |---|---|---|
-| Create and edit milestones, actions | yes | actions |
+| Create milestones | yes | no |
+| Create actions and meetings | yes | yes |
 | Submit a milestone | yes | no |
 | Approve or request revisions | **no** | yes |
 | Private notes | write and read own | **cannot see them** |
@@ -53,6 +54,8 @@ phd.py project add ./my-phd --role student --type note --data '{"text": "…", "
 phd.py project add ./my-phd --role supervisor --type feedback --data '{"text": "…", "about": "Chapter 2"}'
 phd.py project update ./my-phd --role student --id ID --data '{"status": "submitted"}'
 ```
+
+Notes are private unless `"private": false` is given. A supervisor reviews a milestone with `--role supervisor` and a status of `approved` or `revisions_requested`, only after the student has submitted it.
 
 Types: `milestone`, `action`, `decision`, `note`, `meeting`, `feedback`, `document`. Milestone statuses: `planned`, `in_progress`, `submitted`, `approved`, `revisions_requested`.
 

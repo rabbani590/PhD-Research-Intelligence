@@ -256,6 +256,37 @@ def test_mcp_handshake_over_stdio(csv):
     assert bad["error"]["code"] == "file_not_found" and off["error"]["code"] == "offline"
 
 
+def test_mcp_file_tools(tmp_path, make_pdf):
+    """The tools that write files or hold state, over a real connection."""
+    pytest.importorskip("mcp")
+    from mcp import ClientSession, StdioServerParameters, stdio_client
+
+    pdf, md, proj = make_pdf(), tmp_path / "t.md", str(tmp_path / "proj")
+    md.write_text("# Chapter 1 Introduction\nThe value is TODO.\n", encoding="utf-8")
+    ledger = {"claims": [{"id": "C1", "type": "evidence", "text": "Recall improved by 12.5%.", "source": {"document": "paper.pdf", "page": 1}}]}
+    calls = [
+        ("generate_literature_matrix", {"folder": str(pdf.parent), "output_path": str(tmp_path / "out" / "m.xlsx")}),
+        ("compare_research_papers", {"paths": [str(pdf), str(pdf)]}),
+        ("generate_research_report", {"spec": {"title": "R", "sections": [{"heading": "F", "claims": ["C1"]}], "ledger": ledger}, "output_path": str(tmp_path / "r.docx")}),
+        ("check_thesis_consistency", {"files": [str(md)]}),
+        ("manage_research_milestones", {"project_dir": proj, "role": "student", "action": "init", "details": {"title": "P"}}),
+        ("manage_research_milestones", {"project_dir": proj, "role": "student", "action": "add", "details": {"type": "milestone", "data": {"title": "M"}}}),
+        ("manage_research_milestones", {"project_dir": proj, "role": "student", "action": "update", "details": {"id": "M1", "data": {"status": "approved"}}}),
+        ("manage_research_milestones", {"project_dir": proj, "role": "supervisor", "action": "report"}),
+    ]
+
+    async def go():
+        params = StdioServerParameters(command=sys.executable, args=[str(ROOT / "integrations" / "mcp_server.py")], env={**os.environ, "PHDRI_OFFLINE": "1"})
+        async with stdio_client(params) as (r, w), ClientSession(r, w) as s:
+            await s.initialize()
+            return [json.loads((await s.call_tool(n, a)).content[0].text) for n, a in calls]
+
+    out = asyncio.run(asyncio.wait_for(go(), 90))
+    assert [o["ok"] for o in out] == [True] * 6 + [False, True], out
+    assert (tmp_path / "out" / "m.xlsx").exists() and (tmp_path / "r.docx").exists()
+    assert "TODO" in str(out[3]) and out[6]["error"]["code"] == "permission_denied"
+
+
 def test_mcp_starts_without_optional_packages(tmp_path):
     pytest.importorskip("mcp")
     import subprocess

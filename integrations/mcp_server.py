@@ -175,7 +175,9 @@ def check_thesis_consistency(files: list[str], template: str | None = None, refe
 def manage_research_milestones(project_dir: str, role: Literal["student", "supervisor"], action: Literal["init", "show", "add", "update", "report"],
                                details: dict[str, Any] | None = None) -> dict:
     """Keep a local record of milestones, action items, meetings, feedback and decisions in the project folder. role states who is acting: a student cannot approve
-    their own milestone and a supervisor cannot read private student notes. The role is a declaration, not a login. details holds the fields for the action."""
+    their own milestone and a supervisor cannot read private student notes. The role is a declaration, not a login.
+    details by action: init {title, discipline, approach}; show {} ; report {}; add {type, data}; update {id, data}.
+    type is milestone, action, note, document, meeting, decision (student) or feedback, meeting, action (supervisor); dates are YYYY-MM-DD."""
     from phdri import project
 
     details = details or {}

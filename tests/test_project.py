@@ -98,3 +98,16 @@ def test_gates(tmp_path):
     f.write_text("edited")
     s = W.status(tmp_path)
     assert not s["complete"] and all(c["problem"] == "changed since completion" for c in s["changed_artifacts"])
+
+
+def test_private_flag_controls_what_the_supervisor_sees(tmp_path):
+    P.init(tmp_path, "T")
+    P.add(tmp_path, "student", "note", {"text": "secret worry", "private": True})
+    P.add(tmp_path, "student", "note", {"text": "default is private"})
+    shared = P.add(tmp_path, "student", "note", {"text": "open note", "private": False})
+    seen = str(P.show(tmp_path, "supervisor")) + str(P.report(tmp_path, "supervisor"))
+    assert "open note" in seen and "secret worry" not in seen and "default is private" not in seen
+    P.update(tmp_path, "student", shared["id"], {"private": True})
+    assert "open note" not in str(P.show(tmp_path, "supervisor"))
+    with pytest.raises(PhdriError):
+        P.add(tmp_path, "student", "action", {"title": "x", "private": True})
