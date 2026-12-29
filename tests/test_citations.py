@@ -144,3 +144,9 @@ def test_journal_verdicts():
 def test_journal_evidence_needs_a_source():
     r = j.assess({"journal": "J", "checks": {"metrics_genuine": {"answer": "no"}, "index_claims_verified": {"answer": "no"}}})
     assert r["verdict"] == "insufficient_evidence" and len(r["evidence_rejected"]) == 2
+
+
+def test_heading_does_not_join_the_next_author():
+    refs = [{"id": "s", "type": "article", "title": "T", "authors": [{"family": "Smith", "given": "J"}], "year": 2019}]
+    r = c.check_citations("# Introduction\nSmith (2019) argued this.\n\n2 Methods\nSmith (2019) did that.", refs)
+    assert r["consistent"], r

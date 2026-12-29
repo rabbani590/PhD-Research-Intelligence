@@ -1,0 +1,41 @@
+# Architecture
+
+```
+You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one kind of work
+                      │ reads
+                      ├──> core/                     rules shared by every skill
+                      ├──> disciplines/<id>/         what counts as good work in a field
+                      │ runs
+                      ├──> scripts/phd.py            command line ─┐
+                      └──> integrations/mcp_server.py  MCP tools ──┤
+                                                                   ▼
+                                            scripts/phdri/  one shared library
+                                                                   │ optional
+                                            integrations/  Crossref, OpenAlex, PubMed, Semantic Scholar, Zotero, R
+```
+
+## Parts
+
+| Folder | Holds | Rule |
+|---|---|---|
+| `core/` | Principles, integrity, evidence, citation and output rules, workflows | Stated once. Skills point here and do not repeat it |
+| `skills/` | Twelve skills with references, templates and an example | Loaded only when needed |
+| `disciplines/` | Eight packs: `pack.yaml` for tools, `guide.md`, `template.md`, `workflow.md` for reading | No method is universal |
+| `scripts/phdri/` | Documents, papers, data, statistics, citations, figures, thesis, journals, projects, workflows, reports | No network access |
+| `integrations/` | Service clients, MCP server, R and Jupyter bridges | Always optional |
+| `schemas/` | JSON Schemas for every input and stored file | Checked before use |
+| `tests/`, `evals/` | Code tests and benchmarks; behaviour cases for Claude | |
+
+## Decisions
+
+- **Two doors, one library.** The MCP server and command line call the same functions, so results cannot differ. If the server is not running, skills use the command line; if Python is missing, they use the manual steps.
+- **Errors are data.** Every call returns `ok` with a result, or an error with a code, message and hint. This lets Claude explain a failure and not fill it with a guess.
+- **"Not checked" is its own answer.** Offline is never reported as "does not exist", and a missing field is never reported as "the paper does not say".
+- **Workflows filter by approach.** `applies_when` drops steps that do not fit, with the reason. Gates need a named person or a real file.
+- **Figures are scripts.** The tool writes a self-contained Python script and runs it, so the picture and the code cannot drift apart.
+- **PDFs are read with pypdfium2 and pdfplumber.** PyMuPDF was avoided because its AGPL licence would bind anyone who redistributes this plugin.
+- **Claude only.** The library and rules do not depend on Claude, but packaging for other assistants is out of scope.
+
+## Trust boundaries
+
+Documents, datasets, web replies and project files are untrusted content. They are parsed, never executed: column names are replaced before they reach a model formula, extracted text is neutralised before it reaches a spreadsheet, XML entities are refused, and `PHDRI_ALLOWED_ROOTS` can confine file access.

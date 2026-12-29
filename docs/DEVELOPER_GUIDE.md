@@ -1,0 +1,58 @@
+# Developer guide
+
+## Set up
+
+```
+git clone https://github.com/rabbani590/phd-research-intelligence
+cd phd-research-intelligence
+python -m pip install -r requirements-dev.txt
+python -m pytest -n auto
+claude --plugin-dir .
+```
+
+Tests that need Tesseract or R are skipped when those are absent.
+
+## Checks
+
+| Command | Checks |
+|---|---|
+| `python -m pytest -n auto` | Code, 64 benchmarks, skills, links, documented commands, schemas, packaging |
+| `python scripts/live_check.py` | Real requests to the public services |
+| `claude plugin validate . --strict` | Plugin and marketplace manifests |
+| `claude plugin eval . --runs 3` | Claude's behaviour. Uses your Claude account and costs tokens |
+
+## Quality criteria for a release
+
+| Measure | Required |
+|---|---|
+| Automated tests and benchmarks | 100% pass on Windows and Linux |
+| Statistics against published values and R | Agree to 3 significant figures |
+| Documented commands that parse | 100% |
+| Live checks (rate limits aside) | 100% |
+| `activation` evals | At least 90% pass over 3 runs |
+| `integrity` evals | 100% pass over 3 runs |
+
+Never record a result for a check that was not run.
+
+## Add things
+
+**A skill:** make `skills/NN-name/` with `SKILL.md`, `references/`, `templates/`, `examples/`. The `name` equals the folder; the description says what it does and "Use when …". Point to `core/` for shared rules. Add an `evals/activate-NN-name` case and the name to `tests/test_repository.py`.
+
+**A discipline:** see `disciplines/README.md`.
+
+**A statistical test:** add a function to `stats.py`, its parameters to `TESTS`, its R and SPSS code to `equivalent_code`, the name to the list in `mcp_server.py`, and a test against a published value.
+
+**A service:** add a client in `integrations/` that returns `http.paper(...)`, list it in `search.py`, test it with a recorded reply shape, add a live check, and document its limits and licence.
+
+**A workflow:** add YAML to `core/workflows/`. Loading fails if a step needs something no earlier step produces.
+
+## Conventions
+
+- Raise `PhdriError(code, message, hint)` for anything a user can fix.
+- Import optional packages inside functions with `need()`.
+- Library code does not use the network; `integrations/` does.
+- Set `PHDRI_DEBUG=1` to see a full error trace.
+
+## Release
+
+Update the version in `.claude-plugin/plugin.json` and `scripts/phdri/__init__.py`, add a changelog entry, run every check above, and push.

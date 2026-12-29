@@ -2,7 +2,7 @@
 
 Every integration is optional. Without a network connection or keys, the skills still work; lookups report that they were not done.
 
-**What has been tested.** The clients pass tests against simulated replies in each service's format. No live call to these services has been made: the build environment blocks them. Check one lookup of each kind after installation (see the end of this page). Service limits below were read on 29 December 2026 and can change.
+**What has been tested.** The clients pass tests against simulated replies, and `scripts/live_check.py` makes real requests from GitHub Actions: see the latest *live services* run, and [AUDIT.md](AUDIT.md) for the result at release. Zotero has not been tried against a real library. Service limits below were read on 29 December 2026 and can change.
 
 ## MCP server
 
