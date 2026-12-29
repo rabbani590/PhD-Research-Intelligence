@@ -429,7 +429,7 @@ def run(test: str, params: dict, path=None, data=None, sheet=None, alpha: float 
         raise PhdriError("invalid_input", "alpha must be between 0 and 1.")
     if path:
         df = load_data(path, sheet)
-    elif data:
+    elif data is not None and len(data):
         try:
             df = need("pandas").DataFrame(data)
         except ValueError as exc:

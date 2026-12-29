@@ -1,0 +1,210 @@
+id: computer-science-ai
+name: Computer Science and Artificial Intelligence
+subfields:
+  - Machine learning
+  - Natural language processing
+  - Computer vision
+  - Algorithms and computational theory
+  - Systems and networking
+  - Security and privacy
+  - Software engineering
+  - Human-computer interaction
+  - Databases and information retrieval
+  - Programming languages and formal methods
+  - Robotics and automated planning
+default_approaches: [computational, experimental, theoretical]
+
+terminology:
+  - term: Baseline
+    meaning: An existing method, tuned with comparable effort, against which a new method is compared.
+  - term: Ablation study
+    meaning: Removing or replacing one component at a time to show what each contributes.
+  - term: Data leakage
+    meaning: Information from the test data reaching the model during training or model selection.
+  - term: Held-out test set
+    meaning: Data used once, for the final estimate, and never for tuning or model choice.
+  - term: Hyperparameter
+    meaning: A setting chosen before training rather than learned from the data.
+  - term: Generalisation
+    meaning: Performance on data not used in training, drawn from the same or a stated different distribution.
+  - term: Distribution shift
+    meaning: A difference between the training data and the data met in use.
+  - term: Threat model
+    meaning: The stated goals, knowledge and capabilities assumed of an attacker.
+  - term: Asymptotic complexity
+    meaning: How time or memory grows with input size, under a stated machine model.
+  - term: Soundness
+    meaning: Everything the system concludes is correct under its semantics.
+  - term: Completeness
+    meaning: Everything that is correct can be concluded by the system.
+  - term: Ground truth
+    meaning: Reference labels treated as correct, whose own error rate should itself be measured.
+  - term: Inter-annotator agreement
+    meaning: Agreement between labellers beyond chance, for example Cohen's kappa or Krippendorff's alpha.
+  - term: Benchmark contamination
+    meaning: Benchmark items appearing in the training data of a pre-trained model.
+  - term: Research artifact
+    meaning: Code, data or tools released with a paper so that others can check and reuse it.
+  - term: Throughput and latency
+    meaning: Work completed per unit time, and the delay experienced per request.
+  - term: Heuristic evaluation
+    meaning: Experts inspecting an interface against established usability principles.
+
+methodologies:
+  - id: benchmark-evaluation
+    name: Controlled benchmark evaluation
+    approaches: [computational, experimental, quantitative]
+    when: Methods can be compared on shared tasks, data and metrics.
+    avoid_when: The benchmark does not represent the claimed use, or is saturated or contaminated.
+  - id: algorithm-design
+    name: Algorithm design and analysis
+    approaches: [theoretical]
+    when: Correctness, complexity or a bound can be proved.
+    avoid_when: The claim is only about behaviour in practice on real inputs.
+  - id: formal-verification
+    name: Formal methods and verification
+    approaches: [theoretical, computational]
+    when: A property must hold for all executions of a model.
+    avoid_when: The model abstracts away the behaviour that actually matters.
+  - id: system-building
+    name: System building and measurement
+    approaches: [experimental, computational]
+    when: The contribution is a design that works at realistic scale.
+    avoid_when: There is no realistic workload or comparison system.
+  - id: user-study
+    name: Controlled user study
+    approaches: [experimental, quantitative, mixed]
+    when: The claim concerns human performance, behaviour or experience.
+    avoid_when: Participants do not resemble the intended users in the ways that matter.
+  - id: qualitative-hci
+    name: Qualitative user research
+    approaches: [qualitative, interpretive]
+    when: Needs, practices or the meaning of a technology must be understood.
+    avoid_when: Prevalence or an effect size is what the question asks for.
+  - id: repository-mining
+    name: Mining software repositories
+    approaches: [quantitative, computational]
+    when: Development practice leaves traces in code, issue and review data.
+    avoid_when: The selection of projects would make the claim unrepresentative.
+  - id: design-science
+    name: Design science research
+    approaches: [mixed, qualitative]
+    when: An artefact is built to address an organisational or practical problem.
+    avoid_when: No evaluation in a real context is possible.
+  - id: simulation
+    name: Simulation study
+    approaches: [computational]
+    when: Real deployment is infeasible and the model can be justified against reality.
+    avoid_when: The model's assumptions decide the result in advance.
+  - id: dataset-construction
+    name: Dataset or benchmark construction
+    approaches: [mixed, quantitative]
+    when: No suitable resource exists for a task that matters.
+    avoid_when: Licensing or consent for the source material cannot be secured.
+  - id: security-analysis
+    name: Security analysis
+    approaches: [experimental, theoretical]
+    when: A system's resistance to a stated threat model is in question.
+    avoid_when: There is no authorisation to test the target system.
+
+analytical_methods:
+  - name: Bootstrap confidence intervals
+    use_for: Uncertainty on test-set metrics.
+    assumptions: Test cases independent, or resampled in their natural groups.
+  - name: McNemar test
+    use_for: Comparing two classifiers on the same cases.
+    assumptions: Paired cases that are independent of one another.
+  - name: Repeated-seed analysis
+    use_for: Variation between training runs of the same method.
+    assumptions: Seeds fixed in advance and every run reported.
+  - name: Multiple-comparison correction
+    use_for: Comparisons across many methods or datasets.
+    assumptions: All comparisons counted, including those not reported.
+  - name: Complexity analysis
+    use_for: How an algorithm scales.
+    assumptions: A stated machine model and input size measure.
+  - name: Proof by induction or reduction
+    use_for: Correctness and hardness results.
+    assumptions: Precise definitions; every case covered.
+  - name: Error analysis
+    use_for: Understanding where and why a system fails.
+    assumptions: A systematic sample of errors, coded by a stated scheme.
+  - name: Calibration analysis
+    use_for: Whether predicted probabilities match observed frequencies.
+    assumptions: Enough cases in each bin for the estimate to be stable.
+  - name: Agreement coefficients
+    use_for: Reliability of human labels.
+    assumptions: Annotators labelled the same items independently.
+  - name: Queueing and performance modelling
+    use_for: Latency and capacity of systems.
+    assumptions: Arrival and service processes checked against measurements.
+
+evaluation_criteria:
+  computational:
+    - Baselines that are current and tuned with comparable effort
+    - No leakage between training, validation and test data
+    - Variation across seeds reported, not a single run
+    - An ablation for every claimed component
+    - Code and data released, or the reason they cannot be
+    - Compute cost reported
+  experimental:
+    - Realistic workloads
+    - The measurement environment described
+    - Repeated measurements with spread
+    - Threats to validity discussed and acted on
+  theoretical:
+    - Precise definitions
+    - Complete proofs
+    - Assumptions that a reader of the field would accept
+    - Relation to known bounds
+  qualitative:
+    - A stated sampling rationale
+    - Transparent coding and analysis
+    - Reflexivity about the researcher's position
+    - Rich supporting quotation
+  quantitative:
+    - A representative sample of projects, users or inputs
+    - Construct validity of any proxy measure
+    - Confounders identified and handled
+  mixed:
+    - Each strand sound by its own criteria
+    - Integration made explicit
+
+do_not_impose:
+  - A benchmark or user study on a contribution whose evidence is a proof.
+  - Machine learning where a simpler method answers the question better.
+  - State-of-the-art accuracy as the only admissible form of contribution.
+  - Quantitative coding or sample-size formulas on qualitative HCI work.
+
+ethics:
+  - Consent, licence and privacy for scraped, logged or user-contributed data.
+  - Responsible disclosure of vulnerabilities, and written authorisation before any testing.
+  - Fair pay and working conditions for annotators and crowd workers.
+  - Bias, misuse potential and energy cost of models that are released.
+  - Institutional review for studies involving people, including log analysis and A/B tests.
+
+quality_checklist:
+  - The claim names the task, the data and the conditions it covers.
+  - Training, validation and test data were separated before any tuning.
+  - Splits keep related items together, by person, site, time or near-duplicate.
+  - Baselines include both a simple method and a recent strong one.
+  - The tuning budget is reported for every method, including the baselines.
+  - Results state the number of seeds and report a spread or interval.
+  - Every claimed component has a matching ablation.
+  - The metric suits the class balance and the intended use.
+  - Hardware, software versions and compute time are stated.
+  - Possible benchmark contamination of pre-trained models is discussed.
+  - Failures are analysed with concrete examples.
+  - Dataset licence, consent basis and known biases are documented.
+  - Proofs state all assumptions and are complete, in an appendix if need be.
+  - The released code runs from a clean checkout with written instructions.
+
+citation_styles: [IEEE, ACM, APA 7]
+databases:
+  - ACM Digital Library
+  - IEEE Xplore
+  - DBLP
+  - arXiv
+  - ACL Anthology
+  - Scopus
+  - Web of Science

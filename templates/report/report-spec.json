@@ -1,0 +1,13 @@
+{
+  "title": "[Report title]",
+  "author": "[Researcher]",
+  "sections": [
+    {"heading": "Purpose", "paragraphs": ["[Why this report exists and who it is for.]"]},
+    {"heading": "Findings", "claims": ["C1", "C2"]}
+  ],
+  "ledger": {"claims": [
+    {"id": "C1", "type": "evidence", "text": "[Finding, in the source's own terms]", "source": {"document": "[file name]", "page": 1}, "confidence": "reported"},
+    {"id": "C2", "type": "interpretation", "text": "[What the researcher takes from it]", "based_on": ["C1"]}
+  ]},
+  "not_checked": ["[What was not verified]"]
+}

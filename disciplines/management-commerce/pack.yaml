@@ -1,0 +1,213 @@
+id: management-commerce
+name: Management and Commerce
+subfields:
+  - Strategic management
+  - Organisational behaviour and human resource management
+  - Marketing and consumer research
+  - Finance
+  - Accounting
+  - Operations and supply chain management
+  - Entrepreneurship and innovation
+  - Information systems
+  - Tourism and hospitality
+  - Economics of business
+  - Public and non-profit management
+default_approaches: [quantitative, qualitative, mixed]
+
+terminology:
+  - term: Construct
+    meaning: An abstract concept, such as engagement or trust, that is measured indirectly through indicators.
+  - term: Operationalisation
+    meaning: The decision about how a construct will be measured in practice.
+  - term: Convergent and discriminant validity
+    meaning: Evidence that a measure agrees with related measures and differs from unrelated ones.
+  - term: Common method bias
+    meaning: Shared variance caused by collecting all measures from one source by one method at one time.
+  - term: Endogeneity
+    meaning: A predictor correlated with the error term, through omitted variables, reverse causation or measurement error.
+  - term: Instrumental variable
+    meaning: A variable that affects the predictor but influences the outcome only through it.
+  - term: Mediation and moderation
+    meaning: A variable that transmits an effect, and a variable that changes its strength or direction.
+  - term: Structural equation modelling
+    meaning: Simultaneous estimation of measurement and structural relations among latent variables.
+  - term: Partial least squares (PLS-SEM)
+    meaning: A variance-based approach to structural models, used for prediction and for complex models with smaller samples.
+  - term: Panel data
+    meaning: Repeated observations of the same units over time, allowing fixed or random effects models.
+  - term: Difference-in-differences
+    meaning: Comparing change over time in a treated group against change in an untreated comparison group.
+  - term: Event study
+    meaning: Measuring abnormal returns around an event, relative to a model of expected returns.
+  - term: Grounded theory
+    meaning: Building theory from data through iterative coding and constant comparison.
+  - term: Theoretical sampling
+    meaning: Selecting further cases or participants to develop an emerging category, not to be representative.
+  - term: Case study logic
+    meaning: Generalising to theory rather than to a population; replication across cases, not sampling.
+  - term: Effect size in practice
+    meaning: Whether a statistically detectable effect is large enough to change a decision.
+
+methodologies:
+  - id: survey-research
+    name: Survey research
+    approaches: [quantitative]
+    when: Attitudes, perceptions or self-reported practice must be measured across many units.
+    avoid_when: The constructs cannot be measured validly by self-report, or the response rate would make the sample meaningless.
+  - id: secondary-data-analysis
+    name: Archival or secondary data analysis
+    approaches: [quantitative, computational]
+    when: Firm, market or administrative data can answer the question.
+    avoid_when: The constructs of interest are not recorded in the data, and no credible proxy exists.
+  - id: field-experiment
+    name: Field experiment or randomised intervention
+    approaches: [experimental, quantitative]
+    when: An intervention can be allocated within a real organisation or market.
+    avoid_when: Allocation is impossible or would damage the relationship with the host organisation.
+  - id: laboratory-experiment
+    name: Behavioural laboratory or online experiment
+    approaches: [experimental, quantitative]
+    when: Causal mechanisms in decision making are tested under controlled conditions.
+    avoid_when: External validity is central and the task cannot represent the real decision.
+  - id: case-study
+    name: Qualitative case study
+    approaches: [qualitative, interpretive]
+    when: How and why questions are asked about processes in their context.
+    avoid_when: The aim is to estimate how common something is.
+  - id: grounded-theory
+    name: Grounded theory study
+    approaches: [qualitative, interpretive]
+    when: No adequate theory exists and one is to be built from data.
+    avoid_when: The study is really testing an existing framework.
+  - id: ethnography
+    name: Organisational ethnography
+    approaches: [qualitative, interpretive]
+    when: Practices and meanings must be observed over time from inside.
+    avoid_when: Access for a sustained period cannot be secured.
+  - id: action-research
+    name: Action research
+    approaches: [mixed, qualitative]
+    when: The researcher works with an organisation to change practice and learn from the change.
+    avoid_when: Independence of judgement cannot be maintained or declared.
+  - id: systematic-review
+    name: Systematic literature review
+    approaches: [mixed, qualitative]
+    when: A fragmented body of evidence must be synthesised to a focused question.
+    avoid_when: The literature is too heterogeneous for a defensible synthesis; map it instead.
+    reporting_guideline: PRISMA 2020, as adapted for management reviews
+  - id: meta-analysis
+    name: Meta-analysis
+    approaches: [quantitative]
+    when: Enough comparable effect sizes exist on the same relationship.
+    avoid_when: Constructs are measured so differently that pooling would mix distinct phenomena.
+    reporting_guideline: PRISMA 2020 and MARS reporting standards
+  - id: design-science
+    name: Design science research
+    approaches: [mixed, computational]
+    when: An artefact such as a method, model or system is built and evaluated against a practical problem.
+    avoid_when: No evaluation with real users or organisations is possible.
+  - id: mixed-methods-explanatory
+    name: Explanatory sequential mixed methods
+    approaches: [mixed]
+    when: Quantitative patterns need qualitative explanation.
+    avoid_when: Time allows only one strand to be done properly.
+
+analytical_methods:
+  - name: Multiple regression
+    use_for: Associations with controls.
+    assumptions: No important omitted variables; correct functional form; independent errors; multicollinearity checked.
+  - name: Panel fixed effects models
+    use_for: Within-unit change over time.
+    assumptions: Time-invariant confounders absorbed; shocks not coinciding with the treatment.
+  - name: Difference-in-differences
+    use_for: Policy or event effects.
+    assumptions: Parallel pre-trends, shown rather than asserted.
+  - name: Structural equation modelling (covariance-based)
+    use_for: Latent constructs and theory testing.
+    assumptions: Adequate sample size; measurement model established before the structural model; fit indices reported.
+  - name: PLS-SEM
+    use_for: Prediction-oriented models with many constructs.
+    assumptions: Reliability and validity reported; conclusions limited to prediction rather than global fit.
+  - name: Confirmatory factor analysis
+    use_for: Testing a measurement structure.
+    assumptions: Theoretical basis for the factors; identification satisfied.
+  - name: Multilevel models
+    use_for: Employees within teams, firms within industries.
+    assumptions: Clustering modelled; enough higher-level units.
+  - name: Event study methodology
+    use_for: Market reaction to events.
+    assumptions: Event dates precise; estimation window clean; clustering of events handled.
+  - name: Thematic and template analysis
+    use_for: Interview and document data.
+    assumptions: Coding transparent and traceable to data extracts.
+  - name: Qualitative comparative analysis
+    use_for: Configurations of conditions leading to an outcome.
+    assumptions: Calibration justified; contradictions reported; limited diversity acknowledged.
+
+evaluation_criteria:
+  quantitative:
+    - Constructs validly operationalised
+    - Reliability and validity reported for every scale
+    - Common method bias addressed by design, not only by a statistical test
+    - Endogeneity acknowledged and addressed
+    - Practical as well as statistical significance discussed
+    - Sample and response rate described honestly
+  qualitative:
+    - Credibility, dependability, confirmability and transferability
+    - A clear chain of evidence from data to claim
+    - Reflexivity about the researcher's relation to the organisation
+    - Rich, contextualised data
+    - Negative or disconfirming cases sought
+  experimental:
+    - Random allocation and a credible comparison condition
+    - Manipulation checks
+    - Attention to what the task can and cannot represent
+  mixed:
+    - A stated rationale for mixing
+    - Integration beyond placing strands side by side
+  interpretive:
+    - Engagement with the theoretical tradition claimed
+    - Plausible, well-evidenced interpretation
+  computational:
+    - Artefact evaluated against a defined problem and baseline
+    - Reproducible data and code
+
+do_not_impose:
+  - Hypotheses and significance tests on interpretive or grounded theory work.
+  - Statistical representativeness on a case study, which generalises to theory.
+  - Saturation as a numeric target rather than a reasoned judgement.
+  - Causal language on cross-sectional survey data, however sophisticated the model.
+
+ethics:
+  - Informed consent for employees, who may feel unable to refuse their employer's request.
+  - Confidentiality of commercially sensitive information, and agreed publication terms.
+  - Protecting participants from identification in small organisations, including by role.
+  - Data protection compliance for personal and customer data.
+  - Declaring funding, consultancy and any interest in the organisation studied.
+  - Fair treatment of participants in field experiments, including those in the control condition.
+
+quality_checklist:
+  - The research question states the unit and level of analysis.
+  - Each construct has a definition and a stated source for its measure.
+  - Scale reliability and validity evidence is reported, not just Cronbach's alpha.
+  - Procedural remedies against common method bias are described.
+  - The sampling frame, response rate and non-response comparison are reported.
+  - Control variables are justified theoretically, not chosen by what improves fit.
+  - Endogeneity is discussed, with its direction and likely effect.
+  - Causal claims match the design, and cross-sectional data are described as associations.
+  - Effect sizes are interpreted in practical terms for managers or policy.
+  - Qualitative case selection is justified by theoretical, not convenience, logic.
+  - Coding is traceable to data extracts, with enough quotation to judge it.
+  - Disconfirming evidence is reported.
+  - Access, confidentiality and consent arrangements are described.
+  - Any funding, consultancy or employment relationship with the organisation is declared.
+
+citation_styles: [APA 7, Harvard, Chicago author-date]
+databases:
+  - Business Source Premier / Ultimate
+  - Scopus
+  - Web of Science
+  - ABI/INFORM
+  - EconLit
+  - JSTOR
+  - SSRN

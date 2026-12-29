@@ -1,0 +1,202 @@
+id: life-sciences
+name: Life Sciences and Biotechnology
+subfields:
+  - Molecular and cell biology
+  - Genetics and genomics
+  - Biochemistry
+  - Microbiology
+  - Ecology and evolution
+  - Neuroscience
+  - Plant science
+  - Biotechnology and bioprocessing
+  - Bioinformatics
+  - Structural biology
+  - Immunology
+default_approaches: [experimental, quantitative, computational]
+
+terminology:
+  - term: Biological replicate
+    meaning: An independent organism, culture or sample. This is what n counts.
+  - term: Technical replicate
+    meaning: A repeated measurement of the same sample. It measures assay precision and does not increase n.
+  - term: Pseudoreplication
+    meaning: Treating non-independent measurements as if they were independent.
+  - term: Experimental unit
+    meaning: The smallest entity independently assigned to a treatment, such as a cage, a plate or a plot.
+  - term: Positive and negative control
+    meaning: Conditions expected to show, and not to show, the effect if the assay is working.
+  - term: Batch effect
+    meaning: Systematic variation arising from processing samples at different times, places or by different hands.
+  - term: Knockout and knockdown
+    meaning: Removing a gene's function entirely, and reducing its expression.
+  - term: Rescue experiment
+    meaning: Restoring a lost function to show that the phenotype came from the intended change.
+  - term: Off-target effect
+    meaning: An unintended change caused by a reagent or an edit.
+  - term: False discovery rate
+    meaning: The expected proportion of false positives among the results called positive.
+  - term: Fold change
+    meaning: The ratio of a quantity between conditions, usually reported on a log2 scale.
+  - term: Dose-response relationship
+    meaning: Change in response across concentrations, which supports a claim of specificity.
+  - term: Phylogenetic signal
+    meaning: The tendency of related species to resemble one another, which breaks independence between species.
+  - term: Blinding
+    meaning: Scoring or measuring without knowing which treatment a sample received.
+  - term: Orthogonal validation
+    meaning: Confirming a result with a method based on a different physical or biological principle.
+  - term: Cell line authentication
+    meaning: Confirming the identity of a cell line and its freedom from contamination.
+
+methodologies:
+  - id: controlled-experiment
+    name: Controlled laboratory experiment
+    approaches: [experimental, quantitative]
+    when: A factor can be manipulated in vitro, in culture or on isolated material.
+    avoid_when: The model system lacks the biology that the question is about.
+  - id: animal-study
+    name: In vivo animal study
+    approaches: [experimental, quantitative]
+    when: Whole-organism evidence is needed and non-animal alternatives are inadequate.
+    avoid_when: A non-animal method could answer the same question.
+    reporting_guideline: ARRIVE 2.0
+  - id: gene-perturbation
+    name: Gene perturbation study
+    approaches: [experimental]
+    when: The function of a gene or pathway is in question.
+    avoid_when: Compensation or lethality would hide the phenotype and no conditional system is available.
+  - id: qpcr-study
+    name: Quantitative PCR study
+    approaches: [experimental, quantitative]
+    when: Expression of a small number of targets is to be measured.
+    avoid_when: Stable reference genes have not been demonstrated for these conditions.
+    reporting_guideline: MIQE
+  - id: omics-study
+    name: Omics study
+    approaches: [quantitative, computational, experimental]
+    when: Genome-wide or system-wide patterns are sought.
+    avoid_when: Batch and biological condition cannot be separated in the design.
+  - id: field-ecology
+    name: Field survey or field experiment
+    approaches: [quantitative, experimental]
+    when: Processes must be observed under natural conditions.
+    avoid_when: Sites cannot be replicated and the claim is about the treatment rather than the site.
+  - id: comparative-phylogenetics
+    name: Comparative phylogenetic study
+    approaches: [computational, quantitative]
+    when: Traits are compared across related species or lineages.
+    avoid_when: The phylogeny is too uncertain and that uncertainty is not carried through the analysis.
+  - id: mathematical-modelling
+    name: Mathematical modelling of biological systems
+    approaches: [theoretical, computational]
+    when: Mechanistic hypotheses need formal expression and testable predictions.
+    avoid_when: Parameters cannot be identified and this is not acknowledged.
+  - id: bioprocess-optimisation
+    name: Bioprocess development and optimisation
+    approaches: [experimental, quantitative]
+    when: Yield, productivity or product quality depends on several process factors.
+    avoid_when: Behaviour at scale is claimed from shake-flask data alone.
+  - id: structural-study
+    name: Structural determination
+    approaches: [experimental, computational]
+    when: Function depends on molecular structure.
+    avoid_when: The resolution achieved cannot support the structural claim being made.
+  - id: descriptive-taxonomy
+    name: Descriptive, taxonomic or natural history study
+    approaches: [qualitative, interpretive]
+    when: Organisms, structures or behaviour are described, classified or compared.
+    avoid_when: A treatment effect is being claimed.
+
+analytical_methods:
+  - name: Linear mixed models
+    use_for: Nested, blocked or repeated samples.
+    assumptions: Random effects match the design; residuals behave reasonably.
+  - name: Generalised linear models
+    use_for: Counts and proportions.
+    assumptions: The right family and link; overdispersion checked.
+  - name: Differential expression analysis
+    use_for: Sequencing count data.
+    assumptions: Raw counts used; batch in the design formula; false discovery rate controlled.
+  - name: Dose-response modelling
+    use_for: EC50 and IC50 estimation.
+    assumptions: Doses cover both plateaus of the curve.
+  - name: Enrichment analysis
+    use_for: Functions over-represented in a gene or protein list.
+    assumptions: The background set matches what could have been detected.
+  - name: Phylogenetic comparative methods
+    use_for: Cross-species trait comparisons.
+    assumptions: The evolutionary model is checked rather than assumed.
+  - name: Enzyme kinetics fitting
+    use_for: Km and kcat estimation.
+    assumptions: Initial rates measured; non-linear fitting preferred to linearised plots.
+  - name: Ordination and community analysis
+    use_for: Community composition and diversity.
+    assumptions: The distance measure suits compositional data; dispersion checked before testing location.
+  - name: Image quantification
+    use_for: Microscopy, blots and gels.
+    assumptions: Signal linear and unsaturated; identical processing across all compared images.
+
+evaluation_criteria:
+  experimental:
+    - The experimental unit correctly identified
+    - Positive, negative and vehicle controls present
+    - Independent biological replication
+    - Randomisation and blinded scoring
+    - Key claims confirmed by an orthogonal method or a rescue
+  quantitative:
+    - The model matches the nesting in the design
+    - Multiple testing controlled, with the method named
+    - Effect sizes with intervals, not stars alone
+    - Individual data points shown when n is small
+  computational:
+    - A versioned, scripted pipeline
+    - Correct reference and background versions
+    - Batch structure handled
+    - Data deposited with accession numbers
+  theoretical:
+    - Biologically justified assumptions
+    - Identifiable parameters
+    - Predictions that could be shown false
+  qualitative:
+    - Descriptions sufficient to diagnose or recognise
+    - Specimens or images deposited
+    - Comparison with type material or published descriptions
+
+do_not_impose:
+  - A mechanistic hypothesis on descriptive, taxonomic or resource-building work.
+  - Larger animal numbers than the design needs; replacement, reduction and refinement apply.
+  - Wet-laboratory validation on a purely theoretical model, provided its predictions are stated.
+
+ethics:
+  - Animal research licence and approval, and the three Rs.
+  - Biosafety level and institutional approval for genetic modification.
+  - Consent and governance for human tissue and human genetic data.
+  - Collecting permits, and access and benefit sharing under the Nagoya Protocol.
+  - Dual-use research of concern, for pathogens and toxins.
+  - No image manipulation that alters meaning; original files retained.
+
+quality_checklist:
+  - The experimental unit is named, and n counts that unit.
+  - Biological and technical replicates are reported separately.
+  - Positive and negative controls are shown, not merely mentioned.
+  - Allocation was randomised and scoring blinded, or the reason is recorded.
+  - Exclusion criteria were set before the data were analysed.
+  - Reagents, strains, plasmids and antibodies carry unique identifiers.
+  - Cell lines were authenticated and tested for mycoplasma.
+  - Batches are balanced across conditions and modelled in the analysis.
+  - Multiple testing is controlled and the method is named.
+  - Plots show individual data points when n is small.
+  - Error bars are defined as standard deviation, standard error or interval.
+  - Key claims are supported by an orthogonal method or a rescue experiment.
+  - Sequence and other large data have repository accession numbers.
+  - Software, pipeline and reference genome versions are listed.
+
+citation_styles: [Vancouver, Harvard, APA 7]
+databases:
+  - PubMed / MEDLINE
+  - Web of Science
+  - Scopus
+  - Embase
+  - bioRxiv
+  - BIOSIS Previews
+  - NCBI data resources

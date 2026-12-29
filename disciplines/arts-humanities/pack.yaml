@@ -1,0 +1,218 @@
+id: arts-humanities
+name: Arts and Humanities
+subfields:
+  - History
+  - Literary studies
+  - Philosophy
+  - Linguistics
+  - Theology and religious studies
+  - Art history and visual culture
+  - Musicology
+  - Film, theatre and performance studies
+  - Classics and archaeology
+  - Cultural studies
+  - Creative and practice-based research
+  - Digital humanities
+default_approaches: [interpretive, theoretical, qualitative]
+
+terminology:
+  - term: Primary source
+    meaning: Material produced within the period or context studied, as distinct from later commentary.
+  - term: Secondary literature
+    meaning: Scholarly interpretation of primary material, with which a thesis must engage.
+  - term: Provenance
+    meaning: The documented history of an object, manuscript or archive, which bears on its authority.
+  - term: Source criticism
+    meaning: Assessing a source's authorship, purpose, audience, transmission and reliability.
+  - term: Historiography
+    meaning: The history of how a subject has been interpreted, and the debates that shape it.
+  - term: Close reading
+    meaning: Detailed attention to the language, form and structure of a text as evidence for a claim.
+  - term: Distant reading
+    meaning: Computational analysis of large bodies of text, read alongside rather than instead of close reading.
+  - term: Hermeneutics
+    meaning: The theory and practice of interpretation, including the interpreter's own situation.
+  - term: Archive silence
+    meaning: What the surviving record omits, and whose voices are therefore absent from it.
+  - term: Canon
+    meaning: The body of works treated as central, and whose formation is itself a subject of study.
+  - term: Periodisation
+    meaning: The division of time into periods, which is an argument rather than a neutral fact.
+  - term: Intertextuality
+    meaning: The relations between texts through quotation, allusion and response.
+  - term: Practice as research
+    meaning: Research in which creative practice itself produces the new knowledge, alongside written reflection.
+  - term: Critical edition
+    meaning: A scholarly text establishing the wording of a work from its witnesses, with an apparatus.
+  - term: Palaeography and codicology
+    meaning: The study of historical handwriting, and of the physical make-up of manuscripts.
+  - term: Reception history
+    meaning: How a work or idea has been read, used and reinterpreted over time.
+  - term: Conceptual analysis
+    meaning: Clarifying a concept by examining its use, its necessary conditions and its counter-examples.
+
+methodologies:
+  - id: archival-research
+    name: Archival research
+    approaches: [interpretive, qualitative]
+    when: The argument rests on manuscript, record or documentary material.
+    avoid_when: Access to the archive, or the language and script, is out of reach within the project.
+  - id: close-reading
+    name: Close textual analysis
+    approaches: [interpretive]
+    when: Meaning, form or rhetoric of specific texts carries the argument.
+    avoid_when: The claim is about frequency across a large corpus.
+  - id: philosophical-argument
+    name: Philosophical argument and conceptual analysis
+    approaches: [theoretical]
+    when: A position is to be defended, clarified or refuted by argument.
+    avoid_when: The question is empirical and settled by evidence rather than argument.
+  - id: historiographical-study
+    name: Historiographical study
+    approaches: [interpretive, theoretical]
+    when: The object of study is how a subject has been interpreted.
+    avoid_when: The aim is a fresh account of the events themselves.
+  - id: critical-edition
+    name: Critical edition or translation
+    approaches: [interpretive]
+    when: A text must be established, annotated or made available to scholarship.
+    avoid_when: A reliable edition already exists and nothing is added to it.
+  - id: comparative-study
+    name: Comparative study
+    approaches: [interpretive, qualitative]
+    when: Juxtaposing works, periods or traditions illuminates each.
+    avoid_when: The comparison rests on a resemblance too superficial to sustain it.
+  - id: practice-as-research
+    name: Practice as research
+    approaches: [interpretive, qualitative]
+    when: Creative practice generates the knowledge, documented and reflected upon in writing.
+    avoid_when: The institution does not recognise the practice component, or documentation is impossible.
+  - id: oral-history
+    name: Oral history
+    approaches: [qualitative, interpretive]
+    when: Living memory is a source, with its own character and limits.
+    avoid_when: Participants cannot be approached ethically, or the memory is too remote to be usable.
+  - id: digital-humanities
+    name: Computational or digital humanities analysis
+    approaches: [computational, interpretive]
+    when: A large corpus can be analysed to raise questions that close reading then pursues.
+    avoid_when: The corpus is unrepresentative and its gaps are not addressed.
+  - id: archaeological-fieldwork
+    name: Archaeological survey or excavation
+    approaches: [experimental, quantitative, interpretive]
+    when: Material evidence must be recovered and recorded in the field.
+    avoid_when: Permits, funding or conservation capacity are not in place.
+  - id: ethnomusicology-fieldwork
+    name: Ethnographic fieldwork in the arts
+    approaches: [qualitative, interpretive]
+    when: Performance, craft or cultural practice must be studied with its practitioners.
+    avoid_when: Sustained access or appropriate community relationships cannot be built.
+  - id: theoretical-synthesis
+    name: Theoretical synthesis
+    approaches: [theoretical, interpretive]
+    when: Concepts from one tradition are brought to bear on another body of material.
+    avoid_when: The theory is applied as decoration rather than doing analytical work.
+
+analytical_methods:
+  - name: Source criticism
+    use_for: Establishing what a document can and cannot be used to show.
+    assumptions: Provenance and transmission examined; purpose and audience considered.
+  - name: Textual collation
+    use_for: Comparing witnesses to establish a text.
+    assumptions: All relevant witnesses identified; editorial principles stated.
+  - name: Argument reconstruction
+    use_for: Making a philosophical position explicit before assessing it.
+    assumptions: The strongest version of the position is addressed, not a caricature.
+  - name: Formal and stylistic analysis
+    use_for: Visual, musical and literary works.
+    assumptions: Vocabulary defined; description distinguished from interpretation.
+  - name: Discourse analysis
+    use_for: How language constitutes its objects.
+    assumptions: Corpus boundaries justified; context preserved.
+  - name: Iconographic analysis
+    use_for: Images and their conventions of meaning.
+    assumptions: Comparative material consulted; anachronism avoided.
+  - name: Corpus linguistics and text mining
+    use_for: Patterns across large text collections.
+    assumptions: Corpus composition documented; results read as prompts for interpretation.
+  - name: Stratigraphic analysis
+    use_for: Archaeological sequence and dating.
+    assumptions: Recording consistent; residuality and intrusion considered.
+  - name: Reception analysis
+    use_for: Tracing how a work has been read over time.
+    assumptions: Evidence of reception, not inference from the work itself.
+  - name: Documentation of practice
+    use_for: Evidencing practice-as-research outcomes.
+    assumptions: Process recorded as it happens; reflection goes beyond description.
+
+evaluation_criteria:
+  interpretive:
+    - Command of the primary material, in the original language where relevant
+    - Engagement with the secondary literature and the debates in it
+    - An argument sustained across the thesis, not a sequence of observations
+    - Alternative readings considered and answered
+    - Evidence cited precisely and verifiably
+    - Awareness of the limits and silences of the sources
+  theoretical:
+    - The position stated in its strongest form before criticism
+    - Valid argument, with premises made explicit
+    - Objections anticipated and addressed
+    - Contribution to a live philosophical question
+  qualitative:
+    - Appropriate and ethical fieldwork relationships
+    - Reflexivity about the researcher's position
+    - Material rich enough to support the interpretation
+  computational:
+    - Corpus composition and its gaps documented
+    - Methods reproducible, with code and data where licences allow
+    - Computational findings interpreted, not merely displayed
+  quantitative:
+    - Counts and measures defined and consistently applied
+    - Uncertainty in dating or attribution acknowledged
+  experimental:
+    - Recording standards followed
+    - Conservation and archiving of recovered material
+
+do_not_impose:
+  - Hypotheses, variables, p-values or sample-size calculations.
+  - A "data collection" or "instrument" section where the sources are the evidence.
+  - Representative sampling of texts or artefacts, where the argument is interpretive.
+  - A demand for generalisability; a strong reading of particular material is the contribution.
+  - Quantification of interpretation into inter-coder agreement.
+  - The empirical sciences' structure of introduction, methods, results and discussion.
+
+ethics:
+  - Permission and conditions of access for archives, manuscripts and private collections.
+  - Copyright and fair dealing for quotation, images, scores and recordings.
+  - Consent, anonymity options and rights over recordings in oral history.
+  - Cultural sensitivity over sacred, restricted or ancestral material.
+  - Repatriation, ownership and community consent for artefacts and heritage.
+  - Care with material depicting or documenting violence, and with living people's privacy.
+  - Attribution of collaborators, performers and practitioners in practice-based work.
+
+quality_checklist:
+  - The research question is a question, not merely a topic.
+  - The corpus, archive or body of material is defined and its limits stated.
+  - Primary and secondary material are clearly distinguished.
+  - Sources are read in the original language, or the use of translation is acknowledged.
+  - Each source is assessed for provenance, purpose and reliability.
+  - "Citations give precise locators: folio, page, line, shelfmark or timecode."
+  - The historiographical or critical debate is engaged, not just surveyed.
+  - The argument is cumulative, and the thesis states what it claims.
+  - Alternative interpretations are stated fairly and answered.
+  - Theoretical vocabulary is defined and used consistently.
+  - Silences and absences in the record are discussed.
+  - Permissions and copyright clearances for quoted and reproduced material are in place.
+  - For practice-based work, the relationship between practice and written thesis is explained.
+  - Translations are the candidate's own or attributed, and originals are given where disputed.
+
+citation_styles: [MLA, Chicago notes and bibliography, Chicago author-date, APA 7, Harvard]
+databases:
+  - JSTOR
+  - Project MUSE
+  - MLA International Bibliography
+  - Historical Abstracts
+  - Philosopher's Index
+  - RILM Abstracts of Music Literature
+  - ATLA Religion Database
+  - National and institutional archive catalogues

@@ -1,0 +1,4 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Report specification","type":"object","required":["title","sections"],"additionalProperties":false,
+"properties":{"title":{"type":"string","minLength":1},"author":{"type":"string"},"ledger":{"type":"object"},"references":{"type":"array","items":{"type":"string"}},"not_checked":{"type":"array","items":{"type":"string"}},
+"sections":{"type":"array","minItems":1,"items":{"type":"object","required":["heading"],"additionalProperties":false,"properties":{"heading":{"type":"string","minLength":1},"paragraphs":{"type":"array","items":{"type":"string"}},"claims":{"type":"array","items":{"type":"string"}},
+"table":{"type":"object","required":["columns","rows"],"properties":{"caption":{"type":"string"},"columns":{"type":"array","minItems":1,"items":{"type":"string"}},"rows":{"type":"array","items":{"type":"array"}}}},"figure":{"type":"string"},"figure_caption":{"type":"string"}}}}}}

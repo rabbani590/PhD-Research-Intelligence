@@ -1,0 +1,223 @@
+id: social-sciences
+name: Social Sciences
+subfields:
+  - Sociology
+  - Psychology
+  - Political science and international relations
+  - Economics
+  - Anthropology
+  - Education
+  - Social policy and social work
+  - Human geography
+  - Criminology
+  - Development studies
+  - Communication and media studies
+default_approaches: [quantitative, qualitative, mixed, interpretive]
+
+terminology:
+  - term: Operationalisation
+    meaning: Turning a concept into something observable and measurable.
+  - term: Internal validity
+    meaning: Confidence that the relationship found is not produced by something other than the stated cause.
+  - term: External validity
+    meaning: The extent to which a finding holds beyond the people, places and times studied.
+  - term: Ecological fallacy
+    meaning: Inferring something about individuals from patterns observed in groups.
+  - term: Selection on the dependent variable
+    meaning: Choosing cases by their outcome, which makes the cause of that outcome impossible to identify.
+  - term: Counterfactual
+    meaning: What would have happened to the same units without the exposure or policy.
+  - term: Instrumental variable
+    meaning: A variable affecting the exposure but influencing the outcome only through it.
+  - term: Regression discontinuity
+    meaning: Using a threshold rule in assignment to compare units just either side of it.
+  - term: Measurement invariance
+    meaning: Evidence that a scale measures the same construct across groups, needed before comparing them.
+  - term: Social desirability bias
+    meaning: Participants reporting what they believe is expected or approved.
+  - term: Positionality
+    meaning: How the researcher's identity and situation shape access, data and interpretation.
+  - term: Thick description
+    meaning: Description rich enough that a reader can judge the interpretation and its transferability.
+  - term: Theoretical saturation
+    meaning: The judgement that further data are adding nothing new to a developing category.
+  - term: Member checking
+    meaning: Returning interpretations to participants for their response.
+  - term: Reflexivity
+    meaning: Systematic examination of how the research process shaped the findings.
+  - term: Preregistration
+    meaning: Recording hypotheses and the analysis plan publicly before data are seen.
+  - term: Replication crisis
+    meaning: The finding that many published effects, especially in psychology, do not replicate.
+
+methodologies:
+  - id: survey-research
+    name: Survey research
+    approaches: [quantitative]
+    when: The distribution of attitudes, behaviours or conditions in a population is the question.
+    avoid_when: The concept cannot be validly captured by self-report, or no usable sampling frame exists.
+  - id: randomised-field-trial
+    name: Randomised field trial
+    approaches: [experimental, quantitative]
+    when: A programme or policy can be allocated at random to people, schools or areas.
+    avoid_when: Withholding the programme would be unethical, or spillover between units cannot be handled.
+  - id: quasi-experiment
+    name: Quasi-experimental design
+    approaches: [quantitative]
+    when: A policy change or threshold creates a credible comparison without randomisation.
+    avoid_when: No comparison group with plausibly parallel trends can be identified.
+  - id: laboratory-experiment
+    name: Laboratory or online experiment
+    approaches: [experimental, quantitative]
+    when: A causal mechanism in behaviour or judgement is tested under control.
+    avoid_when: The artificial task cannot stand for the behaviour of interest.
+  - id: longitudinal-study
+    name: Longitudinal or panel study
+    approaches: [quantitative]
+    when: Change within individuals over time is the question.
+    avoid_when: Attrition would be severe and differential, and cannot be modelled.
+  - id: ethnography
+    name: Ethnography
+    approaches: [qualitative, interpretive]
+    when: Practices and meanings must be understood from sustained presence in a setting.
+    avoid_when: Long-term access cannot be secured, or presence would endanger participants.
+  - id: qualitative-interviews
+    name: In-depth interview study
+    approaches: [qualitative, interpretive]
+    when: Accounts, experiences and reasoning are the data.
+    avoid_when: Prevalence or an effect size is what the question asks for.
+  - id: discourse-analysis
+    name: Discourse or narrative analysis
+    approaches: [interpretive, qualitative]
+    when: Language itself constitutes the object of study.
+    avoid_when: The content is to be counted rather than interpreted; use content analysis.
+  - id: content-analysis
+    name: Content analysis
+    approaches: [quantitative, mixed]
+    when: Features of texts or media are to be coded systematically and counted.
+    avoid_when: Meaning depends on context that coding would strip away.
+  - id: comparative-case-study
+    name: Comparative or historical case study
+    approaches: [qualitative, interpretive]
+    when: Causal processes are traced across a small number of cases.
+    avoid_when: Cases were selected on the outcome and no variation remains.
+  - id: participatory-research
+    name: Participatory or community-based research
+    approaches: [mixed, qualitative]
+    when: Those affected should shape the questions and share in the analysis.
+    avoid_when: Genuine partnership cannot be sustained, making participation nominal.
+  - id: systematic-review
+    name: Systematic review or evidence synthesis
+    approaches: [mixed, quantitative]
+    when: A body of studies addresses one answerable question.
+    avoid_when: Studies are too heterogeneous to synthesise defensibly.
+    reporting_guideline: PRISMA 2020
+  - id: secondary-analysis
+    name: Secondary analysis of survey or administrative data
+    approaches: [quantitative, computational]
+    when: Existing large datasets can answer the question.
+    avoid_when: Key constructs are unmeasured and no credible proxy exists.
+
+analytical_methods:
+  - name: Multiple regression
+    use_for: Associations with statistical control.
+    assumptions: No important omitted variables; correct functional form; independent errors.
+  - name: Multilevel models
+    use_for: Pupils within schools, people within neighbourhoods.
+    assumptions: Clustering modelled; enough higher-level units for stable estimates.
+  - name: Difference-in-differences
+    use_for: Policy evaluation with before and after data.
+    assumptions: Parallel pre-trends demonstrated; no other coinciding change.
+  - name: Propensity score methods
+    use_for: Observational comparisons.
+    assumptions: No unmeasured confounding; overlap between groups; balance reported.
+  - name: Structural equation modelling
+    use_for: Latent constructs and mediation.
+    assumptions: Measurement model established first; fit reported; mediation claims need temporal order.
+  - name: Reflexive thematic analysis
+    use_for: Patterns of meaning across interviews.
+    assumptions: Researcher subjectivity acknowledged; inter-coder agreement not required.
+  - name: Framework analysis
+    use_for: Applied policy research with some prior categories.
+    assumptions: Matrix kept linked to the source extracts.
+  - name: Process tracing
+    use_for: Causal mechanisms within cases.
+    assumptions: Evidence evaluated for the strength of its implication, not merely its presence.
+  - name: Qualitative comparative analysis
+    use_for: Combinations of conditions sufficient for an outcome.
+    assumptions: Calibration justified; limited diversity acknowledged.
+  - name: Survey weighting
+    use_for: Adjusting a sample towards a population.
+    assumptions: Weights documented and applied to standard errors as well as point estimates.
+
+evaluation_criteria:
+  quantitative:
+    - A defensible sampling strategy, with response and attrition reported
+    - Valid and reliable measures, with invariance tested before group comparisons
+    - Confounding addressed and remaining threats stated
+    - Effect sizes and intervals, not p-values alone
+    - Preregistration or a transparent account of analytic choices
+  qualitative:
+    - Credibility, dependability, confirmability and transferability
+    - Positionality and reflexivity addressed substantively
+    - A traceable chain from data extract to claim
+    - Thick description
+    - Disconfirming evidence sought and reported
+  interpretive:
+    - Engagement with the theoretical tradition claimed
+    - Interpretation grounded in the material
+    - Alternative readings considered
+  experimental:
+    - Randomisation and its check
+    - Manipulation checks
+    - Attrition and exclusions reported
+    - Honest discussion of what the task represents
+  mixed:
+    - A rationale for mixing
+    - Real integration of strands
+  computational:
+    - Documented data provenance and cleaning decisions
+    - Reproducible code
+
+do_not_impose:
+  - Hypotheses, p-values or power calculations on interpretive and ethnographic work.
+  - Statistical representativeness on case studies and ethnography.
+  - Saturation as a fixed number of interviews.
+  - Member checking as a universal requirement; it suits some traditions and not others.
+  - Causal language on cross-sectional data.
+
+ethics:
+  - Informed consent, with special care where participants are children, prisoners, patients or dependent on a service.
+  - Protection from harm, including distress raised by the research topic.
+  - Anonymity and the risk of identification in small or specific communities.
+  - Data protection for personal and sensitive data.
+  - Safety of researchers in fieldwork, including lone working.
+  - Consideration of whether participants benefit, especially in development and community research.
+  - Decolonising practice: local partnership, authorship and recognition of local scholarship.
+
+quality_checklist:
+  - The research question names the population, place and period.
+  - Concepts are defined before they are measured or coded.
+  - The sampling or case selection logic matches the approach.
+  - Response rate, attrition and exclusions are reported with reasons.
+  - Measures have reported reliability, and validity evidence beyond alpha.
+  - Measurement invariance is tested before comparing groups.
+  - Causal claims match the design, and remaining threats are named.
+  - Effect sizes with intervals accompany significance tests.
+  - Analytic choices are preregistered, or deviations are reported openly.
+  - Positionality is discussed where the approach calls for it.
+  - Qualitative claims are supported by extracts a reader can weigh.
+  - Disconfirming cases or evidence are reported.
+  - Ethics approval and consent arrangements are described.
+  - Participants are protected from identification, including by combinations of details.
+
+citation_styles: [APA 7, Harvard, Chicago author-date, MLA]
+databases:
+  - Scopus
+  - Web of Science
+  - PsycINFO
+  - Sociological Abstracts
+  - ERIC
+  - JSTOR
+  - EconLit
+  - Social Policy and Practice

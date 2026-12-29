@@ -1,0 +1,19 @@
+# Generic thesis template. Copy this file and set the values from your university's own regulations.
+# Nothing here represents the rules of a real institution.
+name: Generic thesis (edit to match your university)
+source: "Not an official regulation. Replace with the title, version and date of your university's rules."
+reference_style: apa
+abstract_max_words: 350
+word_limit: {max: 100000}
+required_sections:
+  - {name: Abstract}
+  - {name: Declaration, any_of: [Declaration, Statement of originality, Author's declaration]}
+  - {name: Acknowledgements, any_of: [Acknowledgements, Acknowledgments, Acknowledgement], required: false}
+  - {name: Table of contents, any_of: [Table of contents, Contents]}
+  - {name: Introduction}
+  - {name: References, any_of: [References, Bibliography, Works cited]}
+format:
+  margins_cm: {left: 3.8, right: 2.5, top: 2.5, bottom: 2.5}
+  font: Times New Roman
+  font_size_pt: 12
+  line_spacing: 1.5

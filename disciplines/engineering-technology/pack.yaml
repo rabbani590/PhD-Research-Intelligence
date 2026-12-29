@@ -1,0 +1,205 @@
+id: engineering-technology
+name: Engineering and Technology
+subfields:
+  - Civil and structural engineering
+  - Mechanical engineering
+  - Electrical and electronic engineering
+  - Chemical and process engineering
+  - Aerospace engineering
+  - Industrial and manufacturing engineering
+  - Materials engineering
+  - Environmental engineering
+  - Biomedical engineering
+  - Energy systems
+  - Control engineering and robotics
+default_approaches: [experimental, computational, quantitative]
+
+terminology:
+  - term: Verification
+    meaning: Showing that a model or code solves its governing equations correctly.
+  - term: Validation
+    meaning: Showing that a model represents the real system well enough for its intended use, by comparison with independent measurements.
+  - term: Mesh independence
+    meaning: Evidence that a numerical result no longer changes materially as the grid is refined.
+  - term: Measurement uncertainty
+    meaning: The quantified doubt about a measured value, combining random and systematic contributions.
+  - term: Calibration
+    meaning: Relating an instrument's readings to a known reference. In modelling, the tuning of parameters to data.
+  - term: Design of experiments
+    meaning: Planned variation of several factors at once so that main effects and interactions can be separated.
+  - term: Factor of safety
+    meaning: The ratio of capacity to expected demand.
+  - term: Boundary condition
+    meaning: A constraint imposed at the edge of a modelled region.
+  - term: Dimensional analysis
+    meaning: Reducing variables to dimensionless groups, used for scaling and similarity arguments.
+  - term: Technology readiness level
+    meaning: A nine-level scale describing how close a technology is to operational use.
+  - term: Failure mode
+    meaning: The way in which a component or system stops meeting its requirement.
+  - term: Requirement
+    meaning: A testable statement of what a design must do.
+  - term: Surrogate model
+    meaning: A cheap approximation fitted to an expensive simulation or experiment.
+  - term: Functional unit
+    meaning: The quantified service on which alternatives are compared in a life cycle assessment.
+  - term: Hardware-in-the-loop
+    meaning: Testing real control hardware against a simulated plant in real time.
+  - term: Repeatability and reproducibility
+    meaning: Agreement between measurements under the same conditions, and under deliberately changed conditions.
+
+methodologies:
+  - id: laboratory-experiment
+    name: Laboratory experiment
+    approaches: [experimental, quantitative]
+    when: Behaviour can be measured under controlled conditions on specimens or rigs.
+    avoid_when: Scale effects make laboratory results uninformative and cannot be corrected for.
+  - id: design-of-experiments
+    name: Design of experiments
+    approaches: [experimental, quantitative]
+    when: Several factors and their interactions affect a measured response.
+    avoid_when: Factors cannot be set independently of one another.
+  - id: numerical-simulation
+    name: Numerical simulation (finite element or computational fluid dynamics)
+    approaches: [computational]
+    when: Governing equations are known and experiments are costly, unsafe or incomplete.
+    avoid_when: No validation data or credible benchmark exists for the regime of interest.
+  - id: prototype-development
+    name: Prototype development and testing
+    approaches: [experimental, mixed]
+    when: The contribution is a working device, process or system.
+    avoid_when: No requirement or baseline exists to judge the prototype against.
+  - id: design-science
+    name: Design science research
+    approaches: [mixed, qualitative]
+    when: An artefact is built to solve a class of practical problems and knowledge is drawn from building and evaluating it.
+    avoid_when: The work is routine design with no transferable lesson.
+  - id: analytical-modelling
+    name: Analytical modelling
+    approaches: [theoretical]
+    when: A closed-form or reduced-order model can explain the behaviour of interest.
+    avoid_when: The simplifying assumptions remove the very effect being studied.
+  - id: optimisation-study
+    name: Optimisation study
+    approaches: [computational]
+    when: Objectives and constraints can be stated mathematically over a defined design space.
+    avoid_when: The objective function itself has not been validated.
+  - id: field-monitoring
+    name: Field monitoring of in-service performance
+    approaches: [quantitative]
+    when: Performance under real conditions matters and instrumentation can be installed.
+    avoid_when: Confounding conditions are neither recorded nor controllable.
+  - id: life-cycle-assessment
+    name: Life cycle assessment
+    approaches: [computational, quantitative]
+    when: Environmental burdens of alternatives are compared over a defined life cycle.
+    avoid_when: The functional unit or the inventory data are not comparable across alternatives.
+    reporting_guideline: ISO 14040 and ISO 14044
+  - id: engineering-case-study
+    name: Engineering case study
+    approaches: [qualitative, mixed]
+    when: Practice, failure or technology adoption must be understood in its context.
+    avoid_when: A generalisable causal effect size is what the question asks for.
+  - id: reliability-testing
+    name: Reliability and accelerated life testing
+    approaches: [experimental, quantitative]
+    when: Service life or failure rate is the outcome of interest.
+    avoid_when: The accelerating stress triggers a failure mode that does not occur in service.
+
+analytical_methods:
+  - name: Uncertainty propagation
+    use_for: Combining input uncertainties into an uncertainty on a derived result.
+    assumptions: Inputs characterised; correlations handled; linearisation valid, or Monte Carlo used instead.
+  - name: ANOVA for factorial designs
+    use_for: Separating main effects and interactions in planned experiments.
+    assumptions: Independent runs, randomised order, broadly similar residual variance.
+  - name: Response surface methodology
+    use_for: Locating good operating conditions within a region.
+    assumptions: A low-order polynomial fits locally; lack of fit tested.
+  - name: Grid convergence index
+    use_for: Estimating discretisation error in a numerical solution.
+    assumptions: At least three systematically refined grids within the asymptotic range.
+  - name: Weibull analysis
+    use_for: Life, strength and time-to-failure data.
+    assumptions: A single dominant failure mode; censoring handled explicitly.
+  - name: Sensitivity analysis
+    use_for: Finding which inputs drive a model output.
+    assumptions: Realistic input ranges; global methods where inputs interact.
+  - name: Spectral analysis
+    use_for: Vibration, signal and turbulence data.
+    assumptions: Sampling above twice the highest frequency of interest; stationarity, or time-frequency methods.
+  - name: Linear regression and calibration curves
+    use_for: Empirical relations between measured quantities.
+    assumptions: Independent errors, constant variance, no extrapolation beyond the calibrated range.
+  - name: Stability analysis
+    use_for: Control systems and dynamic response.
+    assumptions: The model is valid around the operating point; parameter uncertainty is considered.
+
+evaluation_criteria:
+  experimental:
+    - Traceable instrument calibration
+    - A stated measurement uncertainty for each headline result
+    - Replicated runs on independent specimens
+    - Comparison with a baseline, code or standard
+    - Conditions reported fully enough for another laboratory to repeat the work
+  computational:
+    - Code verification on a case with a known answer
+    - Mesh and time-step independence for the quantity actually reported
+    - Validation against data not used for calibration
+    - Boundary and initial conditions justified
+    - Sensitivity to uncertain inputs examined
+  quantitative:
+    - Sensors and sampling suited to the quantity
+    - Confounding conditions controlled or recorded
+    - Uncertainty reported on estimates
+  theoretical:
+    - Assumptions stated plainly
+    - Dimensional consistency
+    - Correct behaviour in limiting cases
+    - A stated range of validity
+  mixed:
+    - Requirements traceable to a real need
+    - Evaluation against a baseline
+    - Design knowledge that transfers beyond the single artefact
+  qualitative:
+    - A clearly bounded case
+    - Several independent sources of evidence
+    - An audit trail from data to finding
+
+do_not_impose:
+  - Significance tests on deterministic simulation output, where repeated runs give identical results.
+  - Survey instruments where physical measurement answers the question better.
+  - A physical prototype for a contribution that is analytical or numerical.
+  - Statistical power calculations for a single full-scale demonstrator; report measurement uncertainty instead.
+
+ethics:
+  - Risk assessment for laboratory, field, high-voltage and high-energy work.
+  - Public safety implications where results would feed into design practice.
+  - Dual-use and export-control restrictions on the technology.
+  - Industrial confidentiality and publication rights agreed with partners before work starts.
+  - Approval from a human research ethics committee for usability, wearable or occupational studies.
+
+quality_checklist:
+  - The performance gap is stated in numbers, with a cited source.
+  - Every instrument has a stated range, resolution and calibration date.
+  - An uncertainty is given for each headline result.
+  - Run order was randomised, or the reason it was not is recorded.
+  - The number of repeat runs, and what counts as a repeat, is stated.
+  - Grid and time-step independence are demonstrated for the reported quantity.
+  - Validation data were not used for calibration.
+  - Boundary and initial conditions are listed with their values.
+  - Material properties have a test record or a cited source.
+  - Results are compared against a baseline, design code or standard.
+  - All quantities carry SI units and a consistent symbol list.
+  - The range of validity of each result is stated.
+  - Relevant codes and standards are cited with their edition year.
+  - The data and scripts needed to redraw every figure are archived.
+
+citation_styles: [IEEE, Harvard, APA 7]
+databases:
+  - Scopus
+  - Web of Science
+  - IEEE Xplore
+  - Engineering Village (Compendex)
+  - ASCE Library
+  - ScienceDirect

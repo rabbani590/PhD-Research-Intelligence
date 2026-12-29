@@ -1,0 +1,202 @@
+id: physical-sciences
+name: Physical Sciences
+subfields:
+  - Theoretical physics
+  - Condensed matter physics
+  - Particle and nuclear physics
+  - Astronomy and astrophysics
+  - Optics and photonics
+  - Physical chemistry
+  - Organic and inorganic chemistry
+  - Analytical chemistry
+  - Materials science
+  - Earth sciences and geology
+  - Atmospheric and ocean sciences
+default_approaches: [theoretical, experimental, computational, quantitative]
+
+terminology:
+  - term: Systematic uncertainty
+    meaning: Uncertainty from the apparatus, method or model, which repetition does not reduce.
+  - term: Statistical uncertainty
+    meaning: Uncertainty from finite counts or finite sampling, which falls as data accumulate.
+  - term: Significance in sigma
+    meaning: A result expressed as multiples of the combined standard deviation of the background-only expectation.
+  - term: Blind analysis
+    meaning: Fixing the analysis before the signal region is examined, so that choices cannot be tuned to the answer.
+  - term: Look-elsewhere effect
+    meaning: The inflation of apparent significance when a signal is sought at many positions or scales.
+  - term: Signal-to-noise ratio
+    meaning: The strength of the quantity of interest relative to the noise accompanying it.
+  - term: Calibration standard
+    meaning: A reference material or source of known value, traceable where possible to a national standard.
+  - term: Degrees of freedom
+    meaning: In fitting, the number of data points less the number of fitted parameters.
+  - term: Ab initio calculation
+    meaning: A calculation from first principles, with no parameters fitted to the property being predicted.
+  - term: Basis set and convergence
+    meaning: The functions used to expand a wavefunction, and the demonstration that results stop changing as the set grows.
+  - term: Functional
+    meaning: In density functional theory, the approximation to exchange and correlation; results can depend strongly on the choice.
+  - term: Reproducibility of a synthesis
+    meaning: Independent repetition of a preparation yielding material with the same characterisation data.
+  - term: Characterisation
+    meaning: The set of independent measurements that establish the identity, purity and structure of a material.
+  - term: Forward model
+    meaning: A model that predicts an observation from physical parameters, used to interpret indirect measurements.
+  - term: Degeneracy
+    meaning: Different parameter combinations producing nearly the same prediction, so that data cannot separate them.
+  - term: Preregistration or analysis freeze
+    meaning: Recording the analysis choices before unblinding, to protect against unconscious tuning.
+
+methodologies:
+  - id: analytical-theory
+    name: Analytical theory and derivation
+    approaches: [theoretical]
+    when: A result can be derived from accepted principles, or a new formalism developed.
+    avoid_when: The question is about a specific material or apparatus that theory cannot reach yet.
+  - id: phenomenological-modelling
+    name: Phenomenological modelling
+    approaches: [theoretical, computational]
+    when: A reduced model can connect theory to observable quantities.
+    avoid_when: Its parameters cannot be constrained by any available data.
+  - id: numerical-simulation
+    name: Numerical simulation
+    approaches: [computational]
+    when: Equations are known but not solvable in closed form.
+    avoid_when: Convergence and discretisation error cannot be demonstrated.
+  - id: laboratory-measurement
+    name: Precision laboratory measurement
+    approaches: [experimental, quantitative]
+    when: A quantity can be measured with controlled and quantified uncertainty.
+    avoid_when: Systematic effects cannot be bounded or separated from the signal.
+  - id: synthesis-characterisation
+    name: Synthesis and characterisation
+    approaches: [experimental]
+    when: A new compound, material or structure is prepared and identified.
+    avoid_when: The characterisation available cannot establish the claimed structure.
+  - id: spectroscopy
+    name: Spectroscopic study
+    approaches: [experimental, quantitative]
+    when: Structure, composition or dynamics can be inferred from interaction with radiation.
+    avoid_when: Bands overlap irresolvably and no complementary method is available.
+  - id: observational-survey
+    name: Observational survey
+    approaches: [quantitative, computational]
+    when: Systems cannot be manipulated and must be observed, as in astronomy and earth science.
+    avoid_when: Selection effects cannot be modelled.
+  - id: field-campaign
+    name: Field campaign or field sampling
+    approaches: [experimental, quantitative]
+    when: Measurements must be made in the natural environment.
+    avoid_when: Conditions during the campaign cannot be recorded well enough to interpret the data.
+  - id: instrument-development
+    name: Instrument or technique development
+    approaches: [experimental, computational]
+    when: The contribution is a new capability in measurement.
+    avoid_when: No benchmark measurement exists to demonstrate it against.
+  - id: data-reanalysis
+    name: Re-analysis of archival or public data
+    approaches: [computational, quantitative]
+    when: Existing data can answer a new question or test a new method.
+    avoid_when: The provenance and systematics of the archive are not documented.
+  - id: meta-study
+    name: Critical compilation or review of measured values
+    approaches: [quantitative, interpretive]
+    when: Published values must be reconciled and recommended values derived.
+    avoid_when: The original uncertainties are not recoverable.
+
+analytical_methods:
+  - name: Least-squares and chi-squared fitting
+    use_for: Fitting models to data with known uncertainties.
+    assumptions: Uncertainties correctly estimated; model linear in the fitted region, or non-linear methods used.
+  - name: Bayesian parameter estimation
+    use_for: Inferring parameters with explicit priors and degeneracies.
+    assumptions: Priors stated and their influence tested; sampler convergence demonstrated.
+  - name: Uncertainty budget
+    use_for: Combining statistical and systematic contributions.
+    assumptions: Every systematic effect identified and bounded; correlations accounted for.
+  - name: Fourier and time-series analysis
+    use_for: Periodicity, noise characterisation and spectra.
+    assumptions: Sampling adequate; window and detrending effects understood.
+  - name: Error propagation
+    use_for: Uncertainty on derived quantities.
+    assumptions: Linearisation valid, or Monte Carlo propagation used.
+  - name: Convergence testing
+    use_for: Numerical calculations and simulations.
+    assumptions: Systematic refinement of grid, basis set, time step or sample count.
+  - name: Rietveld refinement
+    use_for: Crystal structure from powder diffraction.
+    assumptions: Peak shape and background modelled; fit quality reported with the structure.
+  - name: Principal component and clustering analysis
+    use_for: Structure in high-dimensional spectral or survey data.
+    assumptions: Scaling chosen deliberately; components interpreted physically, not only numerically.
+  - name: Monte Carlo methods
+    use_for: Integrals, detector response and propagated systematics.
+    assumptions: Random number quality and sample size adequate; seeds recorded.
+
+evaluation_criteria:
+  theoretical:
+    - Assumptions and approximations stated
+    - Derivations checkable, with steps or an appendix
+    - Correct limiting and special cases
+    - Dimensional consistency
+    - Relation to existing theory made clear
+    - Predictions that observation or experiment could contradict
+  experimental:
+    - A complete uncertainty budget, statistical and systematic
+    - Traceable calibration
+    - Repeated and, where possible, independent measurements
+    - Consistency with existing measurements, or an explanation of the difference
+  computational:
+    - Convergence demonstrated for the reported quantity
+    - Method and code version stated
+    - Validation against known cases
+    - Sensitivity to the chosen approximation, such as the functional or basis set
+  quantitative:
+    - Selection effects modelled
+    - Uncertainties on every reported value
+    - Blind or pre-registered analysis where a signal is being sought
+  interpretive:
+    - Original uncertainties preserved
+    - Discrepant values discussed rather than averaged away
+
+do_not_impose:
+  - Experimental validation on a theoretical thesis, provided its predictions are stated.
+  - Hypothesis tests where the result is a measured value with an uncertainty.
+  - Randomisation or sampling frames on observations of unique objects.
+  - A p-value where the field reports a result in sigma, or a confidence interval.
+
+ethics:
+  - Honest reporting of systematic uncertainties, including those that enlarge the error bar.
+  - No selective exclusion of runs or data points after seeing their effect on the result.
+  - Safety for radiation, laser, cryogenic, high-pressure and chemical hazards.
+  - Permits and local consent for field sampling and geological collection.
+  - Correct attribution within large collaborations, and a clear statement of the student's own part.
+  - Environmental impact of fieldwork and of large-scale computation.
+
+quality_checklist:
+  - Every reported value carries an uncertainty and its coverage is defined.
+  - Statistical and systematic uncertainties are separated.
+  - The uncertainty budget lists each systematic effect and how it was bounded.
+  - Calibration sources and standards are named with dates.
+  - Analysis choices were fixed before the signal region was examined, or the reason not is given.
+  - The look-elsewhere effect is addressed where a signal was sought over a range.
+  - Numerical results are shown to be converged in grid, basis set or sample count.
+  - Code, input files and software versions are archived.
+  - Results are compared against existing measurements or calculations.
+  - Discrepancies with earlier work are discussed, not ignored.
+  - Theoretical assumptions and their range of validity are stated.
+  - Limiting cases have been checked.
+  - Units, symbols and significant figures are consistent throughout.
+  - Characterisation data are sufficient to support the claimed structure or composition.
+
+citation_styles: [APS and AIP numeric styles, ACS, Harvard, Vancouver]
+databases:
+  - Web of Science
+  - Scopus
+  - arXiv
+  - ADS (Astrophysics Data System)
+  - INSPIRE-HEP
+  - SciFinder
+  - Reaxys
+  - GeoRef

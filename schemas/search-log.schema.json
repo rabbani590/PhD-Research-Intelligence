@@ -1,0 +1,2 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Search log","type":"object","required":["searches"],
+"properties":{"searches":{"type":"array","items":{"type":"object","required":["database"],"properties":{"database":{"type":"string","minLength":1},"query":{"type":"string"},"date":{"type":"string"},"hits":{"type":["integer","null"],"minimum":0},"limits":{"type":"string"},"searcher":{"type":"string"}}}}}}

@@ -1,0 +1,231 @@
+id: medical-health
+name: Medical and Health Sciences
+subfields:
+  - Clinical medicine
+  - Public health and epidemiology
+  - Nursing and midwifery
+  - Pharmacy and pharmacology
+  - Dentistry
+  - Allied health and rehabilitation
+  - Mental health
+  - Health services research
+  - Health economics
+  - Medical education
+  - Digital health
+default_approaches: [quantitative, experimental, qualitative, mixed]
+
+terminology:
+  - term: PICO
+    meaning: Population, intervention, comparator and outcome; a frame for intervention questions.
+  - term: Primary outcome
+    meaning: The single pre-specified outcome on which the sample size and the main conclusion rest.
+  - term: Allocation concealment
+    meaning: Hiding the next assignment from those who enrol participants. It is not the same as blinding.
+  - term: Blinding
+    meaning: Keeping participants, staff or outcome assessors unaware of the assignment.
+  - term: Intention to treat
+    meaning: Analysing participants in the group to which they were assigned, whatever they received.
+  - term: Confounding
+    meaning: Distortion of an association by a factor related to both the exposure and the outcome.
+  - term: Minimal clinically important difference
+    meaning: The smallest change in an outcome that patients would notice or value.
+  - term: Number needed to treat
+    meaning: The number of patients treated for one additional good outcome; the inverse of the absolute risk reduction.
+  - term: Sensitivity and specificity
+    meaning: The proportion of people with the condition who test positive, and of those without it who test negative.
+  - term: Hazard ratio
+    meaning: The relative rate of events over time between groups.
+  - term: Selection bias
+    meaning: Error arising from how participants enter, or drop out of, a study.
+  - term: Immortal time bias
+    meaning: Counting a period in which the outcome could not have occurred as exposed follow-up time.
+  - term: Equipoise
+    meaning: Genuine uncertainty about which option is better, which is what makes randomisation ethical.
+  - term: Adverse event
+    meaning: Any untoward occurrence in a participant, whether or not it was caused by the intervention.
+  - term: Data saturation
+    meaning: A contested idea that further qualitative data would add nothing new; the version used must be stated.
+  - term: Competing risk
+    meaning: An event that prevents the outcome of interest from occurring at all.
+
+methodologies:
+  - id: randomised-controlled-trial
+    name: Randomised controlled trial
+    approaches: [experimental, quantitative]
+    when: The effect of an intervention is in question and genuine equipoise exists.
+    avoid_when: Randomisation would be unethical, or recruitment cannot finish within the doctorate.
+    reporting_guideline: CONSORT
+  - id: cohort-study
+    name: Cohort study
+    approaches: [quantitative]
+    when: Exposure precedes outcome, and incidence or prognosis is the question.
+    avoid_when: The outcome is very rare and follow-up would be too short.
+    reporting_guideline: STROBE
+  - id: case-control-study
+    name: Case-control study
+    approaches: [quantitative]
+    when: The outcome is rare and exposure history can be recovered without bias.
+    avoid_when: Incidence or absolute risk must be estimated directly.
+    reporting_guideline: STROBE
+  - id: cross-sectional-study
+    name: Cross-sectional study
+    approaches: [quantitative]
+    when: Prevalence or association at a single point in time is wanted.
+    avoid_when: The temporal order of cause and effect matters to the claim.
+    reporting_guideline: STROBE
+  - id: diagnostic-accuracy-study
+    name: Diagnostic accuracy study
+    approaches: [quantitative]
+    when: A test is compared against a reference standard in a relevant population.
+    avoid_when: The reference standard itself depends on the index test result.
+    reporting_guideline: STARD
+  - id: prediction-model
+    name: Clinical prediction model development or validation
+    approaches: [quantitative, computational]
+    when: Individual risk or prognosis is to be estimated.
+    avoid_when: There are too few events per predictor, or no route to external validation.
+    reporting_guideline: TRIPOD+AI
+  - id: systematic-review
+    name: Systematic review and meta-analysis
+    approaches: [quantitative, mixed]
+    when: Several studies address one focused, answerable question.
+    avoid_when: The question is broad and the concepts unsettled; map the evidence first.
+    reporting_guideline: PRISMA 2020
+  - id: scoping-review
+    name: Scoping review
+    approaches: [mixed, qualitative]
+    when: The extent, range and nature of the evidence must be mapped.
+    avoid_when: A pooled effect estimate is what is needed.
+    reporting_guideline: PRISMA-ScR
+  - id: qualitative-interviews
+    name: Qualitative interviews or focus groups
+    approaches: [qualitative, interpretive]
+    when: Experience, meaning, acceptability or barriers are in question.
+    avoid_when: Prevalence or an effect size is what the question asks for.
+    reporting_guideline: COREQ or SRQR
+  - id: phenomenology
+    name: Phenomenological study
+    approaches: [qualitative, interpretive]
+    when: The lived experience of a condition or event is studied in depth.
+    avoid_when: A broad comparison between groups is wanted.
+    reporting_guideline: SRQR
+  - id: economic-evaluation
+    name: Health economic evaluation
+    approaches: [quantitative, computational]
+    when: Costs and outcomes of alternatives are compared for a decision maker.
+    avoid_when: The underlying effectiveness evidence is too weak to build on.
+    reporting_guideline: CHEERS 2022
+  - id: quality-improvement
+    name: Quality improvement study
+    approaches: [mixed, quantitative]
+    when: A change to a local service is planned, implemented and measured over time.
+    avoid_when: A generalisable causal effect is to be claimed from one site.
+    reporting_guideline: SQUIRE 2.0
+  - id: case-report
+    name: Case report or case series
+    approaches: [qualitative]
+    when: An unusual case carries a lesson for practice.
+    avoid_when: It would stand as the main evidence of a doctorate.
+    reporting_guideline: CARE
+
+analytical_methods:
+  - name: Survival analysis
+    use_for: Time-to-event outcomes with censoring.
+    assumptions: Non-informative censoring; proportional hazards for a Cox model, checked not assumed.
+  - name: Logistic regression
+    use_for: Binary outcomes.
+    assumptions: Enough events per parameter; linearity on the logit scale for continuous predictors.
+  - name: Mixed-effects models
+    use_for: Repeated measures and clustered data.
+    assumptions: The random structure matches the design; data missing at random.
+  - name: Meta-analysis
+    use_for: Pooling comparable studies.
+    assumptions: Clinical and methodological similarity; heterogeneity explored, not merely reported.
+  - name: Multiple imputation
+    use_for: Missing data.
+    assumptions: Missing at random given the variables in the imputation model, which includes the outcome.
+  - name: Propensity score methods
+    use_for: Comparisons from observational data.
+    assumptions: No unmeasured confounding; adequate overlap between groups.
+  - name: ROC and calibration analysis
+    use_for: Diagnostic tests and prediction models.
+    assumptions: A representative spectrum of disease severity.
+  - name: Reflexive thematic analysis
+    use_for: Patterns of meaning across interviews.
+    assumptions: Researcher subjectivity treated as a resource; inter-coder agreement is not expected.
+  - name: Framework analysis
+    use_for: Applied policy questions with some prior themes.
+    assumptions: The matrix stays linked to the source data.
+  - name: Interrupted time series
+    use_for: Evaluating a policy or service change.
+    assumptions: Enough points before and after; no other change at the same time.
+
+evaluation_criteria:
+  experimental:
+    - Registered before the first participant was enrolled
+    - Allocation concealed
+    - Outcome assessment blinded where possible
+    - Analysis by intention to treat
+    - Harms reported as fully as benefits
+  quantitative:
+    - A pre-specified primary outcome
+    - Confounding addressed by design and by analysis
+    - Absolute as well as relative effects
+    - Clinical importance judged against a stated threshold
+    - Missing data quantified and handled
+  qualitative:
+    - Credibility
+    - Dependability
+    - Confirmability
+    - Transferability
+    - Reflexivity
+    - Patient or public involvement where relevant
+  mixed:
+    - A stated rationale for mixing
+    - Integration of the findings, not merely their coexistence
+    - Each strand sound by its own criteria
+  computational:
+    - External validation
+    - Calibration, not discrimination alone
+    - Fairness across patient groups
+    - Clinical usefulness, such as decision curve analysis
+
+do_not_impose:
+  - Power calculations, random sampling or p-values on qualitative studies.
+  - Inter-coder reliability on reflexive thematic analysis.
+  - A randomised trial where it would be unethical or cannot be completed.
+  - Saturation as a universal standard of qualitative adequacy.
+
+ethics:
+  - Research ethics committee approval, with the reference number supplied by the researcher.
+  - Informed consent, including capacity to consent and consent for secondary use.
+  - Prospective registration of trials, and of reviews where a register accepts them.
+  - Confidentiality of health data under the law that applies in the jurisdiction.
+  - Safety monitoring and adverse event reporting.
+  - Support for participants and for researchers working on distressing topics.
+
+quality_checklist:
+  - The question names population, intervention or exposure, comparator and outcome where relevant.
+  - One primary outcome and its time point are defined in advance.
+  - The registration number and date are given, or their absence is explained.
+  - The ethics reference is supplied by the researcher and never assumed.
+  - The sample size is justified by a method suited to the design.
+  - Eligibility criteria are explicit and applied consistently.
+  - The flow of participants, with reasons for loss, is shown.
+  - Confounders were chosen from subject knowledge, not by p-value screening.
+  - Absolute effects with intervals accompany relative effects.
+  - Clinical importance is judged against a cited threshold.
+  - Missing data are quantified and their handling stated.
+  - Harms, burdens or unintended effects are reported.
+  - The matching reporting guideline is completed and referenced.
+  - Causal wording matches what the design can support.
+
+citation_styles: [Vancouver, AMA, APA 7]
+databases:
+  - PubMed / MEDLINE
+  - Embase
+  - Cochrane Library (CENTRAL)
+  - CINAHL
+  - PsycINFO
+  - Scopus
+  - ClinicalTrials.gov

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference record",
+  "type": "object",
+  "required": ["type"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": ["string", "null"]},
+    "type": {"enum": ["article", "book", "chapter", "conference", "thesis", "webpage"]},
+    "title": {"type": ["string", "null"]},
+    "authors": {"$ref": "#/$defs/people"},
+    "editors": {"$ref": "#/$defs/people"},
+    "year": {"type": ["integer", "string", "null"], "description": "Year, optionally with a suffix such as 2020a"},
+    "container": {"type": ["string", "null"], "description": "Journal, book, proceedings or site name"},
+    "volume": {"type": ["string", "null"]},
+    "issue": {"type": ["string", "null"]},
+    "pages": {"type": ["string", "null"]},
+    "publisher": {"type": ["string", "null"]},
+    "place": {"type": ["string", "null"]},
+    "institution": {"type": ["string", "null"]},
+    "edition": {"type": ["string", "null"]},
+    "isbn": {"type": ["string", "null"]},
+    "doi": {"type": ["string", "null"]},
+    "url": {"type": ["string", "null"]},
+    "accessed": {"type": ["string", "null"], "description": "ISO date, for web pages"}
+  },
+  "$defs": {
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["family"],
+        "additionalProperties": false,
+        "properties": {"family": {"type": "string", "minLength": 1}, "given": {"type": "string"}}
+      }
+    }
+  }
+}
