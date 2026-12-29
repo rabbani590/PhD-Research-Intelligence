@@ -103,7 +103,14 @@ Follow `references/reporting.md` and `templates/results-report.md`. Give test, s
 phd.py stats code --test t_independent --params '{"outcome": "score", "group": "arm"}'
 ```
 
-This gives matching Python, R and SPSS code. For Jupyter, put the commands or the Python code in notebook cells and keep the outputs. For Excel, supply the results table; formulas there need checking, because Excel's `T.TEST` type 2 assumes equal variances. Suggest running the R code as an independent check. Keep the dataset hash and package versions from `provenance`.
+This gives matching Python, R and SPSS code. To repeat the test in an installed R, or to write a Jupyter notebook that repeats it:
+
+```
+phd.py stats verify-r --data data-clean.csv --test t_independent --params '{"outcome": "score", "group": "arm"}'
+phd.py stats notebook --data data-clean.csv --test t_independent --params '{"outcome": "score", "group": "arm"}' --out analysis.ipynb
+```
+
+The notebook is saved without results; the researcher runs it. For Excel, supply the results table; formulas there need checking, because Excel's `T.TEST` type 2 assumes equal variances. Keep the dataset hash and package versions from `provenance`.
 
 ## Manual fallback
 

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 from phdri import ROOT
 from phdri.common import PhdriError, check_path, sha256, write_atomic

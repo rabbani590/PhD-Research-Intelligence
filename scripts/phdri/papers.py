@@ -5,7 +5,6 @@ Extraction uses headings and patterns, so every field is a draft with a page num
 from __future__ import annotations
 
 import re
-from pathlib import Path
 
 from .common import PhdriError, check_path
 from .documents import SUPPORTED, load

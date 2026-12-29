@@ -36,7 +36,7 @@ For work that crosses fields, load both packs. Where their criteria differ, say 
 
 ```
 python scripts/phd.py discipline show <id>
-python scripts/phd.py discipline fit <id> --approach qualitative --method "case study"
+python scripts/phd.py discipline fit --discipline ID --approach qualitative --method "case study"
 ```
 
 A pack summarises common practice. University regulations, funder requirements and national law override it.

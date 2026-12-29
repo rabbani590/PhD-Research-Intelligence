@@ -98,6 +98,12 @@ def cite_check(a):
     return check_citations(full_text(load(a.doc)), refs(a.refs))
 
 
+def stats_notebook(a):
+    from integrations.jupyter import write_notebook
+
+    return write_notebook(a.data, [{"test": a.test, "params": js(a.params, "--params")}], a.out)
+
+
 def call(module, fn):
     """Look up a function only when its command runs, so that optional packages stay optional."""
     import importlib
@@ -172,6 +178,8 @@ def build_parser() -> Parser:
     cmd(g, "power", "Plan a sample size", lambda a: call("phdri.stats", "power")(a.design, effect=a.effect, alpha=a.alpha, power=a.power, groups=a.groups, margin=a.margin, proportion=a.proportion, population=a.population),
         A("--design", required=True), A("--effect", type=float), A("--alpha", type=float, default=.05), A("--power", type=float, default=.8), A("--groups", type=int, default=2), A("--margin", type=float), A("--proportion", type=float, default=.5), A("--population", type=int))
     cmd(g, "code", "Write Python, R and SPSS code", lambda a: call("phdri.stats", "equivalent_code")(a.test, js(a.params, "--params"), a.data), A("--test", required=True), A("--params", required=True), A("--data", default="data.csv"))
+    cmd(g, "verify-r", "Repeat a test in R, if R is installed", lambda a: call("integrations.rbridge", "run")(a.test, js(a.params, "--params"), a.data), A("--data", required=True), A("--test", required=True), A("--params", required=True))
+    cmd(g, "notebook", "Write a Jupyter notebook that repeats a test", stats_notebook, A("--data", required=True), A("--test", required=True), A("--params", required=True), A("--out", required=True))
     cmd(g, "ml", "Evaluate saved predictions", lambda a: call("phdri.stats", "ml_evaluate")(a.file, y_true=a.y_true, y_pred=a.y_pred, y_pred_b=a.y_pred_b, task=a.task, seed=a.seed),
         A("file"), A("--y-true", required=True), A("--y-pred", required=True), A("--y-pred-b"), A("--task", default="classification", choices=["classification", "regression"]), A("--seed", type=int, default=0))
 

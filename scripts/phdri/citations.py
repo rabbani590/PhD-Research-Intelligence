@@ -744,6 +744,8 @@ def check_citations(text: str, refs: list[dict]) -> dict:
     """Match in-text citations with the reference list in both directions."""
     rs = as_records(refs)
     body, cut = _strip_list(text)
+    # A heading must not run into an author name that starts the next line
+    body = re.sub(r"(?mi)^[ \t]*(?:#+ .*|\d+(?:\.\d+)*\.?[ \t]+[A-Z][^.,;()\n]{0,60}|(?:chapter \d+.{0,60}|abstract|introduction|background|literature review|methods?|methodology|results|findings|discussion|conclusions?|limitations))[ \t]*$", ".", body)
     num, ay = _find_numeric(body), _find_author_year(body)
     style = "numeric" if len(num) > len(ay) else "author-date"
     cited, missing, wrong, ambiguous, order = set(), [], [], [], []

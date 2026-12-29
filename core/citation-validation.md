@@ -5,6 +5,7 @@
 | Status | Meaning | May appear in a final reference list |
 |---|---|---|
 | `verified` | DOI or identifier resolved **and** title, year and first author agree | Yes |
+| `resolved` | The identifier exists, but there was no title to compare | Not yet: compare the title, year and author |
 | `mismatch` | The identifier resolves to a different or conflicting record | No, resolve first |
 | `not_found` | The registry answered and has no such record | No |
 | `unverified` | Not checked: offline, no identifier, or service failure | Only with the user's own check, stated openly |

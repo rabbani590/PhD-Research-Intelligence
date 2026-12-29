@@ -14,7 +14,7 @@ import threading
 import time
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlsplit
 
 from phdri import __version__
 from phdri.common import PhdriError, need

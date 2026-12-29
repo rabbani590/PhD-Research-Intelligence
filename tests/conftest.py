@@ -5,6 +5,12 @@ from pathlib import Path
 
 import pytest
 
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+except ImportError:
+    pass
+
 ROOT = Path(__file__).resolve().parents[1]
 for p in (str(ROOT), str(ROOT / "scripts")):
     if p not in sys.path:

@@ -92,7 +92,11 @@ def profile(path=None, df=None, sheet=None) -> dict:
             iqr = q3 - q1
             info |= {"mean": v.mean(), "sd": v.std(), "min": v.min(), "q1": q1, "median": med, "q3": q3, "max": v.max(), "skew": v.skew() if len(v) > 2 else None,
                      "iqr_outliers": int(((v < q1 - 1.5 * iqr) | (v > q3 + 1.5 * iqr)).sum()) if kind == "numeric" else None}
-            codes = [x for x in (-99, -999, -9999, 99, 999, 9999) if (v == x).any() and abs(x) > 3 * max(abs(q3), abs(q1), 1)]
+            codes = []
+            for x in (-9999, -999, -99, -9, 99, 999, 9999):
+                rest = v[v != x]
+                if (v == x).any() and len(rest) and ((x < 0 <= rest.min()) or (x > 0 and x > 3 * max(abs(rest.max()), 1))):
+                    codes.append(x)
             if codes:
                 info["possible_missing_codes"] = codes
                 notes.append(f"'{c}' contains {codes}, which may be missing-value codes.")
@@ -126,7 +130,7 @@ def profile(path=None, df=None, sheet=None) -> dict:
 
 def missing(path=None, df=None, sheet=None) -> dict:
     """Describe missingness and test whether it relates to other recorded variables."""
-    pd, st = need("pandas"), need("scipy.stats", "scipy")
+    st = need("scipy.stats", "scipy")
     df = load_data(path, sheet) if df is None else df
     patterns = df.isna().astype(int).astype(str).agg("".join, axis=1).value_counts()
     numeric = df.select_dtypes("number").columns

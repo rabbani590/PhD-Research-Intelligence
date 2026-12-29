@@ -49,7 +49,7 @@ def match(abstract: str, journals: list[dict]) -> dict:
         out.append({"journal": j["name"], "overlap_score": round(score, 3), "shared_terms": sorted(shared, key=lambda t: -w(t) * a[t])[:12],
                     **{k: v for k, v in j.items() if k not in ("name", "scope")}})
     out.sort(key=lambda x: -x["overlap_score"])
-    return {"ranking": out, "not_ranked_no_scope": no_scope,
+    return {"ranking": out, "not_ranked_scope_missing_or_too_short": no_scope,
             "note": "The score counts words shared with the published scope. It does not measure quality or the chance of acceptance. Read recent issues, and check article type, method fit, fees and time to decision."}
 
 
@@ -82,10 +82,15 @@ CHECKS = {
 
 
 def assess(evidence: dict) -> dict:
-    """evidence: {"journal": name, "issn": optional, "checks": {id: {"answer": yes|no|unknown, "source": url, "checked_on": YYYY-MM-DD, "note": optional}}}"""
+    """evidence: {"journal": name, "issn": optional, "checks": [{"id": check, "answer": yes|no|unknown, "source": url, "checked_on": YYYY-MM-DD, "note": optional}]}"""
     if not evidence.get("journal"):
         raise PhdriError("invalid_input", "Give the journal's name.")
     checks = evidence.get("checks") or {}
+    if isinstance(checks, list):
+        ids = [c.get("id") if isinstance(c, dict) else None for c in checks]
+        if None in ids or len(set(ids)) < len(ids):
+            raise PhdriError("invalid_input", "Each check needs its own 'id', used once.", "Use: " + ", ".join(CHECKS))
+        checks = {c["id"]: c for c in checks}
     bad = set(checks) - set(CHECKS)
     if bad:
         raise PhdriError("invalid_input", f"Unknown check(s): {sorted(bad)}", "Use: " + ", ".join(CHECKS))

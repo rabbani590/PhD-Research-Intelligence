@@ -1,9 +1,7 @@
 """Build a research report whose evidence is traceable to a claim ledger."""
 from __future__ import annotations
 
-import json
 import re
-from pathlib import Path
 
 from . import __version__
 from .common import PhdriError, check_path, now, sha256, validate, write_atomic

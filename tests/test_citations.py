@@ -123,7 +123,7 @@ def test_issn():
 def test_match_ranks_by_scope():
     a = "We study cognitive ageing and episodic memory in older adults using longitudinal cohort data and neuroimaging to explain decline in memory performance over time."
     r = j.match(a, [dict(name="Steel", scope="structural steel, concrete, bridges and seismic engineering design"), dict(name="Mem", scope="episodic memory, cognitive ageing and neuroimaging of older adults"), dict(name="None")])
-    assert r["ranking"][0]["journal"] == "Mem" and r["ranking"][1]["overlap_score"] == 0 and r["not_ranked_no_scope"] == ["None"]
+    assert r["ranking"][0]["journal"] == "Mem" and r["ranking"][1]["overlap_score"] == 0 and r["not_ranked_scope_missing_or_too_short"] == ["None"]
 
 
 def ev(ans, **kw):

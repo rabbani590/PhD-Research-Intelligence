@@ -6,7 +6,7 @@ import re
 from phdri.common import PhdriError, now, norm_text, similarity
 from phdri.citations import normalise_doi
 
-from . import crossref, doi as doi_mod, http, openalex, pubmed, semantic_scholar, zotero
+from . import crossref, doi as doi_mod, openalex, pubmed, semantic_scholar, zotero
 
 SOURCES = {"openalex": openalex, "crossref": crossref, "semantic_scholar": semantic_scholar, "pubmed": pubmed, "zotero": zotero}
 FALLBACK = ["openalex", "crossref", "semantic_scholar"]

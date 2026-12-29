@@ -18,7 +18,7 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `cite` | `doi`, `verify`, `format`, `check`, `dupes` |
 | `search` | `papers` |
 | `data` | `profile`, `clean`, `missing` |
-| `stats` | `run`, `power`, `code`, `ml` |
+| `stats` | `run`, `power`, `code`, `verify-r`, `notebook`, `ml` |
 | `viz` | `render` |
 | `thesis` | `check` |
 | `journal` | `match`, `assess` |
@@ -29,6 +29,22 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `report` | `build` |
 
 **MCP server** `phd-research`: the same functions as tools, when connected.
+
+`phd.py` in the skills is short for the full command above. On Mac and Linux use `python3` if `python` is missing. On Windows, put JSON in a file and pass `@file.json`, for example `--params @params.json`.
+
+**Input files** (UTF-8 JSON):
+
+| Command | Shape |
+|---|---|
+| `lit dedupe`, `lit matrix` | List of records: `[{"title": "", "year": 2024, "doi": "", "authors": "", "design": "", "sample": "", "findings": ""}]`. `matrix` also accepts the `records` from `paper batch`. Any extra field becomes a column |
+| `lit gaps` | `{"studies": [{"id": "", "population": "", "method": ""}], "dimensions": ["population", "method"], "expected": {}, "search_log": [{"database": "", "query": "", "date": "YYYY-MM-DD", "hits": 0}]}` |
+| `cite verify`, `cite format`, `cite check` | `.bib`, or JSON that follows `schemas/reference.schema.json` |
+| `claims check` | `schemas/claim-ledger.schema.json` |
+| `report build` | `schemas/report.schema.json`; start from `templates/report/report-spec.json`. A paragraph with a numeric result is refused unless the number is in the claim ledger or the paragraph is marked `ILLUSTRATIVE` |
+| `journal assess` | `{"journal": "", "issn": "", "checks": [{"id": "", "answer": "yes", "source": "https://…", "checked_on": "YYYY-MM-DD"}]}` |
+| `viz render` | `schemas/viz.schema.json` |
+
+`workflow plan … --save DIR` stores a plan; `workflow status` and `workflow complete` need a stored plan. Add `--human` or `--no-human` to settle whether the ethics step applies.
 
 Rules:
 

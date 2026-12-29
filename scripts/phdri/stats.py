@@ -185,7 +185,7 @@ def _design(d, outcome, predictors, interactions=False):
         import re
         return re.sub(r"\bv(\d+)\b", lambda m: back.get(m[0], m[0]), t).replace(", Sum", "")
 
-    return r, f"v0 ~ " + (" * " if interactions else " + ").join(terms), label
+    return r, "v0 ~ " + (" * " if interactions else " + ").join(terms), label
 
 
 def anova_factorial(df, outcome, factors, alpha=.05):
@@ -448,7 +448,7 @@ def run(test: str, params: dict, path=None, data=None, sheet=None, alpha: float 
     if "p" in res:
         res["p_text"] = apa_p(res["p"])
     if res.get("n") and res["n"] < len(df):
-        res["advice"].append(f"{len(df) - res['n']} row(s) with missing values were left out." if res.get("n_unit") is None or res["n"] < len(df) else "")
+        res["advice"].append(f"{len(df) - res['n']} row(s) with missing values were left out.")
     res["alpha"], res["confidence_level"] = alpha, 1 - alpha
     res["provenance"] = provenance(path, df, test=test, params=params)
     return clean(res)
@@ -519,12 +519,11 @@ def ml_evaluate(path=None, data=None, y_true="y_true", y_pred="y_pred", y_pred_b
                "macro_f1": lambda a, b: sk.f1_score(a, b, average="macro", labels=labels, zero_division=0), "mcc": sk.matthews_corrcoef}
         extra = {"labels": labels, "confusion_matrix_rows_true": sk.confusion_matrix(t, p, labels=labels),
                  "majority_class_baseline": pd.Series(t).value_counts(normalize=True).iloc[0], "per_class": sk.classification_report(t, p, output_dict=True, zero_division=0)}
-        lower_better = False
     elif task == "regression":
         _numeric(d, y_true, y_pred)
         t, p = d[y_true].to_numpy(float), d[y_pred].to_numpy(float)
         fns = {"mae": sk.mean_absolute_error, "rmse": lambda a, b: math.sqrt(sk.mean_squared_error(a, b)), "r2": sk.r2_score}
-        extra, lower_better = {"baseline_mae_predicting_mean": float(np.abs(t - t.mean()).mean())}, True
+        extra = {"baseline_mae_predicting_mean": float(np.abs(t - t.mean()).mean())}
     else:
         raise PhdriError("invalid_input", "task must be classification or regression.")
     idx = rng.integers(0, len(t), (boot, len(t)))

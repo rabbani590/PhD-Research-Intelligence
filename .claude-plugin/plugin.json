@@ -1,0 +1,11 @@
+{
+  "name": "phd-research-intelligence",
+  "displayName": "PhD Research Intelligence",
+  "version": "1.0.0",
+  "description": "Twelve research skills for doctoral work in any discipline: topics, literature reviews, paper analysis, methodology, statistics, writing, citations, figures, thesis checks, journals, viva preparation and supervision, with verified citations and computed results.",
+  "author": { "name": "Basha", "url": "https://github.com/rabbani590" },
+  "homepage": "https://github.com/rabbani590/phd-research-intelligence",
+  "repository": "https://github.com/rabbani590/phd-research-intelligence",
+  "license": "MIT",
+  "keywords": ["phd", "research", "thesis", "literature-review", "statistics", "citations", "academic-writing"]
+}
