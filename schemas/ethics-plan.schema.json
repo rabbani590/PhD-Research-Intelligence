@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Study plan for an ethics check",
+  "description": "Facts about a planned study. Use true, false or \"unknown\". Leave out what nobody has answered: it is reported as unknown.",
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": false,
+  "$defs": {
+    "fact": {"enum": [true, false, "unknown"]},
+    "texts": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "properties": {
+    "title": {"type": "string", "minLength": 3},
+    "discipline": {"type": "string"},
+    "institution": {"type": "string"},
+    "countries": {"$ref": "#/$defs/texts"},
+    "researchers": {"type": "array", "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "contact": {"type": "string"}}}},
+    "purpose": {"type": "string"},
+    "methods": {"type": "string"},
+    "procedures": {"$ref": "#/$defs/texts", "description": "What each participant is asked to do, in order"},
+    "duration": {"type": "string"},
+    "people": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "involved": {"$ref": "#/$defs/fact"}, "description": {"type": "string"}, "number": {"type": "integer", "minimum": 0}, "recruitment": {"type": "string"},
+        "children": {"$ref": "#/$defs/fact"}, "may_lack_capacity": {"$ref": "#/$defs/fact"}, "dependent_on_researcher": {"$ref": "#/$defs/fact", "description": "Students, patients, employees or others who may find it hard to refuse"},
+        "vulnerable_situation": {"$ref": "#/$defs/fact"}, "deception": {"$ref": "#/$defs/fact"}, "consent_obtained_before": {"$ref": "#/$defs/fact"}, "payment": {"type": "string"},
+        "physical_intervention": {"$ref": "#/$defs/fact"}, "distressing_topics": {"$ref": "#/$defs/fact"}, "observed_without_knowing": {"$ref": "#/$defs/fact"}, "online_communities": {"$ref": "#/$defs/fact"}
+      }
+    },
+    "data": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "personal": {"$ref": "#/$defs/fact"}, "special_categories": {"$ref": "#/$defs/texts", "description": "Health, ethnicity, religion, politics, sexuality, genetics, biometrics, union membership, criminal records"},
+        "recordings": {"$ref": "#/$defs/fact"}, "existing_dataset": {"$ref": "#/$defs/fact"}, "leaves_country": {"$ref": "#/$defs/fact"}, "shared_openly": {"$ref": "#/$defs/fact"}, "external_ai_or_cloud": {"$ref": "#/$defs/fact"},
+        "storage": {"type": "string"}, "access": {"type": "string"}, "retention": {"type": "string"}, "identifiers_removed": {"type": "string"}
+      }
+    },
+    "animals": {
+      "type": "object", "additionalProperties": false,
+      "properties": {"involved": {"$ref": "#/$defs/fact"}, "species": {"type": "string"}, "number": {"type": "integer", "minimum": 0}, "procedures": {"type": "string"}, "replacement": {"type": "string"}, "reduction": {"type": "string"}, "refinement": {"type": "string"}, "humane_endpoints": {"type": "string"}}
+    },
+    "human_tissue": {"$ref": "#/$defs/fact"},
+    "biological_or_chemical_hazard": {"$ref": "#/$defs/fact"},
+    "possible_misuse": {"$ref": "#/$defs/fact"},
+    "fieldwork_risk": {"$ref": "#/$defs/fact"},
+    "protected_sites_or_communities": {"$ref": "#/$defs/fact"},
+    "interests": {"type": "array", "items": {"type": "object", "required": ["who", "what"], "additionalProperties": false, "properties": {"who": {"type": "string"}, "what": {"type": "string"}, "management": {"type": "string"}}}},
+    "interests_asked": {"$ref": "#/$defs/fact", "description": "Has every team member been asked about competing interests?"},
+    "funder": {"type": "string"},
+    "risks": {"type": "array", "items": {"type": "object", "required": ["risk"], "additionalProperties": false, "properties": {"risk": {"type": "string"}, "likelihood": {"enum": ["low", "medium", "high"]}, "severity": {"enum": ["low", "medium", "high"]}, "mitigation": {"type": "string"}, "covers": {"$ref": "#/$defs/texts", "description": "Ids of findings from ethics check that this answers"}}}},
+    "benefits": {"type": "string"},
+    "withdrawal": {"type": "string", "description": "How and until when a participant can withdraw, and what happens to the data"},
+    "results_shared_with_participants": {"type": "string"},
+    "committee": {"type": "object", "additionalProperties": false, "properties": {"name": {"type": "string"}, "contact": {"type": "string"}, "rules_url": {"type": "string"}}},
+    "documents": {"$ref": "#/$defs/texts", "description": "Documents already prepared, by the ids that ethics check lists"}
+  }
+}

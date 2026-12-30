@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Content of a data management plan",
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "minLength": 3}, "researcher": {"type": "string"}, "institution": {"type": "string"}, "funder": {"type": "string"}, "version": {"type": "string"}, "date": {"type": "string"},
+    "datasets": {"type": "array", "items": {"$ref": "#/$defs/dataset"}},
+    "reused_data": {"type": "string"}, "metadata_standard": {"type": "string"}, "naming": {"type": "string"}, "versioning": {"type": "string"}, "quality_control": {"type": "string"},
+    "storage": {"type": "string"}, "backup": {"type": "string"}, "security": {"type": "string"},
+    "personal_data": {"enum": [true, false, "unknown"]}, "legal_basis": {"type": "string"}, "pseudonymisation": {"type": "string"}, "ethics": {"type": "string"}, "ownership": {"type": "string"},
+    "sharing": {"type": "string"}, "repository": {"type": "string"}, "licence": {"type": "string"}, "embargo": {"type": "string"}, "identifiers": {"type": "string"}, "selection": {"type": "string"}, "retention": {"type": "string"},
+    "responsible": {"type": "string"}, "costs": {"type": "string"}
+  },
+  "$defs": {"dataset": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "kind": {"type": "string"}, "format": {"type": "string"}, "volume": {"type": "string"}, "source": {"type": "string"}, "classification": {"enum": ["public", "internal", "confidential", "restricted"]}}}}
+}

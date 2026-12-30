@@ -1,0 +1,12 @@
+{
+  "title": "Working title",
+  "language": "en",
+  "mode": "online",
+  "introduction": "",
+  "questions": [{"id": "RQ1", "text": "Research question that the data must answer"}],
+  "constructs": [{"id": "C1", "name": "Name of the construct", "definition": "", "answers": ["RQ1"], "origin": "new"}],
+  "sections": [{"id": "S1", "title": "Title of the first part", "instruction": ""}],
+  "items": [
+    {"id": "c1_1", "text": "First statement", "type": "likert", "options": ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"], "construct": "C1", "section": "S1"}
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Questionnaire",
+  "type": "object",
+  "required": ["title", "items"],
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "minLength": 3}, "language": {"type": "string"}, "introduction": {"type": "string"}, "mode": {"enum": ["online", "paper", "telephone", "face_to_face"]},
+    "questions": {"type": "array", "description": "Research questions that the data must answer", "items": {"type": "object", "required": ["id", "text"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "text": {"type": "string"}}}},
+    "constructs": {"type": "array", "items": {"type": "object", "required": ["id", "name"], "additionalProperties": false, "properties": {
+      "id": {"type": "string"}, "name": {"type": "string"}, "definition": {"type": "string"}, "answers": {"type": "array", "items": {"type": "string"}, "description": "Ids of the research questions it serves"},
+      "origin": {"enum": ["new", "existing", "adapted"]}, "reference": {"type": "string"}, "permission": {"type": "string"}, "single_item": {"type": "boolean"}}}},
+    "sections": {"type": "array", "items": {"type": "object", "required": ["id", "title"], "additionalProperties": false, "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "instruction": {"type": "string"}}}},
+    "items": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["id", "text", "type"], "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"}, "text": {"type": "string", "minLength": 3}, "type": {"enum": ["likert", "single", "multiple", "number", "open", "date"]},
+          "options": {"type": "array", "items": {"type": "string"}, "description": "For likert in order, coded 1, 2, 3"},
+          "construct": {"type": "string"}, "answers": {"type": "array", "items": {"type": "string"}}, "section": {"type": "string"},
+          "reverse": {"type": "boolean"}, "required": {"type": "boolean"}, "sensitive": {"type": "boolean"}, "demographic": {"type": "boolean"},
+          "minimum": {"type": "number"}, "maximum": {"type": "number"}, "unit": {"type": "string"},
+          "ask_if": {"type": "object", "required": ["item", "in"], "additionalProperties": false, "properties": {"item": {"type": "string"}, "in": {"type": "array", "minItems": 1}}}
+        }
+      }
+    }
+  }
+}

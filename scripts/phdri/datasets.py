@@ -22,6 +22,73 @@ def _separator(p, enc) -> str:
     return max(",;\t|", key=head.count) if any(c in head for c in ",;\t|") else ","
 
 
+def _json_table(pd, p, ext):
+    import json
+
+    text = p.read_text(encoding="utf-8-sig")
+    data = [json.loads(l) for l in text.splitlines() if l.strip()] if ext != ".json" else json.loads(text)
+    if isinstance(data, dict):  # {"meta": …, "data": [...]}, or columns of equal length
+        lists = [k for k, v in data.items() if isinstance(v, list) and v and isinstance(v[0], dict)]
+        if len(lists) > 1:
+            raise PhdriError("invalid_input", f"The file holds several tables: {lists}", "Save each table as its own file.")
+        data = data[lists[0]] if lists else data
+    if not (isinstance(data, list) and data and all(isinstance(r, dict) for r in data)) and not (isinstance(data, dict) and all(isinstance(v, list) for v in data.values())):
+        raise PhdriError("invalid_input", "The JSON is not a table.", "Use a list of objects with the same keys.")
+    return pd.json_normalize(data) if isinstance(data, list) else pd.DataFrame(data)
+
+
+def _xml_table(pd, p):
+    """The largest group of repeated elements becomes the rows; their attributes and simple children become the columns."""
+    from collections import Counter
+
+    ET = need("defusedxml.ElementTree", "defusedxml")
+    root = ET.parse(p).getroot()
+    best, name = None, None
+    for parent in root.iter():
+        if len(parent):
+            t, n = Counter(c.tag for c in parent).most_common(1)[0]
+            if n > 1 and (best is None or n > best[1]):
+                best, name = (parent, n), t
+    if not best:
+        raise PhdriError("invalid_input", "The XML has no repeated elements that could be rows.")
+    short = lambda t: re.sub(r"^\{.*?\}", "", t)
+    rows = [{**r.attrib, **{short(c.tag): c.text for c in r if not len(c)}} for r in best[0] if r.tag == name]
+    df = pd.DataFrame(rows)
+    for c in df.columns:
+        num = pd.to_numeric(df[c], errors="coerce")
+        if num.notna().sum() == df[c].notna().sum() and not df[c].astype(str).str.match(r"^0\d").any():
+            df[c] = num
+    return df
+
+
+def _sql_table(pd, p, ext, table):
+    """One table of an SQLite file (opened read-only), or of an SQL dump that is run in memory with everything but tables and rows refused."""
+    import sqlite3
+
+    con = sqlite3.connect(":memory:") if ext == ".sql" else sqlite3.connect(f"{p.as_uri()}?mode=ro", uri=True)
+    try:
+        if ext == ".sql":
+            allowed = {getattr(sqlite3, n) for n in ("SQLITE_CREATE_TABLE", "SQLITE_CREATE_INDEX", "SQLITE_INSERT", "SQLITE_TRANSACTION", "SQLITE_READ", "SQLITE_SELECT", "SQLITE_UPDATE", "SQLITE_REINDEX")}
+            con.set_authorizer(lambda action, *_: sqlite3.SQLITE_OK if action in allowed else sqlite3.SQLITE_DENY)
+            text = re.sub(r"(?im)^\s*(?:SET|LOCK TABLES|UNLOCK TABLES|USE|/\*!).*?;\s*$", "", p.read_text(encoding="utf-8-sig"))
+            try:
+                con.executescript(text)
+            except sqlite3.Error as exc:
+                raise PhdriError("corrupt_file", f"The SQL dump could not be read: {str(exc)[:160]}", "Only CREATE TABLE and INSERT statements in standard SQL are read. Export the table as CSV if this fails.") from exc
+            con.set_authorizer(None)
+        names = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%'")]
+        if not names:
+            raise PhdriError("empty_file", "The database has no tables.")
+        if table is None and len(names) > 1:
+            raise PhdriError("choose_table", f"The database has several tables: {names}", "Name one with --sheet.")
+        name = table or names[0]
+        if name not in names:
+            raise PhdriError("unknown_table", f"No table '{name}'.", f"Tables: {names}")
+        return pd.read_sql_query('SELECT * FROM "' + name.replace('"', '""') + '"', con)
+    finally:
+        con.close()
+
+
 def load_data(path, sheet=None):
     pd = need("pandas")
     p = check_path(path)
@@ -38,6 +105,15 @@ def load_data(path, sheet=None):
                 raise PhdriError("bad_encoding", f"'{p.name}' has an unknown text encoding.", "Save it as UTF-8 CSV.")
         elif ext == ".xlsx":
             df = pd.read_excel(p, sheet_name=sheet or 0)
+        elif ext in (".json", ".jsonl", ".ndjson"):
+            df = _json_table(pd, p, ext)
+        elif ext == ".xml":
+            df = _xml_table(pd, p)
+        elif ext == ".parquet":
+            need("pyarrow")
+            df = pd.read_parquet(p)
+        elif ext in (".db", ".sqlite", ".sqlite3", ".sql"):
+            df = _sql_table(pd, p, ext, sheet)
         else:
             raise PhdriError("unsupported_type", f"'{ext}' datasets are not supported.", "Export SPSS, Stata or R data to CSV or XLSX.")
     except PhdriError:

@@ -198,8 +198,8 @@ def build_parser() -> Parser:
     cmd(g, "dupes", "Find duplicate references", lambda a: call("phdri.citations", "find_duplicates")(refs(a.refs)), A("refs"))
 
     g = group("data", "Datasets")
-    cmd(g, "profile", "Profile a dataset", lambda a: call("phdri.datasets", "profile")(a.file), A("file"))
-    cmd(g, "missing", "Describe missing data", lambda a: call("phdri.datasets", "missing")(a.file), A("file"))
+    cmd(g, "profile", "Profile a dataset", lambda a: call("phdri.datasets", "profile")(a.file, sheet=a.sheet), A("file"), A("--sheet", help="sheet of a workbook, or table of a database"))
+    cmd(g, "missing", "Describe missing data", lambda a: call("phdri.datasets", "missing")(a.file, sheet=a.sheet), A("file"), A("--sheet"))
     cmd(g, "clean", "Apply logged cleaning steps", lambda a: call("phdri.datasets", "clean_data")(a.file, read_json(a.ops), a.out), A("file"), A("--ops", required=True), A("--out", required=True))
 
     g = group("stats", "Statistics")

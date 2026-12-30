@@ -16,7 +16,10 @@ SKILLS = sorted((ROOT / "skills").iterdir())
 NAMES = ["01-topic-discovery", "02-literature-review", "03-paper-analysis", "04-methodology-designer", "05-statistical-analysis", "06-academic-writing",
          "07-citation-manager", "08-research-visualization", "09-thesis-development", "10-journal-publication", "11-viva-preparation", "12-supervisor-assistant",
          "13-knowledge-graph", "14-systematic-review", "15-meta-analysis", "16-qualitative-analysis", "17-reproducibility", "18-grant-intelligence",
-         "19-laboratory-manager", "20-presentation-intelligence"]
+         "19-laboratory-manager", "20-presentation-intelligence",
+         "21-research-ethics-compliance", "22-research-data-management", "23-survey-questionnaire-designer", "24-academic-peer-review", "25-patent-ip-intelligence",
+         "26-research-software-engineering", "27-simulation-modelling", "28-bibliometric-analysis", "29-gis-geospatial", "30-ai-model-evaluation",
+         "31-academic-career-intelligence", "32-research-impact-assessment", "33-conference-collaboration", "34-academic-translation"]
 GROUPS = "|".join(next(a for a in phd.build_parser()._actions if a.dest == "group").choices)
 DOCS = [p for p in ROOT.rglob("*.md") if "node_modules" not in p.parts and "dist" not in p.parts]
 
@@ -26,7 +29,7 @@ def front(p):
     return yaml.safe_load(fm), body
 
 
-def test_all_twenty_skills():
+def test_all_thirty_four_skills():
     assert [s.name for s in SKILLS] == NAMES
 
 

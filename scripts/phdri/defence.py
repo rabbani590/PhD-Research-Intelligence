@@ -11,6 +11,8 @@ from pathlib import Path
 from .common import PhdriError, check_path, clean, now, read_json, sha256, validate, write_atomic
 
 REVIEWERS = ("methodology", "evidence", "statistics", "conclusions")
+PEERS = ("methodology", "literature", "statistics", "presentation")  # the journal review set, see peer.py
+SETS = {"defence": REVIEWERS, "peer_review": PEERS}
 SEVERITY = ("critical", "major", "minor")
 ANSWERS = ("defend", "revise", "accept_limit")
 NOTE = ("These are challenges by an AI, prepared for the author. They are not peer review, an examination or a supervisor's approval, and an AI review must not be reported as an independent human review. "
@@ -40,11 +42,15 @@ def _load(folder) -> dict:
     return d
 
 
+def _set(d) -> tuple:
+    return SETS[d.get("kind", "defence")]
+
+
 def _save(folder, d):
     write_atomic(_file(folder), json.dumps(clean(d), indent=2, ensure_ascii=False))
 
 
-def _read(folder, files, n) -> tuple[dict, list]:
+def _read(folder, files, n, kind="defence") -> tuple[dict, list]:
     """Put the manuscript into one text with numbered parts, and run the checks that need no judgement."""
     from . import integrity, reported, thesis
     from .documents import load
@@ -76,12 +82,13 @@ def _read(folder, files, n) -> tuple[dict, list]:
     write_atomic(out, "\n\n".join(f"{name(p)}\n{p['text']}" for p in parts) + "\n")
     text = "\n".join(p["text"] for p in parts)
     where = lambda ex: next((p["n"] for p in parts if _flat(ex) in _flat(p["text"])), None)
-    leads = {"methodology": [], "evidence": [], "statistics": [], "conclusions": []}
+    leads = {r: [] for r in SETS[kind]}
+    claims, form = ("conclusions", "evidence") if kind == "defence" else ("literature", "presentation")
     for r in reported.check_text([{"page": p["n"], "text": p["text"]} for p in parts])["problems"]:
         leads["statistics"].append({"page": r["page"], "text": r["written"], "why": r["why"]})
     for f in integrity.overclaim_flags(text):
-        leads["conclusions"].append({"page": where(f["excerpt"]), "text": f["excerpt"], "why": f"{f['kind']}. {f['fix']}"})
-    kind = {"sample_size": "methodology", "alignment": "methodology", "placeholder": "evidence", "cross_reference": "evidence"}
+        leads[claims].append({"page": where(f["excerpt"]), "text": f["excerpt"], "why": f"{f['kind']}. {f['fix']}"})
+    kind = {"sample_size": "methodology", "alignment": "methodology", "placeholder": form, "cross_reference": form}
     for f in thesis.check(files)["findings"]:
         if f["check"] in kind:
             leads[kind[f["check"]]].append({"page": None, "at": f["location"], "text": f["message"], "why": f["check"]})
@@ -94,14 +101,17 @@ def _parts(folder, d) -> list[str]:
     return re.split(r"(?m)^\[page \d+(?:: [^\n]*)?\]\n", p.read_text(encoding="utf-8"))[1:]
 
 
-def start(folder, files, title=None) -> dict:
+def start(folder, files, title=None, kind="defence", extra=None) -> dict:
     if _file(folder).exists():
         raise PhdriError("would_overwrite", "A defence record already exists here.", "Use defence revise for a new version, or another folder.")
-    r, _ = _read(folder, files, 1)
+    r, parts = _read(folder, files, 1, kind)
+    if extra:  # further leads by reviewer
+        for who, xs in extra(parts).items():
+            r["leads"][who] += xs
     write_atomic(check_path(Path(folder) / ".gitignore", must_exist=False), "*\n")
-    _save(folder, {"title": title or Path(files[0]).stem, "created": now(), "rounds": [r], "reviews": [], "findings": []})
-    return clean({"folder": str(check_path(folder)), "manuscript": str(check_path(Path(folder) / r["manuscript"])), "pages": r["pages"], "reviewers": REVIEWERS, "leads": r["leads"], "injection_flags": r["injection_flags"],
-                  "next": "Give manuscript.txt and one reviewer's leads to each of the four reviewers, separately. Save each reply with: defence add",
+    _save(folder, {"title": title or Path(files[0]).stem, "kind": kind, "created": now(), "rounds": [r], "reviews": [], "findings": []})
+    return clean({"folder": str(check_path(folder)), "manuscript": str(check_path(Path(folder) / r["manuscript"])), "pages": r["pages"], "reviewers": SETS[kind], "leads": r["leads"], "injection_flags": r["injection_flags"],
+                  "next": f"Give manuscript.txt and one reviewer's leads to each of the four reviewers, separately. Save each reply with: {'defence' if kind == 'defence' else 'peer'} add",
                   "note": "Leads come from pattern checks. A reviewer must confirm each in the text before using it."})
 
 
@@ -109,6 +119,8 @@ def add(folder, data) -> dict:
     """Save one reviewer's findings. A challenge that the text does not bear out is refused and counted."""
     data, d = validate(data, "defence"), _load(folder)
     n, who = len(d["rounds"]), data["reviewer"]
+    if who not in _set(d):
+        raise PhdriError("invalid_input", f"This record has no {who} reviewer.", "Its reviewers: " + ", ".join(_set(d)))
     if any(r["round"] == n and r["reviewer"] == who for r in d["reviews"]):
         raise PhdriError("already_done", f"The {who} reviewer has already reported on round {n}.", "A new version starts a new round: defence revise.")
     raw = _parts(folder, d)
@@ -141,7 +153,7 @@ def add(folder, data) -> dict:
     d["reviews"].append({"reviewer": who, "round": n, "at": now(), "separate_context": bool(data.get("separate_context")), "pages_read": read, "saved": len(kept), "refused": refused})
     _save(folder, d)
     return clean({"reviewer": who, "round": n, "saved": [{"id": f["id"], "severity": f["severity"], "title": f["title"], "page": f.get("page"), "same_text_as": f["same_text_as"]} for f in kept], "refused": refused,
-                  "pages_not_read": [i for i in range(1, len(raw) + 1) if i not in read], "still_to_review": [r for r in REVIEWERS if not any(x["round"] == n and x["reviewer"] == r for x in d["reviews"])]})
+                  "pages_not_read": [i for i in range(1, len(raw) + 1) if i not in read], "still_to_review": [r for r in _set(d) if not any(x["round"] == n and x["reviewer"] == r for x in d["reviews"])]})
 
 
 def _get(d, id):
@@ -201,7 +213,7 @@ def revise(folder, files) -> dict:
     d = _load(folder)
     if [sha256(check_path(f)) for f in files] == [s["sha256"] for s in d["rounds"][-1]["files"]]:
         raise PhdriError("no_change", "These files are identical to the last round.")
-    r, _ = _read(folder, files, len(d["rounds"]) + 1)
+    r, _ = _read(folder, files, len(d["rounds"]) + 1, d.get("kind", "defence"))
     d["rounds"].append(r)
     raw = _parts(folder, d)
     whole, plain = "".join(map(_flat, raw)), re.sub(r"\s+", " ", " ".join(raw).casefold())
@@ -232,10 +244,10 @@ def status(folder) -> dict:
     pages = d["rounds"][-1]["pages"]
     proposed = sum(r["saved"] + len(r["refused"]) for r in d["reviews"])
     return clean({
-        "title": d["title"], "round": n, "pages": pages, "challenges": len(fs), "different_passages": sum(not f["same_text_as"] for f in fs), "by_state": {s: sum(f["state"] == s for f in fs) for s in ("open", "answered", "resolved")},
+        "title": d["title"], "kind": d.get("kind", "defence"), "round": n, "pages": pages, "challenges": len(fs), "different_passages": sum(not f["same_text_as"] for f in fs), "by_state": {s: sum(f["state"] == s for f in fs) for s in ("open", "answered", "resolved")},
         "unresolved": {s: [f["id"] for f in left if f["severity"] == s] for s in SEVERITY},
-        "by_reviewer": {r: {"reviewed": r in ever, "this_round": any(x["reviewer"] == r for x in now_), "challenges": sum(f["reviewer"] == r for f in fs), "unresolved": sum(f["reviewer"] == r for f in left)} for r in REVIEWERS},
-        "not_reviewed_yet": [r for r in REVIEWERS if r not in ever], "reviewed_apart": bool(d["reviews"]) and all(r["separate_context"] for r in d["reviews"]),
+        "by_reviewer": {r: {"reviewed": r in ever, "this_round": any(x["reviewer"] == r for x in now_), "challenges": sum(f["reviewer"] == r for f in fs), "unresolved": sum(f["reviewer"] == r for f in left)} for r in _set(d)},
+        "not_reviewed_yet": [r for r in _set(d) if r not in ever], "reviewed_apart": bool(d["reviews"]) and all(r["separate_context"] for r in d["reviews"]),
         "pages_read_by_nobody": [i for i in range(1, pages + 1) if now_ and not any(i in r["pages_read"] for r in now_)],
         "refused": {"count": proposed - len(fs), "of": proposed}, "last_activity": max([x["at"] for x in d["reviews"] + d["rounds"]] + [a["at"] for f in fs for a in f["answers"] + f["verdicts"]]),
         "items": [{"id": f["id"], "reviewer": f["reviewer"], "severity": f["severity"], "state": f["state"], "title": f["title"], "page": f.get("page"), "question": f["question"], "to_resolve": f["to_resolve"]} for f in sorted(fs, key=lambda f: (f["state"] == "resolved", SEVERITY.index(f["severity"])))],

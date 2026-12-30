@@ -1,11 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Findings of one Defence Mode reviewer",
+  "title": "Findings of one reviewer in Defence Mode or peer review",
   "type": "object",
   "required": ["reviewer", "pages_read", "findings"],
   "additionalProperties": false,
   "properties": {
-    "reviewer": {"enum": ["methodology", "evidence", "statistics", "conclusions"]},
+    "reviewer": {"enum": ["methodology", "evidence", "statistics", "conclusions", "literature", "presentation"]},
     "separate_context": {"type": "boolean", "description": "True only if this reviewer ran as its own agent and did not see the author's conversation or the other reviews."},
     "pages_read": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "Pages or parts of manuscript.txt that were read in full."},
     "findings": {

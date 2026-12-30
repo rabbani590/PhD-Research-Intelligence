@@ -124,9 +124,9 @@ def collect(folder, role, review=None, today=None) -> dict:
         s = part(lambda: defence.status(spot), "defence")
         if s:
             u = s["unresolved"]
-            hard = {"title": s["title"], "round": s["round"], "challenges": s["challenges"], "resolved": s["by_state"]["resolved"], "unresolved": {k: len(v) for k, v in u.items()}, "not_reviewed_yet": s["not_reviewed_yet"]}
+            hard = {"title": s["title"], "kind": s["kind"], "round": s["round"], "challenges": s["challenges"], "resolved": s["by_state"]["resolved"], "unresolved": {k: len(v) for k, v in u.items()}, "not_reviewed_yet": s["not_reviewed_yet"]}
             if u["critical"]:
-                alert("quality", f"{len(u['critical'])} critical challenge{'s' if len(u['critical']) > 1 else ''} from Defence Mode {'are' if len(u['critical']) > 1 else 'is'} unresolved.", u["critical"][0])
+                alert("quality", f"{len(u['critical'])} critical challenge{'s' if len(u['critical']) > 1 else ''} from {'the rehearsal review' if s['kind'] == 'peer_review' else 'Defence Mode'} {'are' if len(u['critical']) > 1 else 'is'} unresolved.", u["critical"][0])
     gaps = None
     if (base / "gaps.json").is_file():
         from .common import read_json
@@ -240,7 +240,7 @@ def page(d: dict) -> str:
     if d["defence"]:
         h = d["defence"]
         u = h["unresolved"]
-        other.append(("Defence Mode", f'{h["title"]}, round {h["round"]}: {h["challenges"]} challenges, {h["resolved"]} resolved. Unresolved: {u["critical"]} critical, {u["major"]} major, {u["minor"]} minor.' + (f' Not reviewed: {", ".join(h["not_reviewed_yet"])}.' if h["not_reviewed_yet"] else "")))
+        other.append(("Rehearsal review" if h["kind"] == "peer_review" else "Defence Mode", f'{h["title"]}, round {h["round"]}: {h["challenges"]} challenges, {h["resolved"]} resolved. Unresolved: {u["critical"]} critical, {u["major"]} major, {u["minor"]} minor.' + (f' Not reviewed: {", ".join(h["not_reviewed_yet"])}.' if h["not_reviewed_yet"] else "")))
     if d["gaps"]:
         g = d["gaps"]
         other.append(("Research gaps", f'{g["gaps"]} possible gaps on {g["as_of"]}. Evidence: ' + ", ".join(f"{v} {k}" for k, v in g["by_grade"].items() if v) + f'. Last search: {g["last_search"] or "not recorded"}. A grade describes the record behind a gap, not its novelty.'))

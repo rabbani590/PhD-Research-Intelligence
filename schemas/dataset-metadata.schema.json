@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dataset record",
+  "description": "Describes one dataset for documentation, sharing and archiving. The first block follows the DataCite properties; the rest supports data governance.",
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": false,
+  "$defs": {"texts": {"type": "array", "items": {"type": "string", "minLength": 1}}, "fact": {"enum": [true, false, "unknown"]}},
+  "properties": {
+    "identifier": {"type": "string", "description": "DOI or handle, once a repository has issued it"},
+    "title": {"type": "string", "minLength": 3},
+    "creators": {"type": "array", "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "orcid": {"type": "string"}, "affiliation": {"type": "string"}}}},
+    "publisher": {"type": "string", "description": "The repository or institution that makes the data available"},
+    "publication_year": {"type": "integer", "minimum": 1900, "maximum": 2200},
+    "resource_type": {"type": "string"},
+    "description": {"type": "string"}, "keywords": {"$ref": "#/$defs/texts"}, "language": {"type": "string"}, "version": {"type": "string"},
+    "licence": {"type": "string"}, "related": {"type": "array", "items": {"type": "object", "required": ["relation", "identifier"], "additionalProperties": false, "properties": {"relation": {"type": "string"}, "identifier": {"type": "string"}}}},
+    "funder": {"type": "string"}, "collected_from": {"type": "string"}, "collected_to": {"type": "string"}, "place": {"type": "string"}, "method": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "object", "required": ["file"], "additionalProperties": false, "properties": {"file": {"type": "string"}, "description": {"type": "string"}}}},
+    "dictionary": {"type": "string", "description": "File with the data dictionary"},
+    "vocabulary": {"type": "string", "description": "Standard vocabulary or ontology used for values"},
+    "repository": {"type": "string"}, "access": {"enum": ["open", "restricted", "embargoed", "closed", "metadata_only"]}, "access_conditions": {"type": "string"},
+    "classification": {"enum": ["public", "internal", "confidential", "restricted"]},
+    "personal_data": {"$ref": "#/$defs/fact"}, "identifiers_removed": {"$ref": "#/$defs/fact"}, "consent_allows_sharing": {"$ref": "#/$defs/fact"}, "third_party_material": {"$ref": "#/$defs/fact"}, "third_party_permission": {"$ref": "#/$defs/fact"},
+    "owner": {"type": "string"}, "steward": {"type": "string"}, "storage": {"type": "string"}, "backup": {"type": "string"}, "retention_until": {"type": "string"}, "retention_reason": {"type": "string"},
+    "release_agreed_by": {"type": "string", "description": "Name of the person who agreed to the release"}
+  }
+}

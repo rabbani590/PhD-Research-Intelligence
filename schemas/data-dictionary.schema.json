@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Data dictionary",
+  "type": "object",
+  "required": ["variables"],
+  "additionalProperties": false,
+  "properties": {
+    "dataset": {"type": "string"},
+    "variables": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["name", "type"], "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"}, "label": {"type": ["string", "null"]}, "type": {"enum": ["number", "integer", "category", "text", "date", "identifier", "boolean", "empty"]},
+          "unit": {"type": ["string", "null"]}, "minimum": {"type": ["number", "null"]}, "maximum": {"type": ["number", "null"]},
+          "levels": {"type": ["object", "null"], "description": "Value and its meaning", "additionalProperties": {"type": ["string", "null"]}},
+          "missing_codes": {"type": "array"}, "required": {"type": "boolean"}, "unique": {"type": "boolean"}, "source": {"type": ["string", "null"]}, "personal": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

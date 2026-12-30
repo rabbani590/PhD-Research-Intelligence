@@ -4,12 +4,12 @@ No blacklist is used. Each verdict rests on dated evidence with a source that an
 """
 from __future__ import annotations
 
-import datetime as dt
 import math
 import re
 from collections import Counter
 
 from .common import PhdriError, norm_text
+from .sources import problem
 
 _STOP = set("a an and are as at be been but by can for from has have in into is it its may more most of on or our such than that the their these this those to use used using was we were which will with within "
             "study studies paper research result results method methods analysis approach based new show shows present proposed data between both also not however journal article articles publishes published international "
@@ -102,7 +102,7 @@ def assess(evidence: dict) -> dict:
         if ans not in ("yes", "no", "unknown"):
             raise PhdriError("invalid_input", f"{k}: the answer must be yes, no or unknown.")
         if ans != "unknown":
-            why = _evidence_problem(c)
+            why = problem(c)
             if why:
                 rejected.append({"check": k, "reason": why})
                 ans = "unknown"
@@ -137,13 +137,3 @@ def assess(evidence: dict) -> dict:
             "issn_note": issn_note, "checks_completed": f"{done} of {len(CHECKS)}",
             "note": "This describes the evidence collected on the dates shown. It is not a finding that a journal is fraudulent, and the decision to submit is the researcher's. "
                     "New, small and regional journals can lack formal markers and still be honest. See also thinkchecksubmit.org."}
-
-
-def _evidence_problem(c: dict) -> str | None:
-    if not re.match(r"https?://\S+\.\S+|mailto:|email\b", str(c.get("source") or ""), re.I):
-        return "no source link (use 'email' for a message received)"
-    try:
-        d = dt.date.fromisoformat(str(c.get("checked_on")))
-    except ValueError:
-        return "no valid checked_on date (YYYY-MM-DD)"
-    return "checked_on is in the future" if d > dt.date.today() + dt.timedelta(days=1) else None

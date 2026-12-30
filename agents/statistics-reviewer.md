@@ -1,6 +1,6 @@
 ---
 name: statistics-reviewer
-description: "Research Defence Mode reviewer that examines statistical assumptions, analysis and reporting. Use when the viva preparation skill runs Defence Mode on a prepared manuscript, one reviewer at a time or all four together."
+description: "Research Defence Mode reviewer that examines statistical assumptions, analysis and reporting. Use when the viva preparation skill runs Defence Mode, or the peer review skill runs a rehearsal review, on a prepared manuscript, one reviewer at a time or all four together."
 tools: Read, Grep
 omitClaudeMd: true
 ---
