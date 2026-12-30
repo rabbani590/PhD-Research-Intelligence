@@ -1,6 +1,6 @@
 ---
 name: 08-research-visualization
-description: "Designs publication-ready research figures with reproducible scripts: statistical plots, heatmaps, forest plots, conceptual frameworks, experimental workflows, architecture diagrams and PRISMA diagrams. Use when the user says 'plot my results', 'make a figure for my paper', 'draw my conceptual framework', 'create an architecture diagram', 'visualise this dataset', 'improve this chart', or needs a figure to meet journal requirements."
+description: "Research figures and diagrams with captions: plots, heatmaps, frameworks, workflows, PRISMA. Use when results or a concept need a figure. Maps: 29. Slides: 20."
 ---
 
 # Research visualization
@@ -11,14 +11,17 @@ A research figure makes one comparison easy to see and hard to misread. Every pl
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
 2. Read `references/choosing-a-figure.md` to pick the form. For diagrams also read `references/diagrams.md`.
-3. Ask for the journal's or university's figure rules: width, resolution, file type, colour, font size.
+3. The journal's or university's figure rules decide width, resolution, file type, colour and font size. Use them when they are known.
 
-## Inputs
+## First questions
 
-- The data file, or the actual computed results. Never plot numbers invented to "show what it could look like" unless the figure itself says `ILLUSTRATIVE` (`"illustrative": true`). Results of a model that was run are marked `"simulated": true`.
-- The one sentence that the reader should take from the figure.
-- The unit of analysis, the n in each group, and what any error bar will mean.
-- For diagrams: components, relations, and the source of each relation (theory, data or proposal).
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Where are the data or the computed results?
+2. What should the reader take from the figure, in one sentence?
+3. Where will it appear, and which size and file rules apply?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): unit of analysis, n of each group, meaning of the error bars, and for diagrams the source of each relation. Never plot invented numbers unless the figure says `ILLUSTRATIVE` (`"illustrative": true`). Results of a model that was run are marked `"simulated": true`.
 
 ## Workflow
 
@@ -64,8 +67,6 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py" viz render fig2.json --out figures
 
 The output folder holds the figure files and the script that made them. Keep both with the data.
 
-**No tool?** Write a complete matplotlib or ggplot2 script for the user to run, or a Mermaid diagram for frameworks and workflows. Say that it has not been run.
-
 ### 5. Look at the result
 
 Open the image. Check overlapping labels, clipped text, legend position, legibility at printed size, and whether the message in step 1 is what the eye sees first. Fix and render again.
@@ -78,7 +79,15 @@ Use `templates/figure-caption.md`. A reader should understand the figure without
 
 For conceptual frameworks, list every arrow with its basis and ask the researcher to confirm each one. An arrow is a claim.
 
+## If something is missing
+
+- **Python:** Write a complete matplotlib or ggplot2 script for the user to run, or a Mermaid diagram. Say that it has not been run.
+- **Internet:** Everything runs offline.
+- **Files:** Without data, give the design and an empty specification. For a diagram, a list of parts and relations is enough.
+
 ## Outputs
+
+**Main result:** One figure file with its caption, and the script that made it. Give this first. The rest supports it.
 
 - Figure in PNG (300 dpi) and vector format (SVG, PDF)
 - The script and specification that reproduce it

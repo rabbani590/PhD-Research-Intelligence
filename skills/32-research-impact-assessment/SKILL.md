@@ -1,6 +1,6 @@
 ---
 name: 32-research-impact-assessment
-description: "Assesses and documents research impact on scholarship, society, policy, health, environment and industry: evidence matrix, indicators, dissemination and evidence-collection plan, impact report and case study, with demonstrated impact kept apart from expected impact. Use when someone asks about research impact, an impact statement, an impact case study, pathways to impact, societal or industry benefit, evidence that research was used, or metrics such as citations and Altmetric in a report."
+description: "Research impact on policy, society and industry: evidence matrix, indicators, report, case study. Use when someone must show that research was used. Citations of a field: 28. Proposals: 18."
 ---
 
 # Research impact
@@ -24,12 +24,15 @@ Help the researcher show what their work has changed, for whom, and how this is 
 
 Impact is demonstrated only with change and link, a named group that benefits, and a research output behind it.
 
-## Inputs
+## First questions
 
-- Outputs with DOI, and the period
-- Effects seen or hoped for, and who benefits
-- Documents, data, letters, web pages, with permission to use them
-- The scheme and its rules: funder report, promotion, national assessment
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which outputs, and which effect do you see or hope for?
+2. What evidence is there: documents, data, letters, web pages?
+3. For which scheme or reader, and by when?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): baseline values and permission to use letters.
 
 ## Workflow
 
@@ -74,11 +77,15 @@ Kinds: `impact`, `academic`, `societal`, `industry`, `policy`, `case-study`. Hea
 
 The researcher confirms each effect, asks partners for permission, and decides what is sent.
 
-## Manual fallback
+## If something is missing
 
-Without Python: use `templates/evidence-matrix.md` and the four kinds of evidence. An effect without change and link is written with "aims to" or "is used by".
+- **Python:** Use `templates/evidence-matrix.md` and the four kinds of evidence. An effect without change and link is written with "aims to" or "is used by".
+- **Internet:** Links stay unchecked, so mark them. Do not give citation counts from memory.
+- **Files:** Without evidence, call every effect expected and write the evidence plan.
 
 ## Outputs
+
+**Main result:** One table of effects, each marked demonstrated, in use, reached or expected, and the text built on it. Give this first. The rest supports it.
 
 Evidence matrix, indicator table, evidence and dissemination plan, impact report, societal, industry or policy report, case study.
 

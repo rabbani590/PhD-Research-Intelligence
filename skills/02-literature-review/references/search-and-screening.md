@@ -40,3 +40,22 @@ Cohen's kappa corrects agreement for chance. Common labels (0.61 to 0.80 "substa
 ## Reports and studies
 
 One study may produce several papers, and one paper may report several studies. PRISMA counts both. Link reports of the same study (same registration number, sample, dates and authors) so that participants are not counted twice.
+
+## Input files
+
+`concepts.json` for `lit strategy`:
+
+```json
+{"concepts": [
+   {"name": "population", "terms": ["doctoral student*", "PhD candidate*"]},
+   {"name": "phenomenon", "terms": ["burnout", "exhaustion"]}],
+ "databases": ["scopus", "wos", "pubmed", "ieee", "generic"], "from_year": 2018}
+```
+
+`counts.json` for `lit prisma`:
+
+```json
+{"identified": {"Scopus": 120, "PubMed": 80}, "other_sources": 5, "duplicates": 45, "automation_excluded": 0,
+ "screened": 160, "excluded_screening": 110, "sought": 50, "not_retrieved": 3, "assessed": 47,
+ "excluded_fulltext": {"wrong population": 12, "no primary data": 9}, "included_studies": 26}
+```

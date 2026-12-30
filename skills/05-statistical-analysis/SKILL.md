@@ -1,6 +1,6 @@
 ---
 name: 05-statistical-analysis
-description: "Profiles, cleans and analyses research data with checked computation: missing data, descriptive statistics, t-tests, ANOVA, chi-square, correlation, linear and logistic regression, non-parametric tests, mixed and survival models, factor analysis, SEM, mediation, reliability, time series, Bayesian estimates, effect sizes, confidence intervals, multiple-testing correction and machine learning evaluation, with matching Python, R and SPSS code and Excel or Jupyter workflows. Use when someone shares a CSV or Excel dataset, asks which test to use, wants results run, interpreted or written up, or asks what a p-value or SPSS output means."
+description: "Statistics: cleaning, choice of test, regression, effect sizes, p-values, SPSS output. Use when there is a dataset or output. AI models: 30. Sample size: 04. Interviews: 16."
 ---
 
 # Statistical and data analysis
@@ -13,14 +13,15 @@ Compute, check, report. Every number comes from an executed analysis or from out
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the methods and conventions of the field.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- The dataset (CSV, TSV or XLSX; export SPSS, Stata or R files first) and a codebook: what a row is, units, missing codes
-- The research question or hypothesis, and the analysis plan if there is one
-- How the data were collected: random allocation, repeated measures, clusters
-- Preferred software for the final record: Python, R, SPSS, Excel or Jupyter
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-If the study is qualitative or interpretive, stop. Offer `04-methodology-designer` for the analysis approach. Do not count codes unless the design calls for it.
+1. Where is the dataset, and what does one row stand for?
+2. Which question or hypothesis should it answer, and is there an analysis plan?
+3. How were the data collected: random groups, repeated measures, clusters?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): codebook, units, missing codes, and the preferred software. Export SPSS, Stata or R files to CSV first. If the study is qualitative, stop and offer `16-qualitative-analysis`.
 
 ## Workflow
 
@@ -45,7 +46,7 @@ Report n, variable types, missing values, duplicates, odd codes and privacy flag
 phd.py data clean data.csv --ops ops.json --out data-clean.csv
 ```
 
-Steps available: `drop_duplicates`, `trim_text`, `recode_missing`, `to_numeric`, `rename`, `drop_columns`, `drop_rows_missing`, `map_values`, `exclude_rows`. The original is never overwritten. An outlier is removed only for a stated reason (impossible value, instrument fault), never because it is inconvenient. Otherwise report the result with and without it.
+Other steps: `references/commands.md`. The original is never overwritten. An outlier is removed only for a stated reason (impossible value, instrument fault), never because it is inconvenient. Otherwise report the result with and without it.
 
 ### 3. Fix the plan (researcher gate)
 
@@ -66,17 +67,7 @@ phd.py stats run --data data-clean.csv --test t_independent --params '{"outcome"
 phd.py stats run --data data-clean.csv --test linear_regression --params '{"outcome": "score", "predictors": ["age", "arm"]}' --alpha 0.05
 ```
 
-| Test | Params |
-|---|---|
-| `t_one_sample` | `outcome`, `mu` |
-| `t_independent` (Welch by default), `mann_whitney` | `outcome`, `group` |
-| `t_paired`, `wilcoxon` | `x`, `y` |
-| `anova_oneway` (with Welch and Tukey), `kruskal` | `outcome`, `group` |
-| `anova_factorial` (Type III) | `outcome`, `factors` |
-| `friedman` | `columns` |
-| `chi_square`, `fisher`, `pearson`, `spearman` | `x`, `y` |
-| `linear_regression` (`"robust": true` for HC3), `logistic_regression` | `outcome`, `predictors` |
-| `shapiro` / `levene` | `outcome` / `outcome`, `group` |
+Names and parameters of all tests: `references/commands.md`.
 
 ### 5b. Advanced models
 
@@ -87,15 +78,7 @@ phd.py stats model --data data-clean.csv --model mixed --params '{"outcome": "sc
 phd.py stats model --data data-clean.csv --model cox --params '{"time": "months", "event": "died", "predictors": ["age", "arm"]}' --r-check
 ```
 
-| Model | Params |
-|---|---|
-| `mixed` (repeated or clustered data) | `outcome`, `predictors`, `group`, `slopes` |
-| `kaplan_meier`, `cox` (time to event) | `time`, `event` (1 or 0), `group` or `predictors` |
-| `mediation`, `moderation` | `x`, `mediators` or `moderator`, `y`, `covariates` |
-| `reliability` (alpha, omega), `icc` (raters) | `items`, `reverse`; `raters` |
-| `efa`, `sem` (factors, paths) | `items`, `factors`; `model` text such as `f =~ a + b + c` |
-| `stationarity`, `arima` (time series) | `y`, `time`, `order`, `seasonal`, `horizon`, `holdout` |
-| `bayes_t`, `bayes_proportion`, `bayes_regression` | the variables, and a prior fixed in advance |
+It covers mixed models, survival, mediation, moderation, reliability, factor analysis and SEM, time series and Bayesian estimates. Parameters: `references/commands.md`.
 
 `--r-check` repeats the model in R when the package is installed. `phd.py stats model-code --model cox --params @params.json` writes the R code without running it. Pooling published studies is `15-meta-analysis`. For anything else, write code with an established package and mark it `not executed` if it was not run.
 
@@ -130,18 +113,7 @@ This recalculates p-values from their test statistics, percentages from their co
 phd.py stats code --test t_independent --params '{"outcome": "score", "group": "arm"}'
 ```
 
-This gives matching Python, R and SPSS code. To repeat the test in an installed R, or to write a Jupyter notebook that repeats it:
-
-```
-phd.py stats verify-r --data data-clean.csv --test t_independent --params '{"outcome": "score", "group": "arm"}'
-phd.py stats notebook --data data-clean.csv --test t_independent --params '{"outcome": "score", "group": "arm"}' --out analysis.ipynb
-```
-
-The notebook is saved without results; the researcher runs it. For Excel, supply the results table; formulas there need checking, because Excel's `T.TEST` type 2 assumes equal variances. Keep the dataset hash and package versions from `provenance`.
-
-## Manual fallback
-
-Without Python, give the R or SPSS code to run and ask for the output. Interpret only what comes back. Never estimate a p-value by eye.
+This gives matching Python, R and SPSS code. `stats verify-r` repeats the test in an installed R, and `stats notebook` writes a Jupyter notebook that repeats it (`references/commands.md`). The notebook is saved without results; the researcher runs it. For Excel, supply the results table; formulas there need checking, because Excel's `T.TEST` type 2 assumes equal variances. Keep the dataset hash and package versions from `provenance`.
 
 ## Interpreting output the user supplies
 
@@ -151,7 +123,15 @@ Check that n, df and test agree with the design, then explain. Flag impossible c
 
 Record a computed result with the dataset as its source and the test as the place. What it means is a separate claim of the class `interpretation`, based on the first. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Give the R or SPSS code to run and ask for the output. Interpret only what comes back. Never estimate a p-value by eye.
+- **Internet:** Everything runs offline.
+- **Files:** Without data there are no results. Offer the analysis plan and the code. Do not give example numbers unless they are marked ILLUSTRATIVE.
+
 ## Outputs
+
+**Main result:** One results paragraph and table: test, effect size, interval, exact p and n, with the code that repeats it. Give this first. The rest supports it.
 
 Data profile, cleaning log, analysis plan, results with assumptions, results text and table, reproducible code.
 
@@ -167,6 +147,7 @@ Data profile, cleaning log, analysis plan, results with assumptions, results tex
 
 ## Boundaries
 
+- **Which skill?** To learn how variables relate or whether groups differ: here. To judge how well a trained model predicts new cases: `30-ai-model-evaluation`.
 - Requests to invent data, "fix" p-values or hide tests are declined; offer the honest alternative.
 - Sample size before a study: `04-methodology-designer`. Figures: `08-research-visualization`. Writing the chapter: `06-academic-writing`.
 - Trials, clustered or complex survey data: recommend a statistician's review.

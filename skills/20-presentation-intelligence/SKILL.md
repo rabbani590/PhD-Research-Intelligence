@@ -1,6 +1,6 @@
 ---
 name: 20-presentation-intelligence
-description: "Plans, builds and reviews academic presentations: conference talks, research seminars, thesis defence slides and research posters as editable PowerPoint files, with speaker notes, timing, sources on slides and an accessibility and readability check. Use when someone asks for slides, a deck, a talk outline, a conference or defence presentation, a research poster, speaker notes, how many slides fit the time, or feedback on an existing PowerPoint file."
+description: "Talks, defence slides and posters as PowerPoint with notes and timing. Use when slides or a poster are needed or reviewed. Single figures: 08. Practising questions: 11."
 ---
 
 # Academic presentation intelligence
@@ -13,13 +13,15 @@ Turn finished research into a talk or poster that an audience can follow. Result
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/guide.md` for what the field's audience expects.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Type: seminar, conference talk, defence or poster
-- Time for speaking (without questions), the audience and the event's rules on format and size
-- The paper, thesis chapter or results, and the figures as PNG or JPEG
-- The one thing the audience should remember
-- A university or conference template, if one is required
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What is it: a seminar, a conference talk, a defence or a poster, and how many minutes?
+2. Where is the paper, chapter or result?
+3. What should the audience remember?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): the event's rules, a required template, and figures as PNG or JPEG.
 
 ## Workflow
 
@@ -77,11 +79,15 @@ This works on any `.pptx`, including one made elsewhere. It reports small text, 
 
 List the five hardest questions and prepare a backup slide for those that need evidence (`"backup": true` leaves it out of the timing; hide the slide in PowerPoint if it should not appear). For a defence, practise with `11-viva-preparation`.
 
-## Manual fallback
+## If something is missing
 
-Without Python: write the outline as a table with columns for message, evidence, source, notes and minutes. Give the slide text and notes in the chat for the user to paste into their template. Check font size (18 points or more), contrast, alternative text and time by hand.
+- **Python:** Write the outline as a table with columns for message, evidence, source, notes and minutes. Give the slide text and notes in the chat for the user to paste into their template. Check font size (18 points or more), contrast, alternative text and time by hand.
+- **Internet:** Everything works offline.
+- **Files:** Without results, build the outline with marked blanks. Do not fill in numbers.
 
 ## Outputs
+
+**Main result:** One editable `.pptx` file with notes, and its timing. Give this first. The rest supports it.
 
 Outline with times, slide specification, editable `.pptx`, speaker notes, timing table, review findings, and a list of likely questions.
 

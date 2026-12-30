@@ -1,6 +1,6 @@
 ---
 name: 10-journal-publication
-description: "Guides a manuscript to a suitable, trustworthy journal: journal discovery, scope matching, publisher and indexing verification, predatory-journal evidence checks, submission preparation, cover letters, reviewer response letters and publication checklists. Use when the user asks 'where should I publish', 'is this journal predatory', 'is this journal Scopus indexed', 'write a cover letter', 'respond to reviewers', 'my paper was rejected', or received a journal invitation by email."
+description: "Journals: choice, predatory signs, indexing, submission, cover letter, replies to real reviewers. Use when a paper goes to a journal or comes back. Practice review: 24. Conferences: 33."
 ---
 
 # Journal publication intelligence
@@ -13,14 +13,15 @@ Journal facts change: indexing, fees, publishers and scope. Check each one at it
 2. Read `references/journal-assessment.md` before saying anything about a journal's legitimacy, and `references/reviewer-responses.md` before drafting a response.
 3. See the discipline's pack in `${CLAUDE_PLUGIN_ROOT}/disciplines/`: in computing a conference may matter more than a journal, and in the humanities a book may.
 
-## Inputs
+## First questions
 
-- Title, abstract, article type and length
-- University or funder rules: required indexes, quartiles, open-access mandates, approved lists
-- Budget for fees, deadline, co-author agreement
-- For responses: the decision letter and all reviews, complete
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-An unpublished abstract is confidential. Ask before sending its text to any external service.
+1. What is the title, abstract and article type, or what is the journal's name if you ask about one?
+2. Which rules bind you: indexes, quartiles, open access, approved lists?
+3. What is the budget for fees and the deadline?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): agreement of the co-authors. For replies, ask first for the complete decision letter and all reviews. An unpublished abstract is confidential: ask before its text goes to any external service.
 
 ## Workflow
 
@@ -35,8 +36,6 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py" journal match --abstract abstract.
 ```
 
 `journals.json` is a list of `{"name": "", "scope": "text copied from the journal's own aims and scope page"}`. The score compares wording only. Then read two or three recent articles from each leading candidate and judge the method, audience and article type.
-
-**No tool?** Compare by hand using `templates/journal-shortlist.md`.
 
 ### 3. Verify the journal and publisher
 
@@ -88,7 +87,15 @@ For a rejection, separate reasons of fit from reasons of substance. Fix the subs
 
 Attach nothing to the submission, but settle every claim that is `contradicted` or `unverified` before it goes out. Reviewers find these first. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Compare by hand using `templates/journal-shortlist.md`, and go through the checks in `references/journal-assessment.md`.
+- **Internet:** Say that no journal was verified, and give the pages and steps for the researcher. Do not state an indexing status, fee or quartile from memory.
+- **Files:** Without the manuscript, compare journals with a pasted abstract. Without the reviews, do not write replies.
+
 ## Outputs
+
+**Main result:** One recommendation: a shortlist with evidence, a verdict on one journal, or a finished reply letter. Give this first. The rest supports it.
 
 - Journal shortlist with sourced, dated facts
 - Journal and publisher evidence record with verdict

@@ -1,6 +1,6 @@
 ---
 name: 33-conference-collaboration
-description: "Finds and checks academic conferences and partners: call discovery, legitimacy check, deadlines, shortlist by fit, submission checklist, networking plan, identification of possible collaborators and co-authors, and partnership proposals. Use when someone asks where to present a paper, whether a conference is genuine or predatory, for submission deadlines, a conference checklist, how to network, who works on the same topic, or how to propose a collaboration."
+description: "Conferences and partners: finding and checking events, submission, networking, collaborators. Use when an event or partner is sought. Journals: 10. Slides: 20. Jobs: 31."
 ---
 
 # Conferences and collaboration
@@ -13,14 +13,15 @@ Help the researcher choose honest events, meet deadlines and find people to work
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. In some fields the conference paper is the main publication, in others it is only a talk. `phd.py discipline setting <id> --skill 33` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Abstract or topic, stage of the work, and what the person wants: feedback, publication, contacts, a job
-- Time, budget, visa limits, access needs, online or in person
-- Rules of the university on lists and funding
-- For partners: own papers, the missing skill or data, and people already known
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-An unpublished abstract is confidential. Search with general words.
+1. What is the abstract or topic, and how far is the work?
+2. What do you want: feedback, publication, contacts or partners?
+3. What limits apply: money, visa, dates, online or in person, university lists?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): for partners, your own papers and the skill or data that is missing. An unpublished abstract is confidential: search with general words.
 
 ## Workflow
 
@@ -76,11 +77,15 @@ phd.py conference proposal partnership.json --out proposal.docx
 
 The draft has a small first step, and a list of what to agree before work begins: authorship, data, ethics, patents, security rules, how to stop. The researcher sends it. Claude does not contact anyone.
 
-## Manual fallback
+## If something is missing
 
-Without Python: use the checks as a table, count back dates in a calendar, and keep the shortlist in a spreadsheet with link and date for each entry.
+- **Python:** Use the checks as a table, count back dates in a calendar, and keep the shortlist in a spreadsheet with link and date for each entry.
+- **Internet:** Do not name events, dates or fees from memory. Give the search steps and use the checklist on pages that the person brings.
+- **Files:** A topic in a few sentences is enough. Partner search needs exported records.
 
 ## Outputs
+
+**Main result:** A shortlist of three to five events or partners, each with link, date checked and reason. Give this first. The rest supports it.
 
 Conference shortlist, legitimacy record, submission checklist, networking plan, partner list, partnership proposal.
 

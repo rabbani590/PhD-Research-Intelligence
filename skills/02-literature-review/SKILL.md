@@ -1,6 +1,6 @@
 ---
 name: 02-literature-review
-description: "Plans and carries out literature reviews: search strategies and Boolean strings, systematic, scoping and narrative reviews, inclusion and exclusion criteria, PRISMA-style screening records, deduplication, literature matrices, thematic synthesis and evidence-graded research gaps. Use when someone asks for a literature review, search strings for Scopus or PubMed, a PRISMA flow, screening help, a literature matrix, a synthesis of papers, or wants to know what the research gap is."
+description: "Literature review: search strings, themes, matrix, research gap. Use when literature must be found or synthesised. Screening: 14. Pooling: 15. Field maps: 28. Given papers: 03."
 ---
 
 # Literature review intelligence
@@ -13,13 +13,15 @@ Produce a review whose claims can be traced to sources and whose search could be
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` and `guide.md` for the field's databases, methods and quality criteria.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Review question and purpose (thesis chapter, standalone paper, proposal section)
-- Review type, if already fixed by the supervisor or journal
-- Databases the user can access, languages, and time available
-- Papers already collected (PDFs, `.bib`, `.ris` exports)
-- Whether a second reviewer is available for screening
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What is the review question, and what is the review for: a chapter, a paper or a proposal?
+2. Which databases can you use, and how much time is there?
+3. Which papers or exports do you have already?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): review type, languages, years, and whether a second reviewer can screen.
 
 ## Workflow
 
@@ -48,12 +50,7 @@ Break the question into two to four concepts. Collect synonyms, spelling variant
 phd.py lit strategy concepts.json
 ```
 
-```json
-{"concepts": [
-   {"name": "population", "terms": ["doctoral student*", "PhD candidate*"]},
-   {"name": "phenomenon", "terms": ["burnout", "exhaustion"]}],
- "databases": ["scopus", "wos", "pubmed", "ieee", "generic"], "from_year": 2018}
-```
+The form of `concepts.json` is in `references/search-and-screening.md`.
 
 Test the string: does it retrieve three to five papers that must be found? If not, fix the string, not the test set. The researcher should run subscription databases (Scopus, Web of Science) themselves.
 
@@ -88,13 +85,7 @@ You may propose decisions with the criterion and the quoted text behind each one
 phd.py lit prisma counts.json
 ```
 
-```json
-{"identified": {"Scopus": 120, "PubMed": 80}, "other_sources": 5, "duplicates": 45, "automation_excluded": 0,
- "screened": 160, "excluded_screening": 110, "sought": 50, "not_retrieved": 3, "assessed": 47,
- "excluded_fulltext": {"wrong population": 12, "no primary data": 9}, "included_studies": 26}
-```
-
-The command checks that the numbers add up. If they do not, find the lost records. Never adjust a number to make the diagram work.
+The form of `counts.json` is in the same reference file. The command checks that the numbers add up. If they do not, find the lost records. Never adjust a number to make the diagram work.
 
 ### 8. Extract and appraise
 
@@ -115,48 +106,34 @@ Follow `references/synthesis-and-gaps.md`. Organise by idea, not by paper. For e
 
 For a quick cross-table of studies that are already coded, use `phd.py lit gaps coded.json`: it lists rare or empty combinations and grades the search (`unsupported`, `weak`, `moderate`; never `strong`, because it knows no search aimed at the gap).
 
-For a gap that the thesis will rest on, use the evidence engine. It keeps the paper, page and quotation behind every gap.
+For a gap that the thesis will rest on, use the evidence engine and follow `references/gap-engine.md`. It keeps the paper, page and quotation behind every gap, and grades it `unsupported`, `weak`, `moderate` or `strong`.
 
 ```
 phd.py gap extract papers/ --out evidence.json
-```
-
-This drafts a coding sheet: aims, findings, limitations and calls for further work, each with a page. Then:
-
-1. Correct each study against its paper, code `population`, `setting`, `method`, `theory`, `data` and `application`, and set `checked_by` to the name of the person who read it. Never enter a name for someone who did not.
-2. For findings, word the relationship the same way in every study in `about`, and set `direction` to `positive`, `negative`, `none` or `mixed`.
-3. Fill `expected` with the values that matter **before** looking at the counts, and `search_log` with every search.
-
-Without PDFs, start from `${CLAUDE_PLUGIN_ROOT}/templates/project/gap-evidence.json`.
-
-```
 phd.py gap verify evidence.json --papers papers/
-phd.py gap contradictions evidence.json
 phd.py gap analyse evidence.json --out gaps.json
-phd.py gap report gaps.json --out gap-report.md        # or .docx
-phd.py gap compare gaps-before.json gaps.json
+phd.py gap report gaps.json --out gap-report.docx
 ```
 
-Kinds proposed: methodological, population, setting, theoretical, data, application and contradiction. Each gap has an `id`, the papers for and against, publication years, the grade (`unsupported`, `weak`, `moderate`, `strong`) and what holds the grade back.
-
-4. For each gap worth keeping, run a search aimed at it and add it to `targeted_searches` with the gap's `id` and what it found. Analyse again. A gap that rests only on absence cannot rise above `weak` without this step.
-5. Ask of each one: does it matter, why might it exist, and could a different word find the missing study? Drop gaps that fail.
-
-The researcher decides which gap the thesis will address. The rules behind the grades are in `docs/RESEARCH_GAP_ENGINE.md` of the repository.
+A person corrects each study against its paper before the analysis. A gap that rests only on absence stays `weak` until a search was aimed at it. Ask of each gap: does it matter, why might it exist, and could another word find the missing study? The researcher decides which gap the thesis will address.
 
 ### 11. Write and verify
 
 Structure with `templates/review-report.md`. Verify the references with `phd.py cite verify refs.bib` and match them to the text with `phd.py cite check review.docx --refs refs.bib`.
 
-## Manual fallback
-
-Without Python: write the strings from the database syntax table in the reference file, keep the log and matrix as spreadsheets, sort by title to find duplicates, and check these sums by hand: identified (all sources) minus duplicates and automation exclusions equals screened; screened minus excluded equals sought; sought minus not retrieved equals assessed; assessed minus full-text exclusions equals included.
-
 ## Evidence record
 
 Give every sentence of the synthesis that states a finding an entry, with the papers for and against it. `evidence status` lists findings with only one source, and findings where nobody looked for contrary results. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Write the strings from the database syntax table in the reference file, keep the log and matrix as spreadsheets, sort by title to find duplicates, and check these sums by hand: identified (all sources) minus duplicates and automation exclusions equals screened; screened minus excluded equals sought; sought minus not retrieved equals assessed; assessed minus full-text exclusions equals included.
+- **Internet:** Write the strings and let the researcher run them and return the exports. Do not write a review from memory.
+- **Files:** Without papers, stop after the search strategy. With abstracts only, mark each statement "abstract only".
+
 ## Outputs
+
+**Main result:** A review text by theme, with a search log that someone else can repeat and a graded gap. Give this first. The rest supports it.
 
 Literature review report, literature matrix, search strategy with log, inclusion and exclusion criteria, flow record, gap analysis with grade, and verified reference list.
 
@@ -174,6 +151,7 @@ Literature review report, literature matrix, search strategy with log, inclusion
 
 ## Boundaries
 
+- **Which skill?** `14-systematic-review` keeps the record when two people screen by criteria. `15-meta-analysis` calculates. `28-bibliometric-analysis` counts records and does not read them. This skill writes the argument.
 - Only a few papers to read or compare: `03-paper-analysis`.
 - Formatting references: `07-citation-manager`. Drawing the flow diagram: `08-research-visualization`.
 - A recorded multi-reviewer review with imports, screening and conflicts: `14-systematic-review`. Pooling results: `15-meta-analysis`.

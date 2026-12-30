@@ -1,6 +1,6 @@
 ---
 name: 19-laboratory-manager
-description: "Keeps laboratory and experimental records: notebook entries with a tamper-evident history, versioned protocols with their approvals, equipment calibration, samples and chain of custody, instrument bookings, experiments, and deviation reports. Use when someone asks to log an experiment or lab notebook entry, write or version a protocol or SOP, track samples or calibration, book equipment, record that something went wrong in an experiment, or prepare an experiment report."
+description: "Laboratory records: notebook, protocol versions, calibration, samples, bookings, deviations. Use when bench work is logged or went wrong. Approvals: 21. Data plans: 22."
 ---
 
 # Laboratory and experimental research manager
@@ -12,15 +12,17 @@ Keep a record from which another researcher could see what was planned, what was
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the field's standards.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
-4. Ask whether the institution or sponsor requires a particular notebook system. If the work falls under regulated practice (such as GLP, GMP or 21 CFR Part 11), that system must be used. This one is not validated for it.
+4. The institution or sponsor may require a particular notebook system. Mention this once. If the work falls under regulated practice (such as GLP, GMP or 21 CFR Part 11), that system must be used. This one is not validated for it.
 
-## Inputs
+## First questions
 
-- Name of the laboratory or project and who is making each entry
-- Protocol files, approval letters and calibration certificates
-- Equipment list with calibration intervals from the manufacturer or quality manager
-- Sample names, places and origin
-- Raw data files
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which laboratory or project, and who makes the entry?
+2. What was done or observed, when, and with which protocol version?
+3. Which files, letters or certificates belong to it?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): equipment with calibration intervals, sample names, places and origin.
 
 ## Workflow
 
@@ -93,11 +95,15 @@ phd.py lab report mylab --experiment E1 --out e1.md        # or .docx
 
 `status` lists calibration, approvals, open deviations, coming bookings and files that changed after they were recorded. Keep the `head` hash from `verify` somewhere else, for example in a dated email to the supervisor. Later, `phd.py lab verify mylab --head HASH` shows whether lines were removed.
 
-## Manual fallback
+## If something is missing
 
-Without Python: use a bound notebook with numbered pages, or a shared document with version history. Date and sign each entry, strike out errors so that they can still be read, and keep tables for samples, equipment and calibration.
+- **Python:** Use a bound notebook with numbered pages, or a shared document with version history. Date and sign each entry, strike out errors so that they can still be read, and keep tables for samples, equipment and calibration.
+- **Internet:** Everything works offline.
+- **Files:** Record what the person states and mark the missing raw file, letter or certificate as missing.
 
 ## Outputs
+
+**Main result:** One dated entry or report in the record, with a list of what needs attention. Give this first. The rest supports it.
 
 Laboratory record, protocol versions with approvals, calibration and sample tables, bookings, deviation reports, experiment report, and a list of what needs attention.
 

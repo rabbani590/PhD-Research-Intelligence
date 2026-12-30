@@ -1,6 +1,6 @@
 ---
 name: 01-topic-discovery
-description: "Helps a researcher find and shape a doctoral research topic: generates and compares candidate topics, writes the problem statement, research questions, objectives and hypotheses where they fit, runs a preliminary gap check, and assesses feasibility and novelty. Use when someone says they need a PhD topic, wants research ideas, asks whether an idea is original or doable, wants a problem statement, or needs research questions or objectives written or sharpened."
+description: "Finds and shapes a PhD topic, problem statement, research questions and objectives. Use when no topic is fixed or a question is vague. Proving a gap: 02. Design: 04."
 ---
 
 # Research topic discovery
@@ -13,17 +13,15 @@ Turn an interest, a problem or a vague idea into a topic the researcher can defe
 2. Once the discipline is known, read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` and `guide.md` in the same folder. Ids: `engineering-technology`, `computer-science-ai`, `medical-health`, `life-sciences`, `physical-sciences`, `management-commerce`, `social-sciences`, `arts-humanities`. For work across two fields, read both and name which one sets the standard of proof.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-Ask in one message, only for what is missing:
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-- Discipline, and the area or problem that interests them
-- What they already have: skills, data access, equipment, field contacts, work experience
-- Time left, funding and any fixed requirements (funder theme, supervisor's project, language)
-- Anything already read or ruled out
-- Whether the idea is confidential. If so, do not use it as an online search term without agreement.
+1. Which field, and which area or problem interests you?
+2. What do you already have: skills, data, equipment, access to people or places?
+3. How much time is left, and what is fixed by a funder, supervisor or language?
 
-If the user only wants one part, such as sharpening a question, go straight to that step.
+Also useful, but not worth a fourth question (look it up, or assume it and say so): what was read or ruled out, and whether the idea is confidential. If it may be, do not use it as an online search term without agreement.
 
 ## Workflow
 
@@ -53,8 +51,6 @@ phd.py search papers "QUERY" --source openalex --limit 25 --from-year 2018
 ```
 
 Run at least two different phrasings per serious candidate, including the older or neighbouring-field name for the idea. Record database, string, date and hits. Verify any paper you will cite with `phd.py cite doi DOI`.
-
-**Without tools or network:** give the user the strings to run, say that no search was done, and label all literature statements `UNVERIFIED - recalled, not checked`. Do not list papers from memory as evidence.
 
 ### 4. Assess novelty honestly
 
@@ -97,7 +93,15 @@ Build the alignment table: question, objective, evidence needed, method, expecte
 
 Record each statement that carries the case for the topic, above all 'little is known about' and 'this matters because'. Such claims start as `unverified`. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Use the templates by hand. Judge the fit of the method with the discipline pack and say that the program did not check it.
+- **Internet:** Give the search strings to run. Say that no search was done, and mark every statement on the literature `UNVERIFIED - recalled, not checked`. Do not list papers from memory as evidence.
+- **Files:** No files are needed. The conversation is enough to start.
+
 ## Outputs
+
+**Main result:** A one-page research brief for the chosen topic (`templates/research-brief.md`), with a graded gap. Give this first. The rest supports it.
 
 Fill `templates/research-brief.md`: topic shortlist, problem statement, objectives, questions, hypotheses (or why not), potential contributions, preliminary literature evidence with the search log, and the feasibility report. See `examples/worked-example.md` for the expected depth.
 

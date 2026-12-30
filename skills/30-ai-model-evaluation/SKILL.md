@@ -1,6 +1,6 @@
 ---
 name: 30-ai-model-evaluation
-description: "Evaluates machine-learning and AI models for research: data and leakage checks, training and test splits, nested cross-validation, classification and regression metrics, ROC-AUC, calibration, confusion matrices, SHAP and LIME-style explanations, bias between groups, robustness, ablation and fair model comparison, with a report. Use when someone asks whether a model is good, how to split data, which metric to use, whether results show leakage or overfitting, how to compare models, or how to report and explain a model."
+description: "Judges machine-learning models: leakage, splits, metrics, calibration, fairness, explanations. Use when a predictive model is trained or evaluated. Testing effects in data: 05. Fixing code: 26."
 ---
 
 # AI model evaluation
@@ -13,12 +13,15 @@ Help the researcher find out how well a model will do on new cases, and for whom
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name usual groups, metrics and reporting guides. `phd.py discipline setting <id> --skill 30` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- What the model is for: who acts on it, and what a wrong answer costs
-- Data with one row for each case, the target, and columns for person, site and time
-- The model or its saved predictions, and how settings were chosen
-- Groups that could be treated unequally
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What is the model for, and what does a wrong answer cost?
+2. Where are the data or the saved predictions, and what is one row?
+3. How were the split and the settings chosen?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): columns for person, site and time, and groups that could be treated unequally.
 
 ## Workflow
 
@@ -84,11 +87,15 @@ phd.py ai report --title "Model for outcome" --cv cv.json --test test.json --gro
 
 Save each command's output to a file first. The draft marks what only the researcher knows: purpose, origin of the data, harm, limits.
 
-## Manual fallback
+## If something is missing
 
-Without Python: make the plan from the template, check for repeated persons across the split in a spreadsheet, and compute sensitivity, specificity and precision from the confusion matrix by hand. AUC and intervals need software.
+- **Python:** Make the plan from the template, check for repeated persons across the split in a spreadsheet, and compute sensitivity, specificity and precision from the confusion matrix by hand. AUC and intervals need software.
+- **Internet:** Everything works offline.
+- **Files:** With scores only, comment on the design and say that no score was recomputed.
 
 ## Outputs
+
+**Main result:** One test result with its interval beside the baseline, and a statement on leakage. Give this first. The rest supports it.
 
 Evaluation plan, leakage check, split file, cross-validation and comparison table, test result with interval, calibration and group tables, explanation, evaluation report, script that repeats the work.
 
@@ -108,6 +115,7 @@ Evaluation plan, leakage check, split file, cross-validation and comparison tabl
 
 ## Boundaries
 
+- **Which skill?** To judge predictions on new cases: here. To test or estimate an effect, also with regression: `05-statistical-analysis`.
 - Never invent a score, a curve or a run, and never call a cross-validated score a test result.
 - Language models need more: possible training on the test items, prompt choice on test data, and changes of the service version. Record model, version, date and prompt.
 - A model for diagnosis, hiring, credit or policing needs external validation and expert, ethical and often legal review. A good score here is not permission to use it.

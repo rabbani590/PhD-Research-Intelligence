@@ -1,6 +1,6 @@
 ---
 name: 29-gis-geospatial
-description: "Works with spatial research data: checks and converts GeoJSON, KML, Shapefile, GeoPackage, GeoTIFF and coordinate tables, manages coordinate reference systems, joins points to areas, tests spatial autocorrelation and clustering, finds hot spots, interpolates, calculates NDVI and zonal statistics, checks land-cover map accuracy, protects sensitive locations and draws maps, with steps for QGIS, ArcGIS and PostGIS. Use when someone has coordinates, a map, satellite images, GIS files, a projection problem or a spatial statistics question."
+description: "Maps, coordinates, GIS files, satellite images: projections, joins, clusters, NDVI, accuracy. Use when location matters in the data. Data without places: 05."
 ---
 
 # GIS and geospatial analysis
@@ -14,12 +14,15 @@ Help the researcher handle data that have a place, so that positions, distances 
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 4. Reprojection and geometry checks need the Python packages `pyproj` and `shapely`; multi-band images need `rasterio`. If one is missing, the command says so.
 
-## Inputs
+## First questions
 
-- Files, their source, date, licence and reference system
-- The question, and the unit of analysis: point, person, household, district, pixel
-- Study area, and the scale at which the answer will be used
-- Whether places could identify people, protected species or heritage sites
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which files, and in which reference system?
+2. What is the question, and the unit: point, person, district, pixel?
+3. Could the places identify people, protected species or heritage sites?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): source, date, licence, study area and scale.
 
 ## Workflow
 
@@ -83,11 +86,15 @@ Confirm band numbers for the sensor, use surface reflectance with its scale, and
 
 `phd.py geo map districts.gpkg --value rate --out map.png`. Use colour areas for rates and symbols for counts. State source, date, projection and class method.
 
-## Manual fallback
+## If something is missing
 
-Without Python: follow the same order in QGIS with the steps in `references/gis-programs.md`. Write each step in `templates/layer-record.md`.
+- **Python:** Follow the same order in QGIS with the steps in `references/gis-programs.md`. Write each step in `templates/layer-record.md`.
+- **Internet:** Files are handled offline. Background maps and downloads are not available.
+- **Files:** Without files, give the steps and the data needed. Never invent coordinates.
 
 ## Outputs
+
+**Main result:** One checked layer, map or statistic with its reference system and source. Give this first. The rest supports it.
 
 Checked and converted layers with origin files, layer record, spatial statistics, accuracy table, maps, limits.
 

@@ -1,6 +1,6 @@
 ---
 name: 27-simulation-modelling
-description: "Plans, runs and checks simulations and mathematical models: model specification, numerical methods, finite element and CFD planning, dynamic systems, parameter tables, calibration, sensitivity and uncertainty analysis, mesh convergence, validation against measurements and model comparison, for Python, MATLAB, Simulink, COMSOL, ANSYS, OpenFOAM and R. Use when someone asks to model or simulate a system, set up FEA or CFD, estimate model parameters, check mesh convergence, or validate a model with data."
+description: "Simulation and mathematical models: specification, mesh, calibration, sensitivity, validation, FEA, CFD. Use when a system is modelled. Statistical models: 05. Machine learning: 30."
 ---
 
 # Simulation and modelling
@@ -13,13 +13,15 @@ Help the researcher build a model that answers a stated question, and show how f
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name the usual model types and tools. `phd.py discipline setting <id> --skill 27` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- The question, and the decision or claim that depends on the answer
-- The system, its limits, and what may be left out
-- Equations or physics, parameters with sources, starting and boundary conditions
-- Measurements, split into those for fitting and those for testing
-- Available software and licences
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which question should the model answer, with quantity, range and accuracy?
+2. Which equations or physics, and where do the parameters come from?
+3. Which measurements exist for fitting and for testing?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): software and licences, and what may be left out.
 
 ## Workflow
 
@@ -89,11 +91,15 @@ Set the tolerance before looking. Report bias, error, the share within tolerance
 
 `phd.py sim code model.json --language matlab --out model.m` writes the same model as a script. MATLAB, Simulink, COMSOL, ANSYS and OpenFOAM are not run by this plugin. Give the settings and steps, and let the researcher return the results.
 
-## Manual fallback
+## If something is missing
 
-Without Python: write the specification and the plan from the templates. Halve the time step by hand and compare. Change one parameter at a time and say that interactions were not examined.
+- **Python:** Write the specification and the plan from the templates. Halve the time step by hand and compare. Change one parameter at a time and say that interactions were not examined.
+- **Internet:** Everything works offline. Parameters without a checked source are marked "assumed".
+- **Files:** Without measurements, call the model not validated and stop before that claim.
 
 ## Outputs
+
+**Main result:** One result with its numerical error, uncertainty and range of validity, marked SIMULATED. Give this first. The rest supports it.
 
 Model specification, parameter table with sources, simulation workflow, numerical report, sensitivity and uncertainty report, validation report, scripts.
 

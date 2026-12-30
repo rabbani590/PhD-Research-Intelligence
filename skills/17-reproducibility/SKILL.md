@@ -1,6 +1,6 @@
 ---
 name: 17-reproducibility
-description: "Makes a computational analysis repeatable and shows whether it is: dataset versions with hashes, comparison of two versions, recorded software environments, experiment logs, random seeds, scripts run with a record of inputs and outputs, repeat checks that compare results, provenance from a figure back to the data, notebook checks and a reproducibility report. Use when someone asks whether their analysis can be reproduced, wants to track dataset versions or experiments, lost track of which script made a result, needs a reproducibility statement, or gets different numbers on each run."
+description: "Repeatable analysis: data versions, environment, seeds, recorded runs, provenance of a figure. Use when results must be rerun or differ between runs. Code quality: 26. Sharing data: 22."
 ---
 
 # Research reproducibility
@@ -13,13 +13,15 @@ Record what was run on what, then run it again. Only a repeat with matching outp
 2. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`. The first argument of most commands is the project folder; `.` is the current one. File paths are read from that folder.
 3. Fit the effort to the study. Archival, interpretive and most qualitative work is not repeated by computation. For it, keep an audit trail with `16-qualitative-analysis` instead.
 
-## Inputs
+## First questions
 
-- The project folder with scripts, notebooks and data
-- Which file is the raw data, and what identifies a row
-- The results that matter: tables, figures or numbers in the text
-- Rules on where data may be copied (ethics approval, data agreement)
-- Program used: Python, R or another that starts from a command line
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Where is the project folder, and which file is the raw data?
+2. Which results matter: tables, figures or numbers in the text?
+3. How is the analysis started, and may data be copied here?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): language and versions, and what identifies a row.
 
 ## Workflow
 
@@ -111,11 +113,15 @@ phd.py repro report . --out reproducibility.md        # or .docx
 
 Complete `templates/reproducibility-statement.md` for the thesis or paper. For a notebook that repeats one statistical test, use `phd.py stats notebook` from `05-statistical-analysis`.
 
-## Manual fallback
+## If something is missing
 
-Without Python: keep the raw file read-only; keep a table with date, script, input, output and seed; write the software versions (`sessionInfo()` in R); start a clean session, run everything from top to bottom and compare the results with the ones in the text.
+- **Python:** Keep the raw file read-only; keep a table with date, script, input, output and seed; write the software versions (`sessionInfo()` in R); start a clean session, run everything from top to bottom and compare the results with the ones in the text.
+- **Internet:** Everything works offline.
+- **Files:** Without the scripts or data, write the reproducibility statement as a list of what is missing. Do not claim a repeat.
 
 ## Outputs
+
+**Main result:** A verdict for each result: repeated exactly, within the tolerance, not repeated, or not tried. Give this first. The rest supports it.
 
 Reproducibility record in `.phd-research/repro.json`, dataset versions, lock file, repeat verdicts, provenance of results, and a reproducibility report and statement.
 

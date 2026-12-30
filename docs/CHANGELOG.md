@@ -20,6 +20,12 @@
 - The label `SIMULATED` (results of a model that was run) is separate from `ILLUSTRATIVE` (an invented example). Simulated results still need a source, and `claims check` reports a conclusion that hides that it rests on them. Figures take `"simulated": true`.
 - `stats notebook` holds no path of the computer that made it.
 
+**Changed in all 34 skills**
+- Descriptions are less than half as long and name the skill to use instead. Together they fit the space that Claude Code gives the list of skills (1% of the context window). Before, about half of them could be dropped at a window of 200,000 tokens.
+- Each skill asks at most three questions first, names one main result, and says what to do without Python, internet or files.
+- Similar skills send to each other: 02/14/15/28, 06/09, 11/24/12, 05/30 and 21/22/23.
+- Long tables of commands moved from `SKILL.md` to `references/`. No `SKILL.md` is longer than 165 lines.
+
 **Added**
 - Reports of `defence`, `gap`, `lab`, `repro` and `qual trace` as `.docx` besides `.md`.
 - 44 benchmark scenarios for figures, thesis, journals, defence and software (407 in total).

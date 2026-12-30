@@ -1,6 +1,6 @@
 ---
 name: 12-supervisor-assistant
-description: "Manages doctoral research progress for students and supervisors: milestones, meeting notes, action items, supervisor feedback, chapter reviews, progress reports, a project dashboard, thesis chapter, dataset and publication status, and full supervisor-style reviews of a thesis or paper, a history of changed questions and methods, with separate student and supervisor permissions. Use when the user says 'track my PhD progress', 'log my supervision meeting', 'process my supervisor's comments', 'write my progress report', 'review this student's chapter', 'give me a supervisor review of my thesis', 'show my project dashboard', 'what should I do next', or 'plan my milestones'."
+description: "PhD progress and supervision: milestones, meetings, feedback, reports, dashboard, supervisor's review. Use when progress is recorded or reviewed. Mock viva: 11. Mock peer review: 24."
 ---
 
 # Research supervisor assistant
@@ -11,13 +11,17 @@ Keeps one honest record of the project that both sides can rely on: what was agr
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
 2. Read `references/roles-and-permissions.md`. Read `references/feedback-and-review.md` before processing feedback or reviewing a chapter.
-3. **Establish the role.** Ask "Are you the student or the supervisor?" if it is not clear. Use that role for every command. Never switch role to get round a refusal.
+3. **Establish the role.** It is the first question below. Use that role for every command. Never switch role to get round a refusal.
 
-## Inputs
+## First questions
 
-- Project folder, or the details to create one: title, discipline, approach, start and expected end
-- University milestones and deadlines, from the official source
-- Meeting notes, feedback, marked-up drafts
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Are you the student or the supervisor?
+2. Which project: an existing folder, or a new one with title, field and dates?
+3. What do you need now: a record, a report, a plan or a review?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): official milestones and deadlines, meeting notes, feedback and marked drafts.
 
 ## Roles
 
@@ -50,33 +54,14 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py" workflow plan lifecycle --discipli
 
 ```
 phd.py project add ./my-phd --role student --type milestone --data '{"title": "Ethics application", "due": "YYYY-MM-DD", "done_when": "Committee letter received"}'
-phd.py project add ./my-phd --role student --type action --data '{"title": "…", "owner": "student", "due": "YYYY-MM-DD"}'
-phd.py project add ./my-phd --role student --type note --data '{"text": "…", "private": true}'
-phd.py project add ./my-phd --role supervisor --type feedback --data '{"text": "…", "about": "Chapter 2"}'
 phd.py project update ./my-phd --role student --id ID --data '{"status": "submitted"}'
 ```
 
 Notes are private unless `"private": false` is given. A supervisor reviews a milestone with `--role supervisor` and a status of `approved` or `revisions_requested`, only after the student has submitted it.
 
-| Type | Statuses |
-|---|---|
-| `milestone` | `planned`, `in_progress`, `submitted`, `approved`, `revisions_requested` |
-| `chapter` | `not_started`, `drafting`, `with_supervisor`, `revising`, `complete` |
-| `dataset` | `planned`, `collecting`, `cleaning`, `ready`, `archived` |
-| `publication` | `planned`, `drafting`, `submitted`, `under_review`, `revisions`, `accepted`, `published`, `rejected` |
-| `question` | `open`, `needs_evidence`, `answered`, `dropped` |
-| `method` | `proposed`, `agreed`, `in_use`, `replaced` |
-| `conclusion` | `draft`, `supported`, `withdrawn` |
-| `issue` | `open`, `fixed`, `accepted`; needs a `category`: `false_citation`, `unsupported_claim`, `calculation_error`, `failed_workflow`, `other` |
+Types and their statuses: `references/record-types.md`.
 
-Also `action`, `decision`, `note`, `meeting`, `feedback`, `document`.
-
-New wording for a question, method or conclusion needs a reason, and the old wording is kept:
-
-```
-phd.py project update ./my-phd --role student --id ID --data '{"text": "…", "why": "Pilot interviews showed …"}'
-phd.py project history ./my-phd --role student
-```
+New wording for a question, method or conclusion needs a reason, and the old wording is kept (`references/record-types.md`). `project history` shows both.
 
 When a check by this plugin turns out wrong, such as a false reference that was missed, log it as an `issue`. That record shows which kinds of error keep coming back.
 
@@ -138,19 +123,17 @@ phd.py project erase ./my-phd --role student --confirm "exact project title"
 
 Erasing cannot be undone. Offer an export first, and run it only on the student's direct request.
 
-**No tool?** Keep the same information in `templates/progress-report.md` and `templates/meeting-record.md`. Keep private notes out of any shared file.
+## If something is missing
+
+- **Python:** Keep the same information in `templates/progress-report.md` and `templates/meeting-record.md`. Keep private notes out of any shared file.
+- **Internet:** Everything works offline.
+- **Files:** Start a new record from the conversation. What nobody recorded stays "Not recorded".
 
 ## Outputs
 
-- Milestone plan and completion status
-- Meeting records with action items
-- Feedback action plan
-- Chapter review
-- Supervisor review in ten parts, with a list of what was not read
-- Progress report
-- Project export
-- Dashboard page
-- Encrypted copy for the supervisor
+**Main result:** One document for the request (meeting record, feedback plan, progress report or review), with the next action, owner and date. Give this first. The rest supports it.
+
+Milestone plan, meeting records with actions, feedback plan, chapter review, supervisor review in ten parts, progress report, dashboard page, project export, encrypted copy for the supervisor.
 
 ## Quality checks
 
@@ -166,6 +149,7 @@ Erasing cannot be undone. Offer an export first, and run it only on the student'
 
 ## Boundaries
 
+- **Which skill?** A rehearsal of the examination: `11-viva-preparation`. A rehearsal of journal review: `24-academic-peer-review`. Anything about real supervision and progress: here.
 - Never record an approval, ethics clearance or meeting that did not happen, and never backdate one.
 - Do not judge a student's ability, health or motivation. Describe work and dates only.
 - If a student mentions a private difficulty, keep it out of reports unless they ask, and mention university support where it helps.

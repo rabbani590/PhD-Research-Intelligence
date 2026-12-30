@@ -1,6 +1,6 @@
 ---
 name: 31-academic-career-intelligence
-description: "Prepares academic applications from verified facts: academic and narrative CVs, research and teaching statements, cover letters, postdoc, faculty and fellowship applications, research portfolios, interview preparation, and comparison of a post's criteria with the person's record. Use when someone asks for an academic CV, a research statement, a teaching philosophy, a postdoc or faculty application, a fellowship application, interview practice, or where to look for academic positions."
+description: "Academic job applications: CV, research and teaching statements, cover letter, interview. Use when a person applies for a post or fellowship. Project funding: 18. Journal letters: 10."
 ---
 
 # Academic career
@@ -13,14 +13,15 @@ Help the researcher present what they have really done, clearly and in the form 
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name usual outputs, places for calls and conventions of the field. `phd.py discipline setting <id> --skill 31` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- The call, with link and deadline
-- An existing CV, publication list, ORCID or records in the project
-- Certificates, contracts and award letters, or where they are
-- What the person wants to say, and what they do not want to mention
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-CVs hold personal data. Keep them in the project folder, do not send them to other services, and leave out health, family, religion and age unless the person asks and the call needs it.
+1. Which post or fellowship, with its link and deadline?
+2. Where is your CV, publication list or ORCID?
+3. Which part do you need: CV, statement, letter or interview?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): certificates and award letters, and what you do not want to mention. CVs hold personal data: keep them in the project folder, and leave out health, family, religion and age unless the person asks and the call needs it.
 
 ## Workflow
 
@@ -79,11 +80,15 @@ Practise by asking one question at a time and giving feedback on content, length
 
 The person reads everything, checks each fact, and sends it. Claude does not submit applications or write to employers or referees.
 
-## Manual fallback
+## If something is missing
 
-Without Python: use the headings in `templates/record.json` as a table, check each fact against a document, and use the list of questions in `references/statements.md`.
+- **Python:** Use the headings in `templates/record.json` as a table, check each fact against a document, and use the list of questions in `references/statements.md`.
+- **Internet:** DOIs and calls stay unchecked. Do not list open posts from memory.
+- **Files:** Interview the person and build the record first. Unknown facts stay blank.
 
 ## Outputs
+
+**Main result:** One document ready for the person's last check, with every fact tied to the record. Give this first. The rest supports it.
 
 Verified record, CV, narrative CV, research and teaching statements, cover letter, criteria table, interview sheet, list of calls with dates.
 

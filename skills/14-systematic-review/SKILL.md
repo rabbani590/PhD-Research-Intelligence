@@ -1,6 +1,6 @@
 ---
 name: 14-systematic-review
-description: "Runs a systematic or scoping review as a repeatable record: protocol and criteria, import of RIS, BibTeX, PubMed, CSV and DOI lists, deduplication, title and abstract screening, full-text eligibility, blinded double screening, reviewer disagreements and agreement, data extraction with pages, and PRISMA flow counts taken from the record. Use when someone has exported search results to screen, needs to manage two reviewers, wants an audit trail or flow diagram for a systematic review, or needs an evidence extraction table."
+description: "Systematic or scoping review as a record: imports, duplicates, two screeners, conflicts, extraction, PRISMA counts. Use when records are screened by criteria. Narrative review or gap: 02. Pooling: 15."
 ---
 
 # Systematic review automation
@@ -15,12 +15,15 @@ Keep one record from the first search to the last extracted value, so that every
 
 If the user has no question, no review type or no search string yet, start with `02-literature-review`. This skill takes over when there is a protocol and records to manage.
 
-## Inputs
+## First questions
 
-- Review question, criteria and names of the reviewers
-- The exact search string, date, database and hit count of each search
-- Export files: `.ris`, `.nbib`, `.bib`, `.csv`, `.tsv`, Web of Science `.txt` or `.ciw`, or a `.txt` list of DOIs
-- The fields to extract, and the full texts
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What are the review question and the criteria?
+2. Who are the reviewers?
+3. Which export files are there, and from which searches?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): exact string, date, database and hits of each search, the fields to extract, and the full texts.
 
 ## Workflow
 
@@ -90,19 +93,11 @@ Agreement is computed on the first judgements, so run it before or after the dis
 
 ### 6. Full texts and eligibility
 
-```
-phd.py review fulltext my-review --record R0001 --status retrieved --file papers/smith.pdf --by "Ana Diaz"
-phd.py review fulltext my-review --record R0012 --status not_retrieved --note "Library loan refused, author did not reply" --by "Ana Diaz"
-phd.py review screen my-review --stage fulltext --reviewer "Ana Diaz" --record R0001 --decision exclude --criterion E1
-```
+Record each full text with `review fulltext` as `retrieved` or `not_retrieved`, with a note on what was tried. Then screen with `review screen --stage fulltext`. Examples: `references/commands.md`.
 
 ### 7. If the criteria must change
 
-```
-phd.py review amend my-review --action change --id I1 --text "doctoral or master's students" --reason "Studies rarely separate the two" --by "Ana Diaz"
-```
-
-The old wording, the reason and the number of earlier decisions are kept as a deviation. Recheck the earlier decisions that the change affects.
+Use `review amend` with the new text and the reason (`references/commands.md`). The old wording, the reason and the number of earlier decisions are kept as a deviation. Recheck the earlier decisions that the change affects.
 
 ### 8. Extract evidence
 
@@ -112,12 +107,7 @@ Follow `references/extraction.md`. Save each paper's values with the page:
 {"sample size": {"value": 300, "page": 4, "quote": "300 students completed"}, "measure": {"value": "not reported"}}
 ```
 
-```
-phd.py review extract my-review --record R0001 --reviewer "Ana Diaz" --data smith.json
-phd.py review compare my-review
-phd.py review settle my-review --record R0001 --field "sample size" --value 300 --page 4 --reason "310 is before exclusions" --by "Chair Person"
-phd.py review table my-review --out evidence.xlsx
-```
+Enter them with `review extract`, set two extractors side by side with `review compare`, decide with `review settle`, and write the table with `review table` (`references/commands.md`).
 
 You may draft values with `03-paper-analysis`, but the reviewer checks each on its page before it is recorded under their name.
 
@@ -133,25 +123,19 @@ phd.py review export my-review --set excluded --out excluded.csv
 
 Counts come from the record; nobody types them. The figure is refused while decisions are open. Write the methods with `templates/methods-text.md`. Pooling effects belongs to `15-meta-analysis`.
 
-## Input and output
-
-| Step | Input | Output |
-|---|---|---|
-| Protocol | JSON: question, criteria, reviewers | `review.json`, an append-only log |
-| Import | Export file with search details | Record ids, file hash, warnings, flags for text aimed at an AI |
-| Screening | Decision, criterion, reviewer | Queue, conflicts, agreement |
-| Extraction | Value, page, reviewer | Evidence table with pages and unsettled values marked |
-| Report | None | Flow counts, figure file, exports |
-
-## Manual fallback
-
-Without Python: one spreadsheet row per record with id, database, search date, each reviewer's decision and criterion, resolution, full-text status and study name. Keep reviewers' columns in separate files until both finish. Derive the flow counts with filters and check the sums listed in `02-literature-review`.
-
 ## Evidence record
 
 The review record keeps the studies. Enter the conclusions of the review here, each with the studies for and against it. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** One spreadsheet row per record with id, database, search date, each reviewer's decision and criterion, resolution, full-text status and study name. Keep reviewers' columns in separate files until both finish. Derive the flow counts with filters and check the sums listed in `02-literature-review`.
+- **Internet:** Everything but `review metadata` works offline.
+- **Files:** Without exports, write the protocol and the search strings first (`02-literature-review`). Without full texts, stop after title and abstract.
+
 ## Outputs
+
+**Main result:** One review record from which the flow diagram, the lists and the evidence table are taken. Give this first. The rest supports it.
 
 Review record with history, screening sheets, conflict list, agreement figure, evidence table, flow counts and figure file, list of excluded reports with reasons, methods paragraph.
 
@@ -167,6 +151,7 @@ Review record with history, screening sheets, conflict list, agreement figure, e
 
 ## Boundaries
 
+- **Which skill?** Use `02-literature-review` for a narrative review, for search strings alone or for a research gap. Use `15-meta-analysis` only when included studies report comparable numbers.
 - Reviewer names are declared, not checked, and anyone who can open `review.json` can read it. Blinding works through the commands, not against a determined reader.
 - The tool does not judge risk of bias. Use the tool named in the discipline pack, and record its result as an extraction field.
 - "PRISMA-style" is the honest description until the full PRISMA checklist has been completed.

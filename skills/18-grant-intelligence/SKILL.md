@@ -1,6 +1,6 @@
 ---
 name: 18-grant-intelligence
-description: "Finds research funding calls, checks eligibility against the call's own wording, builds budgets, tracks application requirements and deadlines, and helps write and check grant, fellowship and scholarship proposals. Use when someone asks for funding or grant opportunities, whether they are eligible for a call, help with a budget, indirect costs or budget justification, a proposal draft, an application checklist, or which funders support a topic."
+description: "Research funding: calls, eligibility, budget, proposal draft and check. Use when money for research is sought. Fellowship CV: 31. Impact section: 32."
 ---
 
 # Grant and funding intelligence
@@ -13,13 +13,15 @@ Help the researcher choose calls worth the effort and submit a complete, honest 
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the methods and standards that reviewers in the field expect.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Topic, aims and stage of the project
-- Applicant: career stage, date of the PhD award, nationality or residence where the call asks for it, host institution and country
-- The call document or its address, if there is one
-- Amount, period and people needed
-- The research office's internal deadline and its indirect cost rate
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which topic and stage of the project?
+2. Who applies: career stage, institution and country?
+3. Is there a call already, with its link or document?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): amount, period, people, the research office's internal deadline and its indirect cost rate.
 
 ## Workflow
 
@@ -92,11 +94,15 @@ The check compares sections and word limits with the recorded requirements. It d
 
 Read the call page once more on the day. The researcher and the institution's authorised person submit. Record the confirmation number as a document.
 
-## Manual fallback
+## If something is missing
 
-Without Python: keep the call, criteria and requirements in a table with columns for quote, address and date read. Build the budget in a spreadsheet with one row for each item and one column for each year, apply the indirect rate to the allowed base only, and check the totals by adding rows and columns separately. Count words in the word processor.
+- **Python:** Keep the call, criteria and requirements in a table with columns for quote, address and date read. Build the budget in a spreadsheet with one row for each item and one column for each year, apply the indirect rate to the allowed base only, and check the totals by adding rows and columns separately. Count words in the word processor.
+- **Internet:** Work from the call document. Do not name open calls, amounts or deadlines from memory.
+- **Files:** Without the call text, eligibility stays unknown. List what to look up.
 
 ## Outputs
+
+**Main result:** One decision table for the call (eligible, not eligible, to confirm) or one proposal draft with its open points. Give this first. The rest supports it.
 
 List of calls with address and date read, eligibility table, requirement tracker, budget with justification, proposal draft, and a list of points to confirm with the funder.
 

@@ -1,6 +1,6 @@
 ---
 name: 28-bibliometric-analysis
-description: "Maps a research field with bibliometrics: publication trends, citations, productive authors, journals and countries, collaboration networks, keyword co-occurrence, co-citation, bibliographic coupling, themes over time, Lotka and Bradford, with files for VOSviewer, Gephi and Bibliometrix. Reads Web of Science, Scopus, PubMed, RIS and OpenAlex records. Use when someone asks for a bibliometric or scientometric analysis, a science map, keyword co-occurrence, co-citation, top authors or journals in a field, or research trends from Scopus or Web of Science data."
+description: "Bibliometrics from Scopus, Web of Science or OpenAlex: growth, authors, journals, co-citation, keywords. Use when many records are counted. What studies found: 02. Links in a small set: 13."
 ---
 
 # Bibliometric analysis
@@ -13,11 +13,15 @@ Describe the literature of a field with counts and networks that others can repe
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. Database coverage and citation habits differ strongly between fields. `phd.py discipline setting <id> --skill 28` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- The question: growth, structure, themes, collaboration, or a base for a review
-- Search strategy, databases, dates, document types, languages
-- Exported records with all fields: authors, addresses, keywords, times cited, cited references
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What do you want to know: growth, structure, themes or collaboration?
+2. Which export files do you have, with which fields?
+3. What were the search string, database and date?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): document types, years and languages.
 
 ## Workflow
 
@@ -79,11 +83,15 @@ Choose the periods from events in the field and not from the result.
 
 For each main statement, open some of the records behind it. A topic that is rare in the map may be a gap, or a matter of words, language or database. Test it with `01-topic-discovery` before calling it a gap.
 
-## Manual fallback
+## If something is missing
 
-Without Python: use the analysis pages of the database for years, countries and journals, and VOSviewer with the original export for maps. Note its version and settings.
+- **Python:** Use the analysis pages of the database for years, countries and journals, and VOSviewer with the original export for maps. Note its version and settings.
+- **Internet:** Work from exported files. `biblio fetch` needs a connection.
+- **Files:** Without records, give the search and the export steps. Never give counts from memory.
 
 ## Outputs
+
+**Main result:** One figure or table for the question, with the search and the limits of the records. Give this first. The rest supports it.
 
 Search record, cleaned set, table of main figures, network files and figures, table of themes, limits, methods text (`templates/methods-text.md`).
 
@@ -102,6 +110,7 @@ Search record, cleaned set, table of main figures, network files and figures, ta
 
 ## Boundaries
 
+- **Which skill?** Use `02-literature-review` when the question is what studies found, and `14-systematic-review` when each study must be judged.
 - Never invent counts, papers, clusters or citation figures.
 - Do not rank people for hiring, promotion or funding from these figures. Follow the San Francisco Declaration (DORA) and the Leiden Manifesto.
 - Comparisons between fields or years need normalised indicators. This plugin does not calculate them, so do not compare raw counts.

@@ -1,6 +1,6 @@
 ---
 name: 13-knowledge-graph
-description: "Builds a knowledge graph from a collection of papers: links between papers, authors, topics, methods, datasets, findings, gaps and citations, each with its source. Answers relationship questions, maps co-citation, bibliographic coupling and co-author networks, follows themes over the years, lists contradicting findings, and draws an interactive map or a Gephi file. Use when someone wants a citation network, a research map, connections between papers or authors, emerging themes in a collection, or asks which studies share a dataset or method."
+description: "Graph of links between papers, authors, methods, datasets and findings. Use when asking what connects works in a collection. Counts of a whole field: 28. Written synthesis: 02."
 ---
 
 # Research knowledge graph
@@ -11,28 +11,23 @@ Turn a set of coded papers into links that can be searched, drawn and traced. Th
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md`, `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md` and `${CLAUDE_PLUGIN_ROOT}/core/evidence-validation.md`.
 2. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
-3. Ask what the graph is for. A list or a matrix often answers the question sooner. Below about 15 papers, use the matrix from `02-literature-review`.
+3. A list or a matrix often answers the question sooner. Below about 15 papers, use the matrix from `02-literature-review`.
 
-## Inputs
+## First questions
 
-- Records of papers: `.bib`, CSL `.json`, output of `search papers`, `lit dedupe` or `paper batch`, or the coded studies used for `lit gaps`
-- How the papers were found: databases, dates, search strings
-- Optional: ORCID identifiers, a list of recorded agreements and contradictions, reference lists
-- The question: who works together, what is studied with what, what changed, who disagrees
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which collection: a `.bib` file, records or coded studies?
+2. What do you want to know: who works together, what shares a method, what changed, who disagrees?
+3. How were the papers found: databases, dates, strings?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): ORCID identifiers, reference lists, and recorded agreements and contradictions.
 
 ## Workflow
 
 ### 1. Prepare the records
 
 One object for each paper. Fields are listed in `references/graph-model.md`; a blank record is in `templates/coded-paper.md`.
-
-```json
-{"studies": [
-  {"id": "S1", "title": "…", "year": 2021, "doi": "10.…", "authors": [{"family": "…", "given": "…", "orcid": "…"}],
-   "topics": ["burnout"], "method": ["survey"], "datasets": ["…"], "cites": ["S4"],
-   "findings": [{"id": "F1", "text": "…", "page": 12, "outcome": "burnout", "direction": "negative"}]}],
- "relations": [{"from": "F1", "to": "F7", "type": "contradicts", "page": 14, "basis": "…"}]}
-```
 
 Use one word for one thing: "interview" and "interviews" become two nodes. Agree the terms before coding.
 
@@ -104,11 +99,15 @@ The `.html` map works without a connection, with search, filters, sources and a 
 
 Use `templates/network-report.md`. Give the search behind the collection, the number of papers, the coding coverage, the measure, its settings and its limits.
 
-## Manual fallback
+## If something is missing
 
-Without Python: keep two sheets, one for nodes (id, type, name, year) and one for links (from, to, type, source, page). Sort links by target to see what papers share. Gephi imports both sheets.
+- **Python:** Keep two sheets, one for nodes (id, type, name, year) and one for links (from, to, type, source, page). Sort links by target to see what papers share. Gephi imports both sheets.
+- **Internet:** Leave out `graph cite`. Say that citation links come only from the records.
+- **Files:** Ask for the records. Never draw a link from memory.
 
 ## Outputs
+
+**Main result:** One answer to the question with the papers behind it, and a map if it helps. Give this first. The rest supports it.
 
 Graph file, list of ambiguous names, answers with sources, theme table, contradiction list, map or export, and a short network report.
 

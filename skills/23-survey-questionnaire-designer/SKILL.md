@@ -1,6 +1,6 @@
 ---
 name: 23-survey-questionnaire-designer
-description: "Designs and tests research questionnaires: links questions to research questions and constructs, writes and checks items and answer scales, finds leading or double questions, prepares the codebook, pilot, expert content validity, sampling numbers, scoring and response analysis. Use when someone asks for a questionnaire, survey or Likert items, whether survey questions are good, a codebook for a survey, how many people to survey, content validity, or how to score and analyse questionnaire answers."
+description: "Questionnaires: items, scales, pilot, content validity, survey sample, scoring. Use when a survey is written, checked or scored. Consent forms: 21. Other data files: 22."
 ---
 
 # Survey and questionnaire designer
@@ -13,12 +13,15 @@ Help the researcher build a questionnaire in which every question has a purpose,
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. In interpretive studies an interview or open questions may fit better: say so. `phd.py discipline setting <id> --skill 23` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Research questions, and the decision or claim each answer will support
-- Constructs with their definitions from the literature
-- Who answers, in which language, on paper, online, by telephone or in person
-- Time that people can give, and the ethics status
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which research questions should the survey answer?
+2. Who answers, in which language and how: paper, online, telephone?
+3. Is there a draft or an existing instrument?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): definitions of the constructs, time that people can give, and ethics status.
 
 ## Workflow
 
@@ -83,11 +86,15 @@ phd.py survey score questionnaire.json --data answers.csv --out scores.csv
 
 Reversed items are turned round, impossible answers are listed, and construct means come with alpha and omega. Structure is tested with the `efa` and `cfa` models of `stats model` (`05-statistical-analysis`). Set rules for incomplete and careless answers before you look at the data, and report how many were removed.
 
-## Manual fallback
+## If something is missing
 
-Without Python: check each item against the table in `references/writing-items.md`. Keep the map as a table with columns for research question, construct, item, type, options, code. Reverse a five-point item with 6 minus the answer.
+- **Python:** Check each item against the table in `references/writing-items.md`. Keep the map as a table with columns for research question, construct, item, type, options, code. Reverse a five-point item with 6 minus the answer.
+- **Internet:** Do not quote a published scale from memory. Say where to look for it.
+- **Files:** Without a draft, begin with the map of questions and constructs. Without answers, there are no scores.
 
 ## Outputs
+
+**Main result:** One questionnaire in which every item has a purpose, with its codebook. Give this first. The rest supports it.
 
 Questionnaire, map from questions to variables, codebook, empty collection file, pilot checklist, methods text on design and testing, scores with reliability.
 
@@ -102,6 +109,7 @@ Questionnaire, map from questions to variables, codebook, empty collection file,
 
 ## Boundaries
 
+- **Which skill?** The questions and their scores: here. Consent and approval: `21-research-ethics-compliance`. Storage and sharing of the answers: `22-research-data-management`.
 - Never invent answers, respondents, expert ratings, pilot results or a reliability value, also not "typical" ones. For a trial run of the analysis use simulated data in a separate file with SIMULATED in its name.
 - Clinical, diagnostic and personnel instruments need a qualified user and usually a licence.
 - Ratings from an AI are not expert ratings and are not entered in `survey validity`.

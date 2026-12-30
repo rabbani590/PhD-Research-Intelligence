@@ -1,6 +1,6 @@
 ---
 name: 26-research-software-engineering
-description: "Improves research code in Python, R, MATLAB, C, C++ and Java: code review, unit and integration tests, debugging, benchmarks with growth estimates, dependencies and environments, architecture, documentation and small tested project skeletons. Use when someone asks to review, test, debug, speed up, document or organise research code, compare the speed of algorithms, write a README or environment file for code, or start a software project for a study."
+description: "Research code in Python, R, MATLAB, C, C++, Java: review, tests, debugging, speed, documentation. Use when the code is the problem. Rerunning an analysis: 17. Judging a model: 30."
 ---
 
 # Research software engineering
@@ -13,12 +13,15 @@ Help the researcher write code whose results can be trusted, repeated and extend
 2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name the usual languages and tools of the field. `phd.py discipline setting <id> --skill 26` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- The project folder, or the single script, and how it is started
-- What it should compute, with one case for which the right answer is known
-- Language version, operating system, cluster or laptop
-- The problem: wrong result, crash, slow, unreadable, not repeatable
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Where is the code, and how is it started?
+2. What is wrong or wanted: false result, crash, speed, tests, documentation?
+3. For which case is the right answer known?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): language version, operating system, cluster or laptop.
 
 ## The rule about execution
 
@@ -83,11 +86,15 @@ phd.py software new project/ --language python --name heatflow
 
 Record versions with the standard file of the language: `requirements.txt` or `pyproject.toml`, `renv.lock`, `CMakeLists.txt`, `pom.xml`. For a full rerun use `17-reproducibility`, which runs the project again and compares the outputs.
 
-## Manual fallback
+## If something is missing
 
-Without Python: review with `references/review-guide.md`, use the test runner of the language directly, and time commands with the shell. State which steps were not run.
+- **Python:** Review with `references/review-guide.md`, use the test runner of the language directly, and time commands with the shell. State which steps were not run.
+- **Internet:** Everything works offline, apart from installing packages.
+- **Files:** Review pasted code, and say that nothing was run.
 
 ## Outputs
+
+**Main result:** The changed code with a test that failed before and passes now, or a review list with file and line. Give this first. The rest supports it.
 
 Code review report, changed code with tests, test report with real output, benchmark table, README, environment file, open problems.
 

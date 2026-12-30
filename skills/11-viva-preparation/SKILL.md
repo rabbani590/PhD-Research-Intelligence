@@ -1,6 +1,6 @@
 ---
 name: 11-viva-preparation
-description: "Prepares a doctoral candidate for the viva voce or thesis defence with questions built from their own thesis, mock examiner sessions, methodology defence, contribution evaluation, weakness analysis and presentation planning. Also runs Research Defence Mode: separate reviewers for methodology, evidence, statistics and conclusions challenge a thesis or paper before submission, and the answers are recorded. Use when the user says 'prepare me for my viva', 'mock defence', 'what will examiners ask', 'act as my examiner', 'defend my methodology', 'find weaknesses in my thesis', 'defence slides', 'defence mode', 'challenge my paper before I submit', or 'review my manuscript critically'."
+description: "Viva and thesis defence: questions, mock examiner, weak points, Defence Mode. Use when a candidate will face examiners. Paper before submission: 24. Supervisor's review: 12."
 ---
 
 # PhD viva preparation
@@ -12,14 +12,17 @@ Examiners test whether the candidate did the work, understands it, and knows its
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
 2. Read `references/question-design.md`. For a mock session, also read `references/mock-examiner.md`.
 3. Read the evaluation criteria in the discipline's pack (`${CLAUDE_PLUGIN_ROOT}/disciplines/`).
-4. Ask for the format: closed or public, presentation or not, length, number of examiners, possible outcomes. These differ widely by country and university.
+4. The format differs widely by country and university: closed or public, presentation or not, length, number of examiners, possible outcomes. Do not assume one.
 
-## Inputs
+## First questions
 
-- The thesis as submitted. Required for real questions. With only an abstract, say that the questions are provisional.
-- Examiners' fields and publications, if known
-- Known errors, and points the candidate fears
-- Date, and any adjustments the candidate needs
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Where is the thesis, as submitted?
+2. When is the examination, and in which format?
+3. What do you want: questions, a mock session, or a challenge of the text?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): fields of the examiners, known errors, points you fear, and adjustments you need.
 
 ## Two ways to use this skill
 
@@ -80,7 +83,15 @@ Produce the viva pack: summary, contribution statement, page index of key places
 
 `evidence trace` gives the passages, the counter-evidence and the earlier versions of one claim. Practise the claims with the weakest support. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Read the supplied text and say which parts were not read. Practice in the chat works as usual.
+- **Internet:** Everything works offline. Do not describe examiners' publications from memory.
+- **Files:** With only an abstract, say that the questions are provisional.
+
 ## Outputs
+
+**Main result:** A viva pack with questions tied to pages, or the list of open challenges from Defence Mode. Give this first. The rest supports it.
 
 - Question bank tied to thesis pages
 - Contribution evaluation and weakness register
@@ -100,6 +111,7 @@ Produce the viva pack: summary, contribution statement, page index of key places
 
 ## Boundaries
 
+- **Which skill?** Examiners and the thesis: here. Journal reviewers and a paper: `24-academic-peer-review`. Comments in the supervisor's role, or the record of real comments: `12-supervisor-assistant`.
 - Defence Mode is an AI challenge. Do not call it peer review, an examination or an independent human review.
 - Do not predict the result or the examiners' questions as fact.
 - Do not help hide an error or a problem with the data. Honest correction is the safer course.

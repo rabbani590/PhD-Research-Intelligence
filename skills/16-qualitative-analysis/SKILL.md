@@ -1,6 +1,6 @@
 ---
 name: 16-qualitative-analysis
-description: "Supports qualitative analysis of interviews, focus groups and documents: transcript preparation and pseudonymising, open, axial and selective coding, codebooks with versions, thematic analysis, content analysis, narrative analysis, intercoder agreement, contrary cases, and tracing every theme back to verbatim quotations and their place in the transcript. Use when someone shares interview or focus group transcripts, asks for help coding or finding themes, needs a codebook, wants quotations checked, or asks about saturation or coding reliability."
+description: "Qualitative analysis: coding, codebook, themes, quotations, coder agreement. Use when there are transcripts or documents to interpret. Published studies: 14. Survey numbers: 23."
 ---
 
 # Qualitative research intelligence
@@ -13,14 +13,15 @@ Help the researcher to interpret, with every step from a participant's words to 
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the traditions and quality criteria of the field.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Transcripts: `.txt`, `.md`, `.docx`, `.pdf`, `.vtt` or `.srt`. Speaker turns written as `Name: text` are recognised
-- Research question, methodology and the researcher's position towards the topic
-- Consent terms: may the text be stored on this computer and processed by an AI service?
-- An existing codebook, if the approach is deductive
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-**Stop and ask** if consent does not cover this use. Pasting a transcript into a conversation sends it to a service.
+1. Does the consent allow storage here and processing by an AI service?
+2. Where are the transcripts?
+3. What is the research question, and which approach do you follow?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): position of the researcher and an existing codebook. **Stop** if consent does not cover this use: pasting a transcript into a conversation sends it to a service.
 
 ## Workflow
 
@@ -73,13 +74,7 @@ Suggestions stay out of counts and themes until a person who has read the passag
 
 ### 5. Develop the codebook
 
-```
-phd.py qual define study --file code.json --reason "Now separate from ethics approval" --by "Mia Roy"
-phd.py qual merge study --source "asking first" --target "waiting for permission" --reason "Same behaviour" --by "Mia Roy"
-phd.py qual codebook study --out codebook.xlsx
-```
-
-Each change makes a new version and lists the passages to check again.
+Change a code with `qual define --reason`, join two with `qual merge`, and write the list with `qual codebook` (`references/commands.md`). Each change makes a new version and lists the passages to check again.
 
 ### 6. Follow the approach
 
@@ -92,13 +87,7 @@ Details are in `references/coding-procedures.md`.
 | Content | `qual content` with a dictionary, or by code |
 | Narrative | `qual narrative` marks story elements; `qual stories` shows their order |
 
-```
-phd.py qual relate study --source "rare meetings" --relation causal_condition --target "waiting for permission" --memo "P1 and P4 connect them in their own words" --by "Mia Roy"
-phd.py qual core study --code "waiting for permission" --memo "Storyline: …" --by "Mia Roy"
-phd.py qual content study --dictionary words.json --unit speaker --leave-out Interviewer
-phd.py qual narrative study --element evaluation --document D1 --segment 7 --quote "that was the worst part" --by "Mia Roy"
-phd.py qual stories study
-```
+Examples of these commands: `references/commands.md`.
 
 ### 7. Build themes and test them
 
@@ -131,25 +120,19 @@ phd.py qual export study --out quotations.csv
 
 Quotations from the literature will be listed as not found; the rest must be corrected. Report with `templates/findings-section.md`.
 
-## Input and output
-
-| Step | Input | Output |
-|---|---|---|
-| Import | Transcript file | Numbered segments, speakers, possible identifiers, file hash |
-| Coding | Code, segment, exact words, coder | Coding id with position in the source |
-| Codebook | JSON definition, reason for changes | Versions and passages to recheck |
-| Themes | Claim, supporting and contrary coding ids | Trace report with warnings |
-| Checks | Chapter, coder names | Quotations found or not, agreement by code |
-
-## Manual fallback
-
-Without Python: number the turns in a table, one row per coding with file, turn, exact words, code, coder and date. Keep the codebook as a dated document. Check quotations with the search function of the word processor.
-
 ## Evidence record
 
 Take quotations by their transcript and line. A theme is an `interpretation` based on them, and a person confirms it. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Number the turns in a table, one row per coding with file, turn, exact words, code, coder and date. Keep the codebook as a dated document. Check quotations with the search function of the word processor.
+- **Internet:** Everything works offline.
+- **Files:** Without transcripts, offer the approach and the codebook format. Never write an example quotation as if a participant had said it.
+
 ## Outputs
+
+**Main result:** Themes as claims, each with its quotations, their places and the contrary cases. Give this first. The rest supports it.
 
 Pseudonymised transcripts, versioned codebook, coded passages, memos, relations or story sequences where used, themes with contrary cases, trace report, and a checked findings section.
 

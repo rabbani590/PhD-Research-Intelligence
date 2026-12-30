@@ -1,6 +1,6 @@
 ---
 name: 09-thesis-development
-description: "Develops and checks a doctoral thesis as one connected argument: chapter structure, chapter drafting plans, alignment of objectives with results and conclusions, figure and table numbering, reference consistency, terminology, and university formatting templates. Use when the user says 'structure my thesis', 'help with chapter 3', 'check my thesis for consistency', 'do my objectives match my conclusions', 'number my figures', or 'apply my university format'."
+description: "Whole thesis: structure, chapter plans, match of objectives and conclusions, numbering, university format. Use when work spans chapters. One section: 06. Viva: 11."
 ---
 
 # Thesis development assistant
@@ -12,17 +12,17 @@ A thesis is one argument across many chapters. This skill keeps the promise made
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
 2. Read `references/thesis-structures.md` to choose a structure, and `references/consistency-checks.md` before checking a draft.
 3. Read the discipline's pack in `${CLAUDE_PLUGIN_ROOT}/disciplines/`. A history thesis and an engineering thesis do not share a skeleton.
-4. Ask for the **university's current thesis regulations**. They override everything here.
+4. The **university's current thesis regulations** override everything here.
 
-## Inputs
+## First questions
 
-| Input | Why |
-|---|---|
-| Aim, objectives and research questions, in exact words | The alignment check depends on wording |
-| Structure type: monograph, article-based, practice-based | Changes chapters and repeated content |
-| Chapters so far (`.docx`, `.md`) | Checking |
-| University rules or template | Formatting |
-| Stage and deadline | Decides what to do first |
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What are the aim, objectives and questions, in their exact words?
+2. Which chapters exist, and where are the files?
+3. What are the university's rules and the deadline?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): type of thesis: monograph, article-based or practice-based.
 
 ## Workflow
 
@@ -57,8 +57,6 @@ Give all chapters in reading order: numbering and alignment need the whole thesi
 
 Then read for what a tool cannot see, using `references/consistency-checks.md`: whether the conclusion *answers* each question, whether a term changes meaning, whether a claim grows stronger between results and conclusion.
 
-**No tool?** Follow the manual procedure in that file.
-
 ### 5. Apply university formatting
 
 Copy `${CLAUDE_PLUGIN_ROOT}/templates/thesis/generic.yaml` into the project, edit it from the official regulations, and pass it with `--template`. Record the regulation's date and link in the file. Leave a rule blank when the regulations do not state it. Never assume a margin or word limit.
@@ -79,7 +77,15 @@ Complete `templates/submission-checklist.md`. Verify references with skill 07.
 
 Keep one record for the thesis. After a chapter changes, `evidence coverage` shows new sentences without support, and `evidence status` shows claims that were confirmed in an older wording. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Follow the manual procedure in `references/consistency-checks.md`.
+- **Internet:** Checking works offline. Mark references as not verified, and ask for the regulations as a file.
+- **Files:** Without chapters, work on the spine and the structure. With some chapters, say that numbering and alignment were checked only for these.
+
 ## Outputs
+
+**Main result:** One list of problems in order of severity, each with its place, or one chapter plan when nothing is written yet. Give this first. The rest supports it.
 
 - Thesis spine and alignment matrix
 - Chapter plans and reviewed sections
@@ -99,6 +105,7 @@ Keep one record for the thesis. After a chapter changes, `evidence coverage` sho
 
 ## Boundaries
 
+- **Which skill?** Rewriting one passage belongs to `06-academic-writing`. A question that needs more than one chapter belongs here.
 - Do not write the thesis for the researcher. The argument, evidence and decisions must be theirs, and many universities require AI use to be declared. Ask what the policy says.
 - Do not rewrite an objective to match the results without disclosing it. If the research changed direction, explain the change in the thesis.
 - For article-based theses, check copyright and co-author statements for each paper.

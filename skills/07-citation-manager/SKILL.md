@@ -1,6 +1,6 @@
 ---
 name: 07-citation-manager
-description: "Verifies, formats and audits academic references. Checks DOIs against registries, finds duplicates and missing references, matches in-text citations with the reference list, and formats APA 7, IEEE, Harvard, MLA, Chicago and Vancouver. Use when the user says 'check my references', 'is this DOI real', 'format my bibliography', 'convert to IEEE', 'find missing citations', 'clean my BibTeX', or asks whether a citation is genuine."
+description: "Checks and formats references: real or false DOIs, retractions, duplicates, uncited items, APA, IEEE. Use when a citation or reference list is in doubt. Finding literature: 02."
 ---
 
 # Citation and reference intelligence
@@ -15,16 +15,15 @@ A reference is safe to submit when it exists, its details are right, it is cited
 
 Never complete a missing field from memory. Leave it blank and mark it `[verify]`.
 
-## Inputs
+## First questions
 
-| Input | Needed for |
-|---|---|
-| Reference list (`.bib`, `.json`, or pasted text) | Every task |
-| The document (`.docx`, `.md`, `.pdf`) | Matching citations with the list |
-| Style **and** the institution's or journal's variant | Formatting |
-| Where the references came from | Judging risk: AI-suggested lists need every item checked |
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-If the user pastes plain text, convert it into records (`${CLAUDE_PLUGIN_ROOT}/schemas/reference.schema.json`) and show the parsed records before going on. Parsing errors look like citation errors later.
+1. Where is the reference list: a `.bib` file, a `.json` file or pasted text?
+2. Which style, in which university or journal variant?
+3. Where did the references come from? Lists suggested by an AI need every item checked.
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): the document, for matching citations with the list. Turn pasted text into records (`${CLAUDE_PLUGIN_ROOT}/schemas/reference.schema.json`) and show them before going on, because parsing errors look like citation errors later.
 
 ## Workflow
 
@@ -50,8 +49,6 @@ Sort the result by status:
 - `not_found`: check the DOI for copying errors, then search by title. If nothing matches, tell the user that the reference may not exist and must not be used.
 - `retracted`: stop and tell the user first, before anything else in the report.
 - `unverified`: say why (offline, no identifier, service failure) and list the manual check.
-
-**No tools or network?** Give the user a table of references with the exact check for each, following `references/verification-guide.md`. Say that nothing was verified.
 
 ### 3. Match citations with the list
 
@@ -83,7 +80,15 @@ Present proposed removals, merges and corrections as a table. Change the list on
 
 Checking a DOI shows that a paper exists. Whether it says what the sentence says is a second question: `evidence check` looks for the quotation, and a person confirms the reading. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Format by `references/style-guide.md` and match citations with the list by hand, both ways.
+- **Internet:** Every item stays `unverified`. Give the table with the exact check for each, following `references/verification-guide.md`.
+- **Files:** Ask for the list. Never rebuild a reference from memory.
+
 ## Outputs
+
+**Main result:** One table with a status for every reference, and the corrected list. Give this first. The rest supports it.
 
 - Reference audit (`templates/reference-audit.md`)
 - Corrected bibliography, with a list of what changed

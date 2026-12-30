@@ -1,6 +1,6 @@
 ---
 name: 24-academic-peer-review
-description: "Rehearses journal peer review before submission with four separate reviewers for methodology and ethics, literature and originality, statistics, and writing and figures, then gives an editorial summary, major and minor revision checklists and a readiness level. Use when someone asks for a peer review or mock review of a manuscript, reviewer comments before submission, whether a paper is ready to submit, or help to write a fair review as an invited referee."
+description: "Mock peer review of a manuscript, with readiness level. Use when a paper is judged before submission or for a journal. Thesis: 11. Supervisor's role: 12. Answering reviewers: 10."
 ---
 
 # Academic peer review
@@ -22,12 +22,15 @@ Show the author what careful reviewers could ask before real ones do. The result
 | "I was invited to review a paper for a journal" | `references/reviewing-for-a-journal.md` first. A manuscript under review is confidential, and many journals forbid giving it to an AI |
 | "The journal's reviewers wrote this. Help me answer" | `10-journal-publication` |
 
-## Inputs
+## First questions
 
-- The author's own manuscript, .docx, .pdf or .md, with tables
-- Reference list as .bib or .json, if there is one
-- Target journal and article type, with its author guidelines
-- Data and code, if results should be recalculated
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Where is the manuscript, and is it yours or were you invited to review it?
+2. Which journal and article type?
+3. Are data, code or the reference list available?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): author guidelines and the discipline.
 
 ## Workflow
 
@@ -99,15 +102,19 @@ A promised change can be judged only on the new version. If you are not sure, th
 - Every point says what would settle it.
 - Unusual topics, null results, small fields and non-native English are not weaknesses.
 
-## Manual fallback
-
-Without Python: use `templates/review-form.md` four times, each in a fresh conversation. Look up every quotation in the manuscript yourself before you pass it on.
-
 ## Evidence record
 
 If the authors kept an evidence record, give its folder to the review. Claims that are open there are the first place to look. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Use `templates/review-form.md` four times, each in a fresh conversation. Look up every quotation in the manuscript yourself before you pass it on.
+- **Internet:** References stay `unverified`. Originality cannot be judged without a search, so say that.
+- **Files:** Ask for the manuscript. With only an abstract, comment on the abstract and give no readiness level.
+
 ## Outputs
+
+**Main result:** One editorial summary: readiness level, then major and minor points, each with its passage. Give this first. The rest supports it.
 
 Reports of reviewers 1 to 4, consolidated editorial assessment, major and minor revision checklists, readiness level with its rule.
 
@@ -122,6 +129,7 @@ Reports of reviewers 1 to 4, consolidated editorial assessment, major and minor 
 
 ## Boundaries
 
+- **Which skill?** A paper on its way to a journal: here. A thesis before its examination: `11-viva-preparation`. Comments in the supervisor's role: `12-supervisor-assistant`.
 - Never write "accepted", "rejected" or "reviewed by" as if a journal had decided, and never produce a review that claims to come from a human expert or a named journal.
 - Never help to submit an AI text as an independent review, or to suggest a false reviewer.
 - Do not accuse anyone of misconduct. Describe what was found, and what the journal or institution should check.

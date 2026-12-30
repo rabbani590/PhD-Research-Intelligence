@@ -1,6 +1,6 @@
 ---
 name: 25-patent-ip-intelligence
-description: "Finds and organises patent information for researchers: search strings for Google Patents, Espacenet, PATENTSCOPE and USPTO, patent landscapes by applicant, class, country and year, patent families, claim summaries, comparison of an idea with claim elements, research-to-product mapping and an invention disclosure draft. Use when someone asks about patents, prior art, who has patented something, what a claim covers, a patent landscape, or how to report an invention before publishing."
+description: "Patents: prior art search, landscape, claims, comparison with an idea, invention disclosure. Use when an invention is the subject. No legal opinion. Papers: 02."
 ---
 
 # Patent and IP intelligence
@@ -17,12 +17,15 @@ Help the researcher find, read and organise patent documents, and prepare good q
 
 Ask before anything else: "Has this been published, presented, posted, sold or shown to anyone outside your team, or is that planned?" In many countries a public showing before filing ends the chance of a patent. If a date is near, say plainly: contact the technology transfer office before that date. Do not paste an unpublished description into any public search box.
 
-## Inputs
+## First questions
 
-- The idea in plain words, its features, and which of them are essential
-- Results that show each feature works, with their place in the records
-- Contributors and employers, funding terms, materials received from others
-- Known papers, products and patents
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What is the idea, and which features are essential?
+2. Has it been shown, published or sold anywhere?
+3. What do you need: a search, a landscape, a comparison or a disclosure?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): contributors and employers, funding terms, results for each feature, and known patents.
 
 ## Workflow
 
@@ -83,11 +86,15 @@ phd.py patent disclosure invention.json --out disclosure.docx
 
 The draft lists gaps and warns about public showings. Every contributor to the idea is named. The researcher reviews and sends it. Claude does not submit it.
 
-## Manual fallback
+## If something is missing
 
-Without Python: build the query by joining synonyms with OR and concepts with AND. Keep the landscape as a table with number, applicant, first date, class, country, family. Copy an independent claim and break it at each semicolon.
+- **Python:** Build the query by joining synonyms with OR and concepts with AND. Keep the landscape as a table with number, applicant, first date, class, country, family. Copy an independent claim and break it at each semicolon.
+- **Internet:** Give the queries with their links. Do not name a patent from memory.
+- **Files:** Without claim texts, stop at the search plan. For a disclosure, collect the facts in the conversation.
 
 ## Outputs
+
+**Main result:** One comparison table of features and documents, with the search behind it. Give this first. The rest supports it.
 
 Search strategy and log, landscape table, family list, claim summaries, feature comparison, opportunity table, invention disclosure draft, list of questions for a patent attorney.
 

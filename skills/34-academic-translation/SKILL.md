@@ -1,6 +1,6 @@
 ---
 name: 34-academic-translation
-description: "Translates and proofreads academic text between English, Hindi, Telugu, Arabic, French, German, Spanish, Chinese and Japanese: documents, abstracts, thesis chapters, terminology and bilingual glossaries, keeping equations, citations, units, statistics, tables and figures unchanged, with a quality report. Use when someone asks to translate a paper, abstract or thesis, for a bilingual abstract or glossary, to check a translation, or to proofread a translated academic text."
+description: "Translates and checks academic text (Hindi, Telugu, Arabic, Chinese and five more), keeping equations, citations and numbers. Use when a second language is involved. English only: 06."
 ---
 
 # Academic translation
@@ -15,14 +15,15 @@ Translate so that a specialist reading the result learns the same as from the so
 
 Languages with checks: English `en`, Hindi `hi`, Telugu `te`, Arabic `ar`, French `fr`, German `de`, Spanish `es`, Chinese `zh`, Japanese `ja`. Other languages can be translated, and then the checks do not cover them.
 
-## Inputs
+## First questions
 
-- Text or .docx file, source and target language, and variety (Brazilian, European; simplified, traditional)
-- Purpose: thesis, journal, participants, own reading
-- Style guide, existing glossary, earlier translations
-- May the text be processed here? Confidential material needs the author's or partner's consent
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-If the text belongs to someone else, a published translation needs permission from the holder of the rights.
+1. Where is the text, and into which language and variety?
+2. What is it for: thesis, journal, participants or own reading?
+3. May the text be processed here, and is there a glossary?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): style guide and earlier translations. A published translation of someone else's text needs permission from the holder of the rights.
 
 ## Workflow
 
@@ -88,11 +89,15 @@ Check the word limit in the target language and the required keywords.
 
 A person who knows both the language and the field reads the translation before it is submitted, printed or given to participants. Name what they should look at. Disclose AI translation as the university or journal asks.
 
-## Manual fallback
+## If something is missing
 
-Without Python: keep the text in a two-column table, count paragraphs, equations and citations in both, and compare every number by eye. Use `templates/review-sheet.md`.
+- **Python:** Keep the text in a two-column table, count paragraphs, equations and citations in both, and compare every number by eye. Use `templates/review-sheet.md`.
+- **Internet:** Translation works offline. Mark terms without a checked source in the glossary.
+- **Files:** Work from pasted text.
 
 ## Outputs
+
+**Main result:** One translated text with the list of doubtful places for a reader who knows language and field. Give this first. The rest supports it.
 
 Translated document, bilingual abstract, glossary, quality report, list of doubtful places.
 

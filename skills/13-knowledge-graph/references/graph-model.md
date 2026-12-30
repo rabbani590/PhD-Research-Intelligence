@@ -42,3 +42,13 @@ A file saved from `paper batch` is marked `draft`. After checking a record, remo
 ## Directions of findings
 
 Write `positive`, `negative` or `none` in `direction` and name the `outcome` with the same words in every record. Direction refers to the relation studied, not to whether the result is good. Without both fields a finding cannot appear among the candidate contradictions.
+
+## Example of a file
+
+```json
+{"studies": [
+  {"id": "S1", "title": "…", "year": 2021, "doi": "10.…", "authors": [{"family": "…", "given": "…", "orcid": "…"}],
+   "topics": ["burnout"], "method": ["survey"], "datasets": ["…"], "cites": ["S4"],
+   "findings": [{"id": "F1", "text": "…", "page": 12, "outcome": "burnout", "direction": "negative"}]}],
+ "relations": [{"from": "F1", "to": "F7", "type": "contradicts", "page": 14, "basis": "…"}]}
+```

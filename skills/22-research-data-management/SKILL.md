@@ -1,6 +1,6 @@
 ---
 name: 22-research-data-management
-description: "Manages research data: writes data management plans, data dictionaries, metadata and README files, checks data quality against rules, goes through the FAIR principles, measures re-identification risk, pseudonymises copies, and decides what blocks sharing or archiving. Use when someone asks for a data management plan or DMP, FAIR data, a data dictionary or codebook for a dataset, anonymisation, k-anonymity, retention, licensing or choosing a repository, or whether a dataset may be shared."
+description: "Research data: management plan, dictionary, metadata, FAIR, re-identification risk, release. Use when data are documented, shared or archived. Consent: 21. Survey codebook: 23."
 ---
 
 # Research data management
@@ -14,11 +14,15 @@ Help the researcher keep data understandable, correct, safe and, where allowed, 
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 4. If the file may hold personal data, ask before you print any rows. Profiles and counts are enough for nearly every step.
 
-## Inputs
+## First questions
 
-- The data file: CSV, TSV, XLSX, JSON, XML, SQLite, SQL dump or Parquet
-- What was promised to participants, funder and data owner
-- The funder's or institution's plan template and retention rule
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. Which data: a file, or a description if they do not exist yet?
+2. What was promised to participants, funder and owner?
+3. What is needed now: a plan, documentation, a check or a release?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): the funder's template and the retention rule.
 
 ## Workflow
 
@@ -96,11 +100,15 @@ Track versions with `phd.py repro dataset` (`17-reproducibility`). Write down un
 
 Analysis: `05-statistical-analysis`. Code: `26-research-software-engineering`. Versions and reruns: `17-reproducibility`. Consent and approval: `21-research-ethics-compliance`. Qualitative transcripts: `16-qualitative-analysis`, which has its own pseudonyms.
 
-## Manual fallback
+## If something is missing
 
-Without Python: keep the dictionary in a spreadsheet with name, meaning, type, unit, allowed values, missing code. Count unusual combinations with a pivot table on the known traits: any cell below five is a risk. Work through `references/fair-and-repositories.md` and the release list by hand.
+- **Python:** Keep the dictionary in a spreadsheet with name, meaning, type, unit, allowed values, missing code. Count unusual combinations with a pivot table on the known traits: any cell below five is a risk. Work through `references/fair-and-repositories.md` and the release list by hand.
+- **Internet:** Everything works offline. Rules of repositories and funders must be looked up by the researcher.
+- **Files:** Without a file, write the plan from the description. Do not judge the risk of a dataset that was not examined.
 
 ## Outputs
+
+**Main result:** One document: the plan, the documented dataset, or a release decision with what blocks it. Give this first. The rest supports it.
 
 Data management plan, dictionary, README with metadata, quality assessment, re-identification report, de-identified copy with its log, release decision.
 
@@ -115,6 +123,7 @@ Data management plan, dictionary, README with metadata, quality assessment, re-i
 
 ## Boundaries
 
+- **Which skill?** What happens to the data: here. Whether the study may start: `21-research-ethics-compliance`. Codebook and scores of a questionnaire: `23-survey-questionnaire-designer`.
 - Never upload a dataset, or paste rows of confidential data into a web search, an AI service or a report.
 - Never call data anonymous because names are gone. Say which traits were tested and what the result was.
 - Do not decide the legal basis, the owner or a transfer to another country. Ask the data protection office.

@@ -1,6 +1,6 @@
 ---
 name: 21-research-ethics-compliance
-description: "Prepares research for ethics review: finds what a study plan triggers, drafts the ethics application, participant information sheet, consent and assent forms, checks consent documents, covers animal ethics, data protection and conflicts of interest, and keeps the committee's approval on record. Use when someone asks for ethics approval documents, an IRB or REC application, a consent form, whether a study needs review, an amendment, research misconduct prevention, or whether data collection may start."
+description: "Ethics review: what a study triggers, application, information sheet, consent, approval record. Use when people, animals or personal data are studied. Data plans: 22. Survey items: 23."
 ---
 
 # Research ethics and compliance
@@ -13,13 +13,15 @@ Help the researcher arrive at the ethics committee with a complete and honest ap
 2. Read the `ethics` and `skill_settings` parts of `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. `phd.py discipline setting <id> --skill 21` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- Study plan: question, methods, who or what is studied, what they do or undergo
-- Country of the study and of the institution
-- Name and rules of the committee, with the address of its own pages
-- Data: what is recorded, where it is kept, who sees it
-- Any interests, funder conditions and site permissions
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What is the study: who or what is studied, and what happens to them?
+2. In which country, and before which committee?
+3. Which data are recorded, and who sees them?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): conflicts of interest, conditions of the funder and permissions of the sites.
 
 ## Three kinds of statement
 
@@ -98,11 +100,15 @@ Any change to people, procedures, risks, consent or data needs the committee fir
 
 Before the study starts, agree in writing on: who owns and stores data, who is an author and why, how deviations and adverse events are reported, how exclusions are decided, and whom to tell if something goes wrong. See `references/integrity-and-interests.md`.
 
-## Manual fallback
+## If something is missing
 
-Without Python: go through the table in `references/what-triggers-review.md` line by line and answer yes, no or unknown. Write the documents from `templates/information-sheet.md`. Keep the letter, its reference and its end date in one table with the protocol version.
+- **Python:** Go through the table in `references/what-triggers-review.md` line by line and answer yes, no or unknown. Write the documents from `templates/information-sheet.md`. Keep the letter, its reference and its end date in one table with the protocol version.
+- **Internet:** Write the drafts and list the local rules to look up. Do not state a law or deadline from memory as current.
+- **Files:** Without the plan, collect the facts in the conversation and leave the unanswered ones as unknown. Without the letter, no approval is recorded.
 
 ## Outputs
+
+**Main result:** A set of draft documents with marked gaps, and one list of questions for the committee. Give this first. The rest supports it.
 
 Compliance assessment, risk table, document checklist, application draft, information sheet, consent and assent forms, amendment request, approval record.
 
@@ -117,6 +123,7 @@ Compliance assessment, risk table, document checklist, application draft, inform
 
 ## Boundaries
 
+- **Which skill?** What may be done to people and who must approve it: here. What happens to the data: `22-research-data-management`. What is asked: `23-survey-questionnaire-designer`.
 - Never say that a study is exempt, approved or lawful. Say what the committee or office must confirm.
 - Never fill in, sign, date or invent a consent, a letter or a committee reference, also not as a placeholder that looks real.
 - Never help to start before approval, to split a study to avoid review, or to describe a study to the committee as less risky than it is. Explain why, and offer the honest route.

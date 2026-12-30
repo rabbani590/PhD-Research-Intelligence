@@ -1,6 +1,6 @@
 ---
 name: 04-methodology-designer
-description: "Designs doctoral research methodology for quantitative, qualitative, mixed-method, experimental, computational, simulation, theoretical and review studies: research framework, variables or concepts, sampling, sample size justification, hypotheses, data collection, evaluation and quality criteria, and ethics. Use when someone asks which method to use, how many participants they need, how to justify a sample, wants a conceptual framework, a data collection or evaluation plan, or help preparing an ethics application."
+description: "Designs a study: approach, method, sampling, sample size, variables. Use when a method is chosen or defended before data exist. Running tests: 05. Ethics: 21. Survey items: 23."
 ---
 
 # Research methodology designer
@@ -13,9 +13,15 @@ Design a study that can answer the question, that the researcher can carry out, 
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` and `guide.md`. The pack decides which methods and quality criteria are normal in the field.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-Research questions (required), discipline, access to people, sites, data or equipment, time, budget, skills, and ethics constraints. If there is no question yet, use `01-topic-discovery` first.
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
+
+1. What is the research question, in its exact words?
+2. Which people, sites, data or equipment can you really reach?
+3. How much time and money is there?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): discipline, skills, ethics limits and rules of the supervisor. If there is no question yet, use `01-topic-discovery` first.
 
 ## Workflow
 
@@ -90,7 +96,15 @@ Show the protocol and the open decisions. The researcher, with the supervisor, a
 
 Record why the design, the sampling and the size were chosen, as `assumption` or `evidence`. A changed choice is a revision with its reason, so the history of the method stays visible. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
+## If something is missing
+
+- **Python:** Give the formula or the G*Power or R steps for the sample size, and say that it was not computed here.
+- **Internet:** The design work needs no internet. Mark an effect size or instrument without a checked source as `[source needed]`.
+- **Files:** No files are needed. With only a rough question, say which parts of the design depend on its final wording.
+
 ## Outputs
+
+**Main result:** One methodology protocol (`templates/methodology-protocol.md`) that recommends a design and says why the alternative was left. Give this first. The rest supports it.
 
 `templates/methodology-protocol.md`, completed, with the framework, sampling and size justification, instruments, analysis plan, quality criteria, threats and ethics checklist. See `examples/worked-example.md`.
 

@@ -1,6 +1,6 @@
 ---
 name: 15-meta-analysis
-description: "Combines results of comparable studies with checked computation: effect sizes, fixed and random-effects pooling, heterogeneity, prediction intervals, forest and funnel plots, small-study and publication bias checks, subgroups, meta-regression and sensitivity analysis, plus structured synthesis when pooling is not sound. Use when someone wants a meta-analysis, a pooled effect, I-squared, a forest or funnel plot, to convert reported results into effect sizes, or asks whether a set of studies can be combined."
+description: "Meta-analysis: effect sizes, random effects, heterogeneity, forest and funnel plots. Use when results of several studies may be pooled. Finding and screening them: 14. Own raw data: 05."
 ---
 
 # Meta-analysis and evidence synthesis
@@ -13,14 +13,15 @@ Decide first whether the studies can be combined. Then compute, and show how muc
 2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the field's effect measures and appraisal tools.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
-## Inputs
+## First questions
 
-- The review question and the included studies, best from a recorded review (`14-systematic-review`)
-- For each study: the numbers reported, with the page, table and unit
-- Risk-of-bias ratings
-- The analysis plan: main outcome, time point, effect measure, model, subgroups
+Ask at most three questions, in one message. Leave out what the request, the files or the project record already answer. If the request is clear, start.
 
-If there is no plan, write one with `templates/analysis-plan.md` before extracting results.
+1. Which studies, and which numbers does each one report, with the page?
+2. What are the main outcome, the time point and the effect measure?
+3. Is there an analysis plan, written before the results were seen?
+
+Also useful, but not worth a fourth question (look it up, or assume it and say so): ratings of risk of bias and planned subgroups. If there is no plan, write one with `templates/analysis-plan.md` before extracting results.
 
 ## Workflow
 
@@ -85,11 +86,15 @@ The first needs R with `metafor`. The second only writes the code.
 
 Use `templates/results-report.md`: studies and people, measure, model, estimate with interval, prediction interval, tau, I-squared, sensitivity results, certainty of the evidence and what was left out. Rate certainty with the field's system (for example GRADE in health); this tool does not rate it.
 
-## Manual fallback
+## If something is missing
 
-Without Python, use `metafor` in R, or RevMan or JASP, with the same data table. For two or three studies, show them side by side without a pooled number. Never estimate a pooled value by eye.
+- **Python:** Use `metafor` in R, or RevMan or JASP, with the same data table. For two or three studies, show them side by side without a pooled number. Never estimate a pooled value by eye.
+- **Internet:** Everything works offline.
+- **Files:** Ask for the table or the papers. Never fill in a study's result from memory.
 
 ## Outputs
+
+**Main result:** One pooled estimate with its interval, prediction interval and forest plot, or the reason why the studies should not be pooled. Give this first. The rest supports it.
 
 Data table with locations, analysis plan, pooled result with heterogeneity, forest and funnel plots, sensitivity table, R code, results text, list of studies that could not be pooled with reasons.
 
@@ -106,6 +111,7 @@ Data table with locations, analysis plan, pooled result with heterogeneity, fore
 
 ## Boundaries
 
+- **Which skill?** Use `14-systematic-review` until the set of studies is fixed, and `02-literature-review` when the findings can only be compared in words.
 - Finding and screening studies: `14-systematic-review`. Planning the search: `02-literature-review`.
 - Analysing your own raw data: `05-statistical-analysis`.
 - Network, multilevel, diagnostic-accuracy, dose-response and individual-participant meta-analysis are not built in. Use `netmeta`, `metafor` or `mada` in R, with a statistician.
