@@ -10,6 +10,8 @@ def register(group, cmd, A):
     def dash(a, write):
         from phdri import dashboard
 
+        if write and a.role == "student" and not a.no_history:
+            dashboard.keep(a.dir, a.review, a.today)
         d = dashboard.collect(a.dir, a.role, a.review, a.today)
         return dashboard.write(d, a.out) if write else d
 
@@ -23,4 +25,4 @@ def register(group, cmd, A):
     common = [A("dir"), role, A("--review", metavar="DIR", help="folder of a systematic review record"), A("--today", metavar="YYYY-MM-DD")]
     g = group("dashboard", "Project dashboard from recorded facts")
     cmd(g, "data", "Show the dashboard as JSON", lambda a: dash(a, False), *common)
-    cmd(g, "build", "Write the dashboard as one HTML page", lambda a: dash(a, True), *common, A("--out", required=True))
+    cmd(g, "build", "Write the dashboard as one HTML page", lambda a: dash(a, True), *common, A("--out", required=True), A("--no-history", action="store_true", help="do not keep today's counts in the project record"))

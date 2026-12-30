@@ -106,4 +106,5 @@ For a rejection, separate reasons of fit from reasons of substance. Fix the subs
 - No guarantee or percentage chance of acceptance.
 - No duplicate submission, salami slicing, gift or ghost authorship, bought authorship, or fake reviewer suggestions. Say why briefly and offer the proper route.
 - Do not suggest reviewers with a conflict of interest.
+- To challenge the manuscript before submission, use Defence Mode in `11-viva-preparation`. Do not call it peer review in the cover letter.
 - Reference checks are skill 07. Manuscript text is skill 06. Figures are skill 08.

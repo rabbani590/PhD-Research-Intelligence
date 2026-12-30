@@ -69,3 +69,14 @@ def test_figures(tmp_path):
         assert all(Path(x).stat().st_size > 5000 for x in f["files"]) and "13 studies" in f["captions"]["forest"]
     with pytest.raises(PhdriError):
         meta.figures(r, tmp_path / "RD")
+
+
+def test_bcg_trials_give_the_published_result():
+    """Colditz et al. 1994, JAMA: relative risk 0.49 (95% CI 0.34 to 0.70)."""
+    from math import exp
+    from pathlib import Path
+
+    from phdri import meta
+
+    p = meta.analyse(Path(__file__).parent / "data" / "bcg.csv", measure="RR", method="DL", hartung_knapp=False)["pooled"]
+    assert [round(exp(v), 3) for v in (p["estimate"], *p["ci"])] == [.490, .345, .695]

@@ -99,11 +99,13 @@ phd.py project show ./my-phd --role student
 phd.py project report ./my-phd --role student
 ```
 
-For an overview with everything that needs attention, build the dashboard. It also counts a systematic review, workflow, reproducibility record and laboratory record when these are in the folder:
+For an overview with everything that needs attention, build the dashboard. It also counts a systematic review, workflow, reproducibility record, laboratory record, `gaps.json` from the gap engine and, in the student's view only, a Defence Mode record when these are in the folder:
 
 ```
 phd.py dashboard build ./my-phd --role student --out dashboard.html
 ```
+
+Each build with `--role student` keeps that day's counts in the project record, so the page shows progress over time, also in later sessions. `--no-history` leaves this out.
 
 It shows "Not recorded" where there are no entries. Do not fill such a part from memory or a guess; ask, and record the answer. Use `--role supervisor` for a copy that the supervisor will see.
 

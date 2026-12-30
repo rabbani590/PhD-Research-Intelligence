@@ -205,6 +205,7 @@ def build_parser() -> Parser:
     g = group("stats", "Statistics")
     cmd(g, "run", "Run a test", lambda a: call("phdri.stats", "run")(a.test, js(a.params, "--params"), path=a.data, sheet=a.sheet, alpha=a.alpha),
         A("--data", required=True), A("--test", required=True), A("--params", required=True), A("--alpha", type=float, default=.05), A("--sheet"))
+    cmd(g, "reported", "Recalculate the statistics written in a manuscript", lambda a: call("phdri.reported", "check")(a.file, a.alpha), A("file"), A("--alpha", type=float, default=.05))
     cmd(g, "power", "Plan a sample size", lambda a: call("phdri.stats", "power")(a.design, effect=a.effect, alpha=a.alpha, power=a.power, groups=a.groups, margin=a.margin, proportion=a.proportion, population=a.population, extra=js(a.extra, "--extra") if a.extra else None),
         A("--design", required=True), A("--effect", type=float), A("--alpha", type=float, default=.05), A("--power", type=float, default=.8), A("--groups", type=int, default=2), A("--margin", type=float), A("--proportion", type=float, default=.5), A("--population", type=int), A("--extra", metavar="JSON", help="settings for regression, chi_square, two_proportions, survival and cluster"))
     cmd(g, "model", "Fit an advanced model", stats_model, A("--data", required=True), A("--model", required=True), A("--params", required=True), A("--alpha", type=float, default=.05), A("--sheet"), A("--r-check", action="store_true", help="also run the R version, if R is installed"))

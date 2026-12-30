@@ -48,11 +48,26 @@ Entries without a title and DOI are kept, so that the counts match the database.
 
 ## Limits
 
-- Duplicates are certain only with the same DOI, or the same title and year when at most one has a DOI. Everything else is listed for a person.
+- Duplicates are certain only with the same DOI and a similar title, or with the same title and year when at most one has a DOI and the authors do not contradict it. Everything else is listed for a person.
 - The whole file is read and written with each command. With 5,000 generated records on the development machine, import took under a second, duplicate detection about 6 seconds and one judgement well under a second.
 - Two people working on copies cannot merge them. Work on one shared file in turn, or send filled sheets to one person.
 - Risk of bias is recorded as extraction fields; there is no built-in tool.
 - The formats were checked with 22 real export files that open source projects publish for testing (ASReview, synthesisr, ASySD, Reflib, BiblioJSON, jacinda): 267 records, each with a title and year. Databases change their exports, so compare the count with the database after every import.
+
+## Replay of a published review
+
+`scripts/review_replay.py` repeats the record of Cheng and others (2019), a [systematic map on forests and poverty](https://doi.org/10.1186/s13750-019-0148-4). The search exports and the authors' lists come from the open source project CiteSource and are downloaded for the check.
+
+| Step | This project | Published |
+|---|---|---|
+| Records in eight search files | 7,360, all read | Not stated |
+| Unique records | 5,612, with 130 possible duplicates left for a person | 5,619 |
+| Authors' final articles found in these files | 226 of 242 | Some came from other sources |
+| Flow diagram after entering the authors' decisions | Adds up, 242 included | 242 included |
+
+The number of included articles follows from the decisions that were entered. It shows that the record keeps and counts them correctly, not that the tool would choose the same articles.
+
+The first run removed eight records wrongly: some exports held cut-off or wrong DOIs that several articles shared. Since version 2.1, a shared DOI with different titles is a question for a person.
 
 ## Tests
 

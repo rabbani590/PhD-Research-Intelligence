@@ -133,3 +133,20 @@ def test_file_outside_the_folder_is_not_read(tmp_path):
     d = data()
     d["studies"][0]["file"] = "../secret.md"
     assert all(r["status"] == "file_not_available" for r in [{"status": k} for k in G.verify(d, tmp_path / "in")["counts"]])
+
+
+def test_score_shows_its_reasons_and_changes_over_time():
+    lim = lambda i: {"id": f"S{i}", "checked_by": "Ana", "year": 2024, "limitations": [{"text": "The sample was small.", "page": i}]}
+    data = {"question": "q", "studies": [lim(1), lim(2), lim(3)], "search_log": [{"database": "Scopus", "query": "a", "date": "2026-01-01"}]}
+    old = G.analyse(data, today="2026-02-01")
+    c = old["gaps"][0]["confidence"]
+    assert c["score"] == 4 == sum(p["points"] for p in c["points"]) and c["level"] == "moderate" and any("two databases" in x for x in c["to_strengthen"])
+    data["search_log"].append({"database": "PubMed", "query": "a", "date": "2026-02-02"})
+    data["targeted_searches"] = [{"gap": old["gaps"][0]["id"], "database": d, "query": "x", "date": "2026-02-02", "relevant": []} for d in ("Scopus", "PubMed")]
+    new = G.analyse(data, today="2026-02-03")
+    r = G.compare(old, new)
+    assert new["gaps"][0]["confidence"]["score"] == 7 and r["raised"][0]["now"] == "strong" and not r["lowered"]
+    data["targeted_searches"][0]["relevant"] = ["Lee 2025"]
+    assert G.compare(new, G.analyse(data, today="2026-02-03"))["lowered"][0]["now"] == "unsupported"
+    with pytest.raises(PhdriError):
+        G.compare({}, new)

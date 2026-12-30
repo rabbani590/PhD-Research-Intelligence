@@ -66,3 +66,20 @@ def test_gap_grades(n, log, grade):
     assert r["grade"] == grade and "novel" not in str(r).lower()
     assert {"population": "nurses", "method": "interview"} in [c["combination"] for c in r["candidate_gaps"]]
     assert r["expected_but_absent"] == {"method": ["experiment"]}
+
+
+def test_a_wrong_doi_does_not_join_two_studies():
+    a = {"title": "Reversing grassland degradation in the Altai", "authors": ["Ykhanbai, H."], "year": 2004, "doi": "10.1659/0276-4741(2004)024"}
+    b = {"title": "Medicinal plant collection in Nepal", "authors": ["Larsen, H."], "year": 2004, "doi": "10.1659/0276-4741(2004)024"}
+    c = {"title": "Medicinal plant collection in Nepal: a survey", "authors": ["Larsen, H."], "year": 2004, "doi": "10.1659/0276-4741(2004)024"}
+    r = L.dedupe([a, b, c])
+    assert [x["title"] for x in r["unique"]] == [a["title"], b["title"]] and r["possible_duplicates"][0]["reason"] == "same DOI, different titles"
+    t = {"title": "Forestry in improving food security", "year": 2014}
+    r = L.dedupe([{**t, "authors": ["Kafeero, F."]}, {**t, "authors": ["Thompson, B."]}, {**t, "authors": ["Kafeero, Fred"]}])
+    assert r["removed_count"] == 1 and any(x["reason"] == "same title and year, different authors" for x in r["possible_duplicates"])
+
+
+def test_old_doi_with_spaces():
+    from phdri.citations import normalise_doi
+
+    assert normalise_doi("10.1659/0276-4741(2007)27 [ 32:TLBCFP]2.0.CO;2") == "10.1659/0276-4741(2007)27[32:tlbcfp]2.0.co;2"

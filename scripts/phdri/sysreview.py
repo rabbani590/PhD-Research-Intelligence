@@ -466,7 +466,7 @@ def dedupe(folder, by) -> dict:
     gone = {x["removed"] for x in new}
     if new:
         _write(folder, ev, [(by, "merge", x) for x in new])
-    maybe = [{"records": pair, "similarity": x["similarity"], "titles": x["titles"], "years": x["years"]} for x in r["possible_duplicates"]
+    maybe = [{"records": pair, "similarity": x["similarity"], "reason": x["reason"], "titles": x["titles"], "years": x["years"]} for x in r["possible_duplicates"]
              if frozenset(pair := [ids[i] for i in x["indexes"]]) not in s.distinct and not gone & set(pair)]
     return {"removed": new, "possible": maybe, "remaining": len(ids) - len(new),
             "note": "Possible duplicates were kept. Decide each with: phd.py review duplicate. Two reports of one study are not duplicates; join them with: phd.py review link"}

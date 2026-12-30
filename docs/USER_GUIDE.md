@@ -60,6 +60,17 @@ Record the dataset and run your script through `repro run`. Later, `repro check`
 ### Working with a supervisor
 `project init` creates a private record on your computer. Notes are private by default. The student and supervisor roles stop mistakes but are not a login: anyone who can open the folder can read everything. To send your supervisor a copy without private notes, use `project share`; to encrypt the whole record, use `secure lock`. Type the passphrase in your own terminal, not in the chat.
 
+## Challenge your work before you submit it
+
+Ask: "Challenge my thesis in Defence Mode." Four reviewers read it separately, for methodology, evidence, statistics and conclusions.
+
+1. Each challenge quotes your text or names what is missing. The program refuses a challenge that your text does not bear out.
+2. You answer in your own words: defend, revise, or accept the limit.
+3. The reviewer judges the answer. A promised change counts only when a new version has been read.
+4. You get a report of what is open and what is settled.
+
+This is an AI challenge. It is not peer review or your supervisor's approval, and it can miss serious problems.
+
 ## Commands
 
 Claude runs these for you. To run them yourself, clone the repository and install `requirements.txt`:

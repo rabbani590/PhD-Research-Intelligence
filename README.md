@@ -34,7 +34,7 @@ Ask in your own words. Claude picks the skill.
 | 08 Research visualization | "Draw my conceptual framework" |
 | 09 Thesis development | "Do my objectives and conclusions still match?" |
 | 10 Journal publication | "Is this journal genuine?" |
-| 11 Viva preparation | "Examine me on my thesis" |
+| 11 Viva preparation | "Examine me on my thesis" or "Challenge my paper in Defence Mode before I submit it" |
 | 12 Supervisor assistant | "Turn these meeting notes into tracked actions" or "Show my project dashboard" |
 | 13 Knowledge graph | "Map how these papers, authors and methods are connected" |
 | 14 Systematic review | "Import these RIS files and set up double screening" |
@@ -50,7 +50,8 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 ## What makes it different from a set of prompts
 
 - **Numbers are computed.** 17 statistical tests, 14 advanced models (mixed, survival, SEM, factor, mediation, time series, Bayesian and more) and meta-analysis, with assumption checks, effect sizes and intervals. Matching R code comes with them, and SPSS syntax with the basic tests.
-- **Gaps need evidence.** Each possible research gap shows the papers and pages behind it, contrary findings and a confidence level. Not finding papers is never treated as proof.
+- **Gaps need evidence.** Each possible research gap shows the papers and pages behind it, contrary findings, its score with the reason for every point, and what would strengthen it. Not finding papers is never treated as proof.
+- **Your work is challenged before others do it.** In Research Defence Mode, four separate AI reviewers question the methodology, evidence, statistics and conclusions. Every challenge must quote your text, and the record keeps your answers. It prepares you for human review and does not replace it.
 - **Decisions are kept.** Screening, coding, changed questions, dataset versions and laboratory entries stay in a history, so numbers in a report can be traced.
 - **References are checked.** A DOI is compared with its registry record. If a check could not be made, it says so.
 - **The method fits the field.** A historian is not asked for a sample size, and a trial is not run without one.
@@ -64,6 +65,9 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 | All tools | Automated tests on every push, on Windows and Linux with Python 3.10 and 3.13: see [Actions](https://github.com/rabbani590/phd-research-intelligence/actions) |
 | Research tasks | 228 executable scenarios with known answers, part of those tests |
 | Statistics and meta-analysis | Compared with R on test data: see [Statistical methods](docs/STATISTICAL_METHODS.md) |
+| Meta-analysis on real studies | Data of 13 published meta-analyses, 96 analyses, same results as R. The published results of Colditz 1994 (BCG vaccine) and Hackshaw 1997 (passive smoking) were reproduced |
+| Systematic review records | Replay of a published review on forests and poverty (Cheng 2019): 7,360 search records gave 5,612 unique ones; the authors report 5,619 |
+| Research Defence Mode | A made-up study with 14 planted mistakes: the four reviewers found all 14, and all their quotations were in the text |
 | Generated SPSS syntax | Checked in GNU PSPP, a free program that reads the same syntax |
 | Paper reading | 59 published open access articles from many publishers. On the 29 kept aside for the check: title right in 29, DOI in 27, abstract in 23 |
 | Import of search results | 22 real export files from Scopus, Web of Science, PubMed, Embase, Ovid, ProQuest, EndNote and Zotero |

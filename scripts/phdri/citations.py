@@ -31,6 +31,7 @@ def normalise_doi(value) -> str | None:
     s = str(value).strip()
     if "%2f" in s.lower():
         s = unquote(s)
+    s = re.sub(r"(\(\d{4}\)\d+)\s*\[\s*(?=\w)", r"\1[", s)  # older DOIs such as 10.1659/0276-4741(2007)27[32:TLBCFP]2.0.CO;2, which exports write with spaces
     m = re.search(r"10\.\d{4,9}(?:\.\d+)*/[^\s\"<>{}|\\^]+", s)
     if not m:
         return None

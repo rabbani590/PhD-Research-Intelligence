@@ -23,6 +23,19 @@ What each method computes, how it was checked, and where it stops. Commands: `ph
 | Planned sample sizes | Published tables, R's `power.prop.test`, formulas by hand | Benchmarks AS07 to AS11 |
 | The 17 basic tests | R and published values | `tests/test_stats.py` |
 
+## Real published meta-analyses
+
+`scripts/meta_check.py` analyses the data of 13 published meta-analyses from the R package metadat in 96 ways: seven effect measures, REML and DerSimonian-Laird, with and without Hartung-Knapp. Estimates, intervals, tau², I² and Q agree with metafor to at least six digits. R needs a strict convergence setting for this; with its default, its REML results differ slightly in small samples of studies.
+
+| Review | Published | This project |
+|---|---|---|
+| Colditz 1994, BCG vaccine, 13 trials, relative risk | 0.49 (0.34 to 0.70) | 0.49 (0.34 to 0.70) |
+| Hackshaw 1997, passive smoking and lung cancer, 37 studies, relative risk | 1.24 (1.13 to 1.36) | 1.24 (1.13 to 1.36) |
+
+## Numbers written in a manuscript
+
+`stats reported` recalculates p-values for t, F, chi-square, r and z, percentages that come with their counts, and confidence intervals that come with an estimate. It allows for rounding, and names results that fit only a one-tailed test. On 59 published papers it could check 49 results in 8 papers and questioned 3, all small differences. Tables and unusual notation are mostly missed.
+
 ## SPSS syntax
 
 `stats code` writes SPSS syntax for the 17 basic tests. It was run in GNU PSPP 2.0, a free program that reads the same syntax, on the synthetic data:

@@ -66,18 +66,41 @@ def _doi(r: dict) -> str:
     return re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", str(r.get("doi") or r.get("DOI") or "").strip(), flags=re.I).rstrip(".").lower()
 
 
+def _same_work(a: dict, b: dict) -> bool:
+    """Whether two titles can belong to one work. A wrong or cut-off DOI in an export must not join two studies."""
+    x, y = (norm_text(str(r.get("title") or "")) for r in (a, b))
+    return not x or not y or x in y or y in x or similarity(x, y) >= .8
+
+
+def _other_people(a: dict, b: dict) -> bool:
+    """Whether both records name authors and no name occurs in both."""
+    x, y = ({w for n in (r["authors"] if isinstance(r.get("authors"), list) else [r.get("authors")]) for w in norm_text(str(n or "")).split() if len(w) > 2} for r in (a, b))
+    return bool(x and y and not x & y)
+
+
 def dedupe(records: list[dict]) -> dict:
     """Remove certain duplicates; list possible ones for a person to decide."""
     if not isinstance(records, list) or not all(isinstance(r, dict) for r in records):
         raise PhdriError("invalid_input", "Records must be a list of objects with title, year and doi.")
-    unique, removed, possible, by_doi, by_title = [], [], [], {}, {}
+    unique, removed, possible, by_doi, by_title, seen = [], [], [], {}, {}, set()
+
+    def ask(i, j, why, s=None):
+        if (i, j) not in seen:
+            seen.add((i, j))
+            a, b = records[i], records[j]
+            possible.append({"indexes": [i, j], "similarity": similarity(str(a.get("title")), str(b.get("title"))) if s is None else s, "reason": why, "titles": [a.get("title"), b.get("title")], "years": [a.get("year"), b.get("year")]})
+
     for i, r in enumerate(records):
         doi, title, year = _doi(r), norm_text(str(r.get("title") or "")), str(r.get("year") or "")[:4]
-        twin = by_doi.get(doi) if doi else None
+        twin = next((j for j in by_doi.get(doi, []) if _same_work(r, records[j])), None) if doi else None
         reason = "same DOI"
+        if twin is None and doi and doi in by_doi:
+            ask(by_doi[doi][0], i, "same DOI, different titles")
         if twin is None and len(title) > 15 and year:
             cand = by_title.get((title, year))
-            if cand is not None and not (doi and _doi(records[cand])):
+            if cand is not None and _other_people(r, records[cand]):
+                ask(cand, i, "same title and year, different authors")
+            elif cand is not None and not (doi and _doi(records[cand])):
                 twin, reason = cand, "same title and year, and at most one has a DOI"
         if twin is not None:
             removed.append({"removed_index": i, "kept_index": twin, "reason": reason, "title": r.get("title")})
@@ -85,11 +108,11 @@ def dedupe(records: list[dict]) -> dict:
                 if v and not records[twin].get(k):
                     unique[next(n for n, (j, _) in enumerate(unique) if j == twin)][1][k] = v
             if doi:
-                by_doi.setdefault(doi, twin)
+                by_doi.setdefault(doi, [twin])
             continue
         unique.append((i, dict(r)))
         if doi:
-            by_doi[doi] = i
+            by_doi.setdefault(doi, []).append(i)
         if title:
             by_title.setdefault((title, year), i)
     # block on the first and last title words so that large sets stay fast
@@ -98,15 +121,14 @@ def dedupe(records: list[dict]) -> dict:
         words = norm_text(str(r.get("title") or "")).split()
         for key in {tuple(words[:2]), tuple(words[-2:])} - {()}:
             blocks.setdefault(key, []).append((i, r))
-    seen = set()
     for group in blocks.values():
         for (i, a), (j, b) in itertools.combinations(group[:200], 2):
             if (i, j) in seen:
                 continue
-            seen.add((i, j))
             s = similarity(str(a.get("title")), str(b.get("title")))
             if s >= .9:
-                possible.append({"indexes": [i, j], "similarity": s, "titles": [a.get("title"), b.get("title")], "years": [a.get("year"), b.get("year")]})
+                ask(i, j, "similar titles", s)
+            seen.add((i, j))
     return {"unique": [r for _, r in unique], "input": len(records), "removed_count": len(removed), "removed": removed, "possible_duplicates": possible,
             "note": "Possible duplicates were kept. Preprints, conference papers and journal versions of one study need a person's decision."}
 

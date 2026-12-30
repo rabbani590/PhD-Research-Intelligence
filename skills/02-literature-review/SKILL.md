@@ -134,6 +134,7 @@ phd.py gap verify evidence.json --papers papers/
 phd.py gap contradictions evidence.json
 phd.py gap analyse evidence.json --out gaps.json
 phd.py gap report gaps.json --out gap-report.md
+phd.py gap compare gaps-before.json gaps.json
 ```
 
 Kinds proposed: methodological, population, geographic, theoretical, data, application and contradiction. Each gap has an `id`, the papers for and against, publication years, the grade (`unsupported`, `weak`, `moderate`, `strong`) and what holds the grade back.

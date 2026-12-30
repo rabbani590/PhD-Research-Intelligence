@@ -218,7 +218,7 @@ def erase(folder, role, confirm) -> dict:
     if confirm != data["title"]:
         raise PhdriError("not_confirmed", "Nothing was erased: the confirmation does not match the project title.", "Give the exact title. Export first if you need a copy.")
     base = store(folder).parent
-    gone = [f.name for f in (base / "project.json", base / "workflow.json") if f.exists()]
+    gone = [f.name for f in (base / "project.json", base / "workflow.json", base / "progress.jsonl") if f.exists()]
     for f in gone:
         (base / f).unlink()
     return {"erased": gone, "note": "Backups, cloud sync copies and exports are not affected."}

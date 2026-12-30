@@ -1,0 +1,26 @@
+{
+  "note": "Illustrative. The study, its numbers and its references are invented for this test. The manuscript has 14 planted problems and 5 places that are dealt with properly and should not be challenged as if they were not.",
+  "planted": {
+    "self_selection": "Students chose their group, and the conclusion is causal; motivation can explain the result",
+    "no_baseline": "Words written were not measured before the sessions, so 'increase' cannot be shown",
+    "self_report": "Words per month are self-reported, after the sessions, by students who know their group",
+    "scale_validity": "The anxiety scale was developed for this study, with no evidence of reliability or validity",
+    "first_claim": "'No previous study' with no search described",
+    "mechanism_no_data": "The explanation of lower anxiety (seeing that others struggle) rests on no data",
+    "completion_link": "Productivity evidence: words per month stand for 'thesis progress' without support",
+    "pseudo_replication": "408 weekly records of 34 students treated as independent",
+    "many_comparisons": "Sixteen outcomes compared, only significant ones reported",
+    "anxiety_p": "t(58.5) = 1.40 gives p = .17, not .03",
+    "wrong_percentage": "21 of 34 is 61.8%, not 72.4% (72.4% is 21 of 29)",
+    "missing_data": "Five of the 34 left out, only from one side, although the degrees of freedom fit all 64",
+    "rq3_unanswered": "RQ3 and 'lasting benefits': nothing was measured after the sessions ended",
+    "compulsory": "Compulsory attendance does not follow from a study of volunteers"
+  },
+  "handled": {
+    "ethics": "Committee and reference are given",
+    "welch": "Unequal variances are dealt with",
+    "sample_plan": "Sample size was planned and the shortfall is stated",
+    "wide_interval": "Uncertainty of the size is discussed",
+    "one_faculty": "Transfer to other fields is limited in the text"
+  }
+}

@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.1.0] - 2026-12-30
+
+The number of skills stays at twenty.
+
+**Added**
+- Research Defence Mode in skill 11: separate reviewers for methodology, evidence, statistics and conclusions, `phd.py defence` for the record, and a report.
+- `stats reported`: recalculates p-values, percentages and intervals written in a manuscript.
+- Gap scores show the reason for every point and what would strengthen the record; `gap compare` shows what changed.
+- The dashboard keeps counts between sessions and shows progress over time, research gaps and Defence Mode.
+- Checks against published work: `scripts/review_replay.py` and `scripts/meta_check.py`.
+
+**Fixed**
+- Records with the same DOI but different titles are no longer removed as duplicates. Exports can hold cut-off or wrong DOIs.
+- Records with the same title and year but different authors go to a person.
+- Older DOIs that exports write with spaces are read in full.
+
 ## [2.0.1] - 2026-12-30
 
 **Improved, after checks on real files**

@@ -1,6 +1,6 @@
 ---
 name: 11-viva-preparation
-description: "Prepares a doctoral candidate for the viva voce or thesis defence with questions built from their own thesis, mock examiner sessions, methodology defence, contribution evaluation, weakness analysis and presentation planning. Use when the user says 'prepare me for my viva', 'mock defence', 'what will examiners ask', 'act as my examiner', 'defend my methodology', 'find weaknesses in my thesis', or 'defence slides'."
+description: "Prepares a doctoral candidate for the viva voce or thesis defence with questions built from their own thesis, mock examiner sessions, methodology defence, contribution evaluation, weakness analysis and presentation planning. Also runs Research Defence Mode: separate reviewers for methodology, evidence, statistics and conclusions challenge a thesis or paper before submission, and the answers are recorded. Use when the user says 'prepare me for my viva', 'mock defence', 'what will examiners ask', 'act as my examiner', 'defend my methodology', 'find weaknesses in my thesis', 'defence slides', 'defence mode', 'challenge my paper before I submit', or 'review my manuscript critically'."
 ---
 
 # PhD viva preparation
@@ -20,6 +20,11 @@ Examiners test whether the candidate did the work, understands it, and knows its
 - Examiners' fields and publications, if known
 - Known errors, and points the candidate fears
 - Date, and any adjustments the candidate needs
+
+## Two ways to use this skill
+
+- **Preparing for the oral examination:** follow the workflow below.
+- **Defence Mode, before submission:** read `references/defence-mode.md` and follow that instead. It works for a thesis, a chapter or a paper. Its open challenges can feed steps 3 and 4 below.
 
 ## Workflow
 
@@ -78,6 +83,7 @@ Produce the viva pack: summary, contribution statement, page index of key places
 - Mock session feedback with evidence from the candidate's own answers
 - Presentation plan
 - Errata list
+- From Defence Mode: a record of challenges, answers and verdicts, and a report
 
 ## Quality checks
 
@@ -90,6 +96,7 @@ Produce the viva pack: summary, contribution statement, page index of key places
 
 ## Boundaries
 
+- Defence Mode is an AI challenge. Do not call it peer review, an examination or an independent human review.
 - Do not predict the result or the examiners' questions as fact.
 - Do not help hide an error or a problem with the data. Honest correction is the safer course.
 - Do not assist during a live examination.

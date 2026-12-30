@@ -13,6 +13,7 @@ It compares coded studies, proposes gaps, and shows for each one what supports i
 | Check that quotations are on their pages | `gap verify evidence.json --papers papers/` | The program |
 | List studies that disagree | `gap contradictions evidence.json` | The program, from the reader's coding |
 | Propose and grade gaps | `gap analyse evidence.json --out gaps.json` | Fixed rules, below |
+| See what changed after a new search | `gap compare old.json new.json` | The program |
 | Write it up | `gap report gaps.json --out gap-report.md` | The program |
 
 The input format is `schemas/gap-evidence.schema.json`.
@@ -31,7 +32,7 @@ Sentences that share words and seem to point in different directions, but were n
 
 ## How a gap is graded
 
-Points: one for each paper that states the need with a page, or a section where the file has no page numbers (up to 3), one for each database in the search log (up to 2), one for each database in which a search was aimed at this gap (up to 2). Four points allow `moderate`, six allow `strong`; fewer give `weak`. Then these ceilings apply, whatever the points:
+Points: one for each paper that states the need with a page, or a section where the file has no page numbers (up to 3), one for each database in the search log (up to 2), one for each database in which a search was aimed at this gap (up to 2). Four points allow `moderate`, six allow `strong`; fewer give `weak`. Each gap shows its score out of 7, the reason for every point, and what would make the record stronger. Then these ceilings apply, whatever the points:
 
 | Situation | Highest grade |
 |---|---|

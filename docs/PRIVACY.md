@@ -11,6 +11,7 @@
 | Keywords for funding searches | To Grants.gov, NIH RePORTER or OpenAlex, when you ask for one |
 | Transcripts, review records, laboratory entries | On your computer, in the project folder, as plain files |
 | Project record | `.phd-research/` in your project folder, on your computer, with a `.gitignore` |
+| Defence Mode record | In the folder you name: the full text of your manuscript, the challenges and your answers. Not shown in the supervisor's dashboard |
 | Usage data | This plugin collects none |
 
 The tools never send document text or datasets to Crossref, OpenAlex, PubMed, Semantic Scholar or doi.org.

@@ -116,6 +116,31 @@ def collect(folder, role, review=None, today=None) -> dict:
             for q in s["calibration_attention"]:
                 alert("late", f"Equipment {q} needs calibration or a check.", q)
 
+    spot = next((d for d in [base, *sorted(base.iterdir())] if d.is_dir() and not d.is_symlink() and (d / "defence.json").is_file()), None)
+    hard = None
+    if spot and role == "student":  # the student decides who sees the weak points of a draft
+        from . import defence
+
+        s = part(lambda: defence.status(spot), "defence")
+        if s:
+            u = s["unresolved"]
+            hard = {"title": s["title"], "round": s["round"], "challenges": s["challenges"], "resolved": s["by_state"]["resolved"], "unresolved": {k: len(v) for k, v in u.items()}, "not_reviewed_yet": s["not_reviewed_yet"]}
+            if u["critical"]:
+                alert("quality", f"{len(u['critical'])} critical challenge{'s' if len(u['critical']) > 1 else ''} from Defence Mode {'are' if len(u['critical']) > 1 else 'is'} unresolved.", u["critical"][0])
+    gaps = None
+    if (base / "gaps.json").is_file():
+        from .common import read_json
+
+        def grades():
+            r = read_json(base / "gaps.json")
+            try:
+                n = [g["confidence"]["level"] for g in r["gaps"]]
+                return {"as_of": r["as_of"], "gaps": len(n), "by_grade": {k: n.count(k) for k in ("strong", "moderate", "weak", "unsupported")}, "last_search": r["coverage"].get("last_search")}
+            except (KeyError, TypeError, AttributeError) as exc:
+                raise PhdriError("bad_format", "gaps.json is not a saved result of gap analyse.") from exc
+
+        gaps = part(grades, "research gaps")
+
     def tally(t):
         xs = by(t)
         return {"recorded": len(xs), "done": sum(i["status"] in DONE[t] for i in xs), "items": [{"id": i["id"], "title": name(i), "status": i["status"], "updated": when(i)[:10], "due": i.get("due")} for i in xs]} if xs else None
@@ -125,10 +150,43 @@ def collect(folder, role, review=None, today=None) -> dict:
     return clean({
         "title": shown["title"], "discipline": shown.get("discipline"), "approach": shown.get("approach"), "as_of": day, "role": role, "stage": {"text": stage, "from": source} if stage else None,
         "milestones": {"recorded": len(ms), "approved": rep["milestones"]["approved"], "items": [{"id": m["id"], "title": name(m), "status": m["status"], "due": m.get("due")} for m in sorted(ms, key=lambda m: m.get("due") or "9999")]} if ms else None,
-        "chapters": tally("chapter"), "datasets": tally("dataset"), "publications": tally("publication"), "questions": tally("question"), "literature": lit, "workflow": wf, "reproducibility": runs, "laboratory": bench,
+        "chapters": tally("chapter"), "datasets": tally("dataset"), "publications": tally("publication"), "questions": tally("question"), "literature": lit, "workflow": wf, "reproducibility": runs, "laboratory": bench, "defence": hard, "gaps": gaps, "progress": progress(folder),
         "feedback": {"open": len(rep["open_feedback"]), "items": [{"id": f["id"], "title": f["text"], "status": f["status"], "about": f.get("about")} for f in by("feedback")]} if by("feedback") else None,
         "actions": [{"id": a["id"], "title": name(a), "owner": a.get("owner"), "due": a.get("due"), "status": a["status"]} for a in rep["open_actions"]], "alerts": sorted(alerts, key=lambda a: order[a["level"]]), "could_not_read": unread,
         "hidden_items": "note" in shown, "note": "Every figure is counted from the records in the project folder. Parts without records say so. Counts measure neither quality nor effort."})
+
+
+def _log(folder) -> Path:
+    return check_path(Path(folder) / ".phd-research" / "progress.jsonl", must_exist=False)
+
+
+def progress(folder) -> list[dict]:
+    """Earlier days on which the counts were kept, oldest first."""
+    p, out = _log(folder), {}
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+                dt.date.fromisoformat(r["date"])
+                out[r["date"]] = {"date": r["date"], **{k: r.get(k) for k in KEPT}}
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue  # a damaged line must not hide the others
+    return [out[k] for k in sorted(out)]
+
+
+KEPT = {"milestones approved": ("milestones", "approved"), "chapters complete": ("chapters", "done"), "datasets ready": ("datasets", "done"), "publications accepted": ("publications", "done"),
+        "studies included": ("literature", "included_studies"), "open feedback": ("feedback", "open")}
+
+
+def keep(folder, review=None, today=None) -> dict:
+    """Keep today's counts, so that later dashboards can show change. Only what the supervisor may see is counted."""
+    d = collect(folder, "supervisor", review, today)
+    row = {"date": d["as_of"]}
+    for k, (part, field) in KEPT.items():
+        row[k] = d[part][field] if d[part] else None
+    rows = [r for r in d["progress"] if r["date"] != row["date"]] + [row]
+    write_atomic(_log(folder), "".join(json.dumps(r) + "\n" for r in sorted(rows, key=lambda r: r["date"])))
+    return {"kept": row, "days": len(rows)}
 
 
 LABEL = {"late": "Overdue", "changed": "Changed file", "quality": "Quality", "evidence": "Evidence", "waiting": "Waiting", "soon": "Due soon", "quiet": "No activity"}
@@ -179,6 +237,18 @@ def page(d: dict) -> str:
     if d["laboratory"]:
         b = d["laboratory"]
         other.append(("Laboratory", f'{b["experiments"]} experiments, {b["open_deviations"]} open deviations, {len(b["calibration_attention"])} instruments that need attention.'))
+    if d["defence"]:
+        h = d["defence"]
+        u = h["unresolved"]
+        other.append(("Defence Mode", f'{h["title"]}, round {h["round"]}: {h["challenges"]} challenges, {h["resolved"]} resolved. Unresolved: {u["critical"]} critical, {u["major"]} major, {u["minor"]} minor.' + (f' Not reviewed: {", ".join(h["not_reviewed_yet"])}.' if h["not_reviewed_yet"] else "")))
+    if d["gaps"]:
+        g = d["gaps"]
+        other.append(("Research gaps", f'{g["gaps"]} possible gaps on {g["as_of"]}. Evidence: ' + ", ".join(f"{v} {k}" for k, v in g["by_grade"].items() if v) + f'. Last search: {g["last_search"] or "not recorded"}. A grade describes the record behind a gap, not its novelty.'))
+    past = ""
+    if len(d["progress"]) > 1:
+        cols = [k for k in KEPT if any(r[k] is not None for r in d["progress"])]
+        cell = lambda v: "" if v is None else e(v)
+        past = '<h2>Progress over time</h2><div class="scroll"><table><thead><tr><th>Date</th>' + "".join(f"<th>{k.capitalize()}</th>" for k in cols) + "</tr></thead><tbody>" + "".join(f'<tr><td class="n">{e(r["date"])}</td>' + "".join(f'<td class="n">{cell(r[k])}</td>' for k in cols) + "</tr>" for r in d["progress"][-24:][::-1]) + "</tbody></table></div>"
     other += [(say(u["part"]).capitalize(), f'Could not be read: {u["problem"]}') for u in d["could_not_read"]]
     sub = ", ".join(say(x) for x in (d["discipline"], d["approach"]) if x)
     stage = f'Current stage: <strong>{e(d["stage"]["text"])}</strong> <small>(from the {e(d["stage"]["from"])})</small>' if d["stage"] else "Current stage: not recorded"
@@ -187,7 +257,7 @@ def page(d: dict) -> str:
             f'<div class="tiles">{"".join(L)}</div><h2>Needs attention</h2>' + (f'<ul class="alerts">{al}</ul>' if al else '<p class="soft">Nothing in the records needs attention today.</p>') +
             '<h2>All items</h2>' + (f'<div class="bar"><input id="q" type="search" placeholder="Search" aria-label="Search items"><select id="k" aria-label="Type">{opt(list(dict.fromkeys(r[0] for r in rows)), "All types")}</select><select id="s" aria-label="Status">{opt(sorted({r[1]["status"] for r in rows}), "Every status")}</select></div>'
             f'<div class="scroll"><table id="all"><thead><tr><th>Item</th><th>Type</th><th>Status</th><th>Due</th></tr></thead><tbody>{tr}</tbody></table></div><p id="none" class="soft" hidden>No item fits these filters.</p>' if rows else '<p class="soft">No milestones, chapters, datasets or publications are recorded yet.</p>') +
-            "".join(f"<h2>{t}</h2><p>{e(x)}</p>" for t, x in other) +
+            past + "".join(f"<h2>{t}</h2><p>{e(x)}</p>" for t, x in other) +
             f'<footer>{e(d["note"])}{" Some items are private to the student and are not shown." if d["hidden_items"] else ""} Built {now()[:16].replace("T", " ")} UTC. This page does not update itself; build it again after changes.</footer>' + (f"<script>{JS}</script>" if rows else "") + "</body></html>")
 
 

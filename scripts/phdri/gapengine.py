@@ -186,7 +186,10 @@ def _grade(gap, cov, targeted) -> dict:
     filled = [e for e in gap["contradicting"]]
     found = [r for t in targeted for r in t["relevant"]]
     parts = {"papers_that_say_so_with_location": len(papers_), "read_by_a_person": len(checked), "databases_searched": len(cov["databases"]), "targeted_searches": len(targeted), "studies_against": len(filled) + len(found)}
-    score = min(3, len(papers_)) + min(2, len(cov["databases"])) + min(2, len({t["database"] for t in targeted}))
+    aimed = {t["database"] for t in targeted}
+    points = [{"for": "papers that state the need, with a page or section", "points": min(3, len(papers_)), "max": 3}, {"for": "databases in the search log", "points": min(2, len(cov["databases"])), "max": 2},
+              {"for": "databases in which a search aimed at this gap", "points": min(2, len(aimed)), "max": 2}]
+    score = sum(x["points"] for x in points)
     level, caps = (3 if score >= 6 else 2 if score >= 4 else 1), []
 
     def cap(n, why):
@@ -214,7 +217,23 @@ def _grade(gap, cov, targeted) -> dict:
         cap(0, f"{len(filled)} studies in this set already address it.")
     elif filled:
         cap(1, f"{len(filled)} study(ies) in this set already address part of it.")
-    return {"level": GRADES[level], "parts": parts, "held_back_by": caps}
+    more = []
+    if found or len(filled) >= 3:
+        more.append("Nothing in the record can raise this. Read the work that already addresses it, and restate or drop the gap.")
+    else:
+        if len(aimed) < 2:
+            more.append(f"Run the suggested search in {'two databases' if not aimed else 'a second database'}, and record what it finds. It may also lower the grade.")
+        if behind and len(checked) < behind / 2 or not behind and cov["checked"] < cov["studies"] / 2:
+            more.append("Check the records against their papers and enter the reader's name.")
+        if len(cov["databases"]) < 2:
+            more.append("Search at least two databases for the topic, and record string and date.")
+        if cov["days_since_search"] and cov["days_since_search"] > 365:
+            more.append("Repeat the search.")
+        if len(papers_) < 3:
+            more.append(f"Look for papers that state this need themselves; {len(papers_)} do so with a page or section.")
+        if filled:
+            more.append("Read the studies listed against it, and limit the gap to what they leave open.")
+    return {"level": GRADES[level], "score": score, "out_of": 7, "points": points, "level_from_points": ("weak", "moderate", "strong")[(score >= 4) + (score >= 6)], "parts": parts, "held_back_by": caps, "to_strengthen": more}
 
 
 def _ask(kind, label, data):
@@ -279,6 +298,19 @@ def analyse(data: dict, today: str | None = None, dominant: float = .7) -> dict:
                   "note": "Not finding papers does not prove that a gap exists. Confidence describes the record behind a gap, not its importance, and never means that a study would be new. The researcher decides."})
 
 
+def compare(old: dict, new: dict) -> dict:
+    """What changed between two saved results of gap analyse."""
+    for x in (old, new):
+        if not isinstance(x, dict) or not isinstance(x.get("gaps"), list) or not all(isinstance(g, dict) and "id" in g and "level" in g.get("confidence", {}) for g in x["gaps"]):
+            raise PhdriError("invalid_input", "Give two saved outputs of gap analyse, the older one first.")
+    a, b = ({g["id"]: g for g in x["gaps"]} for x in (old, new))
+    rows = [{"id": k, "statement": b[k]["statement"], "before": a[k]["confidence"]["level"], "now": b[k]["confidence"]["level"], "score_before": a[k]["confidence"].get("score"), "score_now": b[k]["confidence"].get("score"),
+             "held_back_by": b[k]["confidence"].get("held_back_by", [])} for k in b if k in a]
+    rank = lambda r: GRADES.index(r["now"]) - GRADES.index(r["before"])
+    return {"from": old.get("as_of"), "to": new.get("as_of"), "raised": [r for r in rows if rank(r) > 0], "lowered": [r for r in rows if rank(r) < 0], "same": [r["id"] for r in rows if not rank(r)],
+            "new": [k for k in b if k not in a], "gone": [k for k in a if k not in b], "note": "A lowered grade is a useful result: it may have saved a project that was already done."}
+
+
 def verify(data: dict, folder) -> dict:
     """Check that every quoted passage really is on the page given, in the paper itself."""
     from .documents import load
@@ -329,7 +361,9 @@ def report(result: dict, out) -> dict:
         L += [f"## {n}. {esc(g['statement'])}", "", f"Reference: `{g['id']}`. Kind: {g['kind']}. Evidence: **{g['confidence']['level']}**.", "", "Supporting:", "", *([line(e) for e in g["supporting"]] or ["- No paper says this. It rests on nothing being found."]), ""]
         if g["contradicting"]:
             L += ["Against:", "", *[line(e) for e in g["contradicting"]], ""]
-        L += ["What holds the grade back:", "", *([f"- {x}" for x in g["confidence"]["held_back_by"]] or ["- Nothing in the rules. Judgement is still needed."]), "", "Open questions:", "", *[f"- {x}" for x in g["unresolved_questions"]], "",
+        if g["confidence"].get("points"):
+            L += [f"Score: {g['confidence']['score']} of {g['confidence']['out_of']}. " + "; ".join(f"{x['for']}: {x['points']} of {x['max']}" for x in g["confidence"]["points"]) + ".", ""]
+        L += ["What holds the grade back:", "", *([f"- {x}" for x in g["confidence"]["held_back_by"]] or ["- Nothing in the rules. Judgement is still needed."]), "", *(["What would make the record stronger:", "", *[f"- {x}" for x in g["confidence"]["to_strengthen"]], ""] if g["confidence"].get("to_strengthen") else []), "Open questions:", "", *[f"- {x}" for x in g["unresolved_questions"]], "",
               f"Research needed: {g['research_needed']}", "", f"Search to run next: `{esc(g['check_with'])}`", ""]
     L += ["## How the grades work", "", "`unsupported`, `weak`, `moderate` and `strong` describe the record behind a gap: papers that state it with a page, databases searched, searches aimed at it, and whether a person checked the records. They do not describe importance or novelty.", ""]
     write_atomic(dst, "\n".join(L))

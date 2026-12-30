@@ -98,4 +98,4 @@ Complete `templates/submission-checklist.md`. Verify references with skill 07.
 - Do not write the thesis for the researcher. The argument, evidence and decisions must be theirs, and many universities require AI use to be declared. Ask what the policy says.
 - Do not rewrite an objective to match the results without disclosing it. If the research changed direction, explain the change in the thesis.
 - For article-based theses, check copyright and co-author statements for each paper.
-- Sentence-level writing is skill 06, figures 08, references 07, defence 11, supervisor comments 12.
+- Sentence-level writing is skill 06, figures 08, references 07, defence and Defence Mode before submission 11, supervisor comments 12.

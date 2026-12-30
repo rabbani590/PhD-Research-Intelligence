@@ -116,6 +116,14 @@ Ask how the split was made before interpreting. Leakage makes every metric meani
 
 Follow `references/reporting.md` and `templates/results-report.md`. Give test, statistic, df, exact p, effect size, interval and n. Say what the size means in real units. A non-significant result is "no clear evidence of a difference, and the interval includes…", not "no effect". Interpretation stays with the researcher.
 
+### 8b. Check numbers that are already written
+
+```
+phd.py stats reported thesis.docx
+```
+
+This recalculates p-values from their test statistics, percentages from their counts, and compares intervals with estimates and p-values. It reads results in running text, not tables. Look at the page before you call a difference an error: it can be a one-tailed test, a corrected p-value or a typing mistake.
+
 ### 9. Make it repeatable
 
 ```

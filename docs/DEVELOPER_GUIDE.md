@@ -21,6 +21,8 @@ Tests that need Tesseract or R are skipped when those are absent.
 | `python -m pytest -n auto` | Code, 228 benchmarks, skills, links, documented commands, schemas, packaging |
 | `python scripts/live_check.py` | Real requests to the public services |
 | `python scripts/extraction_check.py` | Paper reading against 29 published articles. Downloads about 100 MB |
+| `python scripts/review_replay.py` | Replay of a published review. Downloads about 30 MB |
+| `python scripts/meta_check.py` | Meta-analysis against R on 13 published data sets |
 | `claude plugin validate . --strict` | Plugin and marketplace manifests |
 | `claude plugin eval . --runs 3` | Claude's behaviour. Uses your Claude account and costs tokens |
 

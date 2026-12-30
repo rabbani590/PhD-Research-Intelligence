@@ -128,3 +128,34 @@ def test_damaged_records_give_a_clear_error(tmp_path):
     for cmd in (["lit", "gaps"], ["lit", "kappa"], ["journal", "assess"]):
         assert phd.main([*cmd, str(tmp_path / "x.json")]) == 1
     assert phd.main(["stats", "power", "--design", "cluster", "--effect", "0.5", "--extra", '{"cluster_size": NaN, "icc": 0.1}']) == 1
+
+
+def test_counts_are_kept_between_sessions(proj, tmp_path):
+    P.add(proj, "student", "chapter", {"title": "Intro", "status": "drafting"})
+    P.add(proj, "student", "note", {"text": "private worry"})
+    first = dashboard.keep(proj, today="2026-05-01")
+    assert first["kept"]["chapters complete"] == 0 and first["kept"]["milestones approved"] is None
+    P.update(proj, "student", dashboard.collect(proj, "student")["chapters"]["items"][0]["id"], {"status": "complete"})
+    dashboard.keep(proj, today=DAY)
+    assert dashboard.keep(proj, today=DAY)["days"] == 2
+    log = proj / ".phd-research" / "progress.jsonl"
+    log.write_text(log.read_text() + "damaged\n[]\n", encoding="utf-8")
+    d = dashboard.collect(proj, "student", today=DAY)
+    assert [r["chapters complete"] for r in d["progress"]] == [0, 1] and "Progress over time" in dashboard.page(d) and "private" not in log.read_text()
+
+
+def test_defence_and_gaps_are_shown(proj, tmp_path):
+    from phdri import defence, gapengine
+
+    (tmp_path / "m.md").write_text("Our results prove that shade cools every city in the world.", encoding="utf-8")
+    defence.start(proj / "defence", [tmp_path / "m.md"])
+    defence.add(proj / "defence", {"reviewer": "conclusions", "pages_read": [1], "findings": [{"title": "Too wide", "basis": "quote", "quote": "shade cools every city in the world", "severity": "critical", "why": "One city was studied, not all.", "question": "Why every city?", "to_resolve": "Limit the claim to the city."}]})
+    study = lambda i, n: {"id": f"S{i}", "checked_by": "Ana", "limitations": [{"text": "The sample was small.", "page": n}]}
+    r = gapengine.analyse({"question": "shade", "studies": [study(1, 4), study(2, 9)]}, today=DAY)
+    gapengine.save(r, proj / "gaps.json")
+    d = dashboard.collect(proj, "student", today=DAY)
+    assert d["defence"]["unresolved"]["critical"] == 1 and any("critical challenge" in a["text"] for a in d["alerts"]) and d["gaps"]["by_grade"]["unsupported"] == 1
+    assert "Defence Mode" in dashboard.page(d) and "Research gaps" in dashboard.page(d)
+    assert dashboard.collect(proj, "supervisor", today=DAY)["defence"] is None
+    (proj / "gaps.json").write_text('{"gaps": 3}')
+    assert dashboard.collect(proj, "student", today=DAY)["could_not_read"][0]["part"] == "research gaps"
