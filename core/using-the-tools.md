@@ -19,7 +19,8 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `cite` | `doi`, `verify`, `format`, `check`, `dupes` |
 | `search` | `papers` |
 | `data` | `profile`, `clean`, `missing` |
-| `stats` | `run`, `power`, `code`, `verify-r`, `notebook`, `ml` |
+| `stats` | `run`, `power`, `code`, `verify-r`, `notebook`, `ml`, `model`, `model-list`, `model-code` |
+| `meta` | `measures`, `run`, `figures`, `code`, `verify-r` |
 | `viz` | `render` |
 | `thesis` | `check` |
 | `journal` | `match`, `assess` |

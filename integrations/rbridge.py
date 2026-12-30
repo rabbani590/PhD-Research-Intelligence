@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -12,13 +13,18 @@ from phdri.stats import equivalent_code
 
 
 def run(test: str, params: dict, dataset) -> dict:
+    return {"test": test, **run_code(equivalent_code(test, params, "PHDRI_DATA")["r"], dataset)}
+
+
+def run_code(code: str, dataset) -> dict:
+    """Run R code written by this project, with PHDRI_DATA as the placeholder for the file."""
     exe = shutil.which("Rscript")
     if not exe:
         raise PhdriError("r_unavailable", "R is not installed, or Rscript is not on the PATH.", "Install R from r-project.org. The Python result does not depend on it.")
     p = check_path(dataset)
     if p.suffix.lower() != ".csv":
         raise PhdriError("unsupported_type", "The R check reads CSV files only.")
-    code = equivalent_code(test, params, "PHDRI_DATA")["r"].replace('"PHDRI_DATA"', 'commandArgs(trailingOnly = TRUE)[1], fileEncoding = "UTF-8-BOM"')
+    code = code.replace('"PHDRI_DATA"', 'commandArgs(trailingOnly = TRUE)[1], fileEncoding = "UTF-8-BOM"')
     with tempfile.TemporaryDirectory() as d:
         f = Path(d) / "check.R"
         f.write_text("options(digits = 10)\n" + code + "\n", encoding="utf-8")
@@ -27,5 +33,8 @@ def run(test: str, params: dict, dataset) -> dict:
         except subprocess.TimeoutExpired as exc:
             raise PhdriError("r_failed", "R did not finish within two minutes.") from exc
     if r.returncode:
+        gone = re.search(r"there is no package called .(\w[\w.]*)", r.stderr)
+        if gone:
+            raise PhdriError("r_package_missing", f"The R package '{gone[1]}' is not installed.", f"In R, run: install.packages('{gone[1]}')")
         raise PhdriError("r_failed", f"R stopped with an error: {r.stderr.strip()[-300:]}")
-    return {"test": test, "engine": "R", "output": r.stdout.strip(), "code": code}
+    return {"engine": "R", "output": r.stdout.strip(), "code": code}

@@ -104,6 +104,23 @@ def stats_notebook(a):
     return write_notebook(a.data, [{"test": a.test, "params": js(a.params, "--params")}], a.out)
 
 
+def stats_model(a):
+    from phdri import models
+
+    p = js(a.params, "--params")
+    if not isinstance(p, dict):
+        raise PhdriError("invalid_input", "--params must be a JSON object.")
+    r = models.run(a.model, p, path=a.data, sheet=a.sheet, alpha=a.alpha)
+    if a.r_check:
+        from integrations import rbridge
+
+        try:
+            r["r_check"] = rbridge.run_code(models.r_code(a.model, p, "PHDRI_DATA"), a.data)
+        except PhdriError as exc:  # the main result still stands
+            r["r_check"] = {"ok": False, "error": exc.as_dict()}
+    return r
+
+
 def call(module, fn):
     """Look up a function only when its command runs, so that optional packages stay optional."""
     import importlib
@@ -175,8 +192,11 @@ def build_parser() -> Parser:
     g = group("stats", "Statistics")
     cmd(g, "run", "Run a test", lambda a: call("phdri.stats", "run")(a.test, js(a.params, "--params"), path=a.data, sheet=a.sheet, alpha=a.alpha),
         A("--data", required=True), A("--test", required=True), A("--params", required=True), A("--alpha", type=float, default=.05), A("--sheet"))
-    cmd(g, "power", "Plan a sample size", lambda a: call("phdri.stats", "power")(a.design, effect=a.effect, alpha=a.alpha, power=a.power, groups=a.groups, margin=a.margin, proportion=a.proportion, population=a.population),
-        A("--design", required=True), A("--effect", type=float), A("--alpha", type=float, default=.05), A("--power", type=float, default=.8), A("--groups", type=int, default=2), A("--margin", type=float), A("--proportion", type=float, default=.5), A("--population", type=int))
+    cmd(g, "power", "Plan a sample size", lambda a: call("phdri.stats", "power")(a.design, effect=a.effect, alpha=a.alpha, power=a.power, groups=a.groups, margin=a.margin, proportion=a.proportion, population=a.population, extra=js(a.extra, "--extra") if a.extra else None),
+        A("--design", required=True), A("--effect", type=float), A("--alpha", type=float, default=.05), A("--power", type=float, default=.8), A("--groups", type=int, default=2), A("--margin", type=float), A("--proportion", type=float, default=.5), A("--population", type=int), A("--extra", metavar="JSON", help="settings for regression, chi_square, two_proportions, survival and cluster"))
+    cmd(g, "model", "Fit an advanced model", stats_model, A("--data", required=True), A("--model", required=True), A("--params", required=True), A("--alpha", type=float, default=.05), A("--sheet"), A("--r-check", action="store_true", help="also run the R version, if R is installed"))
+    cmd(g, "model-list", "List the advanced models and their parameters", lambda a: call("phdri.models", "MODELS"))
+    cmd(g, "model-code", "Write R code for an advanced model", lambda a: {"r": call("phdri.models", "r_code")(a.model, js(a.params, "--params"), a.data)}, A("--model", required=True), A("--params", required=True), A("--data", default="data.csv"))
     cmd(g, "code", "Write Python, R and SPSS code", lambda a: call("phdri.stats", "equivalent_code")(a.test, js(a.params, "--params"), a.data), A("--test", required=True), A("--params", required=True), A("--data", default="data.csv"))
     cmd(g, "verify-r", "Repeat a test in R, if R is installed", lambda a: call("integrations.rbridge", "run")(a.test, js(a.params, "--params"), a.data), A("--data", required=True), A("--test", required=True), A("--params", required=True))
     cmd(g, "notebook", "Write a Jupyter notebook that repeats a test", stats_notebook, A("--data", required=True), A("--test", required=True), A("--params", required=True), A("--out", required=True))

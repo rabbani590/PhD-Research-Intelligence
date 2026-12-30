@@ -14,6 +14,14 @@ _PII = {
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", re.I)
 
 
+def _separator(p, enc) -> str:
+    """The separator used in the header line. pandas' own guess can pick a letter when a file has one column."""
+    with open(p, encoding=enc, newline=None) as fh:
+        head = next((l for l in fh if l.strip()), "")
+    head = re.sub(r'"[^"]*"', "", head)
+    return max(",;\t|", key=head.count) if any(c in head for c in ",;\t|") else ","
+
+
 def load_data(path, sheet=None):
     pd = need("pandas")
     p = check_path(path)
@@ -22,7 +30,7 @@ def load_data(path, sheet=None):
         if ext in (".csv", ".tsv", ".txt"):
             for enc in ("utf-8-sig", "cp1252"):
                 try:
-                    df = pd.read_csv(p, sep=None if ext != ".tsv" else "\t", engine="python", encoding=enc)
+                    df = pd.read_csv(p, sep="\t" if ext == ".tsv" else _separator(p, enc), engine="python", encoding=enc)
                     break
                 except UnicodeDecodeError:
                     continue

@@ -464,8 +464,66 @@ def adjust_p(pvalues: list[float], method: str = "holm") -> dict:
     return clean({"method": method, "adjusted": multi.multipletests(pvalues, method=names[method])[1], "tests": len(pvalues)})
 
 
+EXTRA_POWER = {"regression": "effect f2, tested, predictors", "chi_square": "effect w, df", "two_proportions": "p1, p2", "survival": "hazard_ratio, event_rate (overall share with the event)", "cluster": "effect d, cluster_size, icc"}
+
+
+def _power_extra(design, effect, alpha, power, x) -> dict:
+    """Designs that need more than one effect size. Every assumption comes from the researcher."""
+    np, _, st = _np()
+    need_ = {"regression": ("tested", "predictors"), "chi_square": ("df",), "two_proportions": ("p1", "p2"), "survival": ("hazard_ratio", "event_rate"), "cluster": ("cluster_size", "icc")}[design]
+    if set(x) - set(need_) or any(k not in x for k in need_):
+        raise PhdriError("effect_required", f"'{design}' needs {', '.join(need_)}.", f"Settings: {EXTRA_POWER[design]}. Take them from a cited study or the smallest effect that matters.")
+    if any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in x.values()):
+        raise PhdriError("invalid_input", "Every setting must be a number.")
+    if design in ("regression", "chi_square", "cluster") and not effect:
+        raise PhdriError("effect_required", "An expected effect size is needed.", "Take it from a meta-analysis, the smallest effect of practical interest, or a cited study. Do not guess.")
+    bad = lambda msg: PhdriError("invalid_input", msg)
+    z = st.norm.ppf(1 - alpha / 2) + st.norm.ppf(power)
+    if design == "regression":
+        u, k = int(x["tested"]), int(x["predictors"])
+        if not 1 <= u <= k or effect <= 0:
+            raise bad("tested must be between 1 and predictors, and f2 above 0.")
+        n = k + 2
+        while st.ncf.sf(st.f.ppf(1 - alpha, u, n - k - 1), u, n - k - 1, effect * n) < power:
+            n += 1
+            if n > 10 ** 6:
+                raise bad("The effect is too small to plan for.")
+        out, metric = {"n_total": n}, "Cohen's f2"
+    elif design == "chi_square":
+        v = int(x["df"])
+        if v < 1 or effect <= 0:
+            raise bad("df must be 1 or more, and w above 0.")
+        from scipy.optimize import brentq
+
+        n = math.ceil(brentq(lambda m: st.ncx2.sf(st.chi2.ppf(1 - alpha, v), v, m * effect ** 2) - power, 1e-6 / effect ** 2, 1e4 / effect ** 2))
+        out, metric = {"n_total": n}, "Cohen's w"
+    elif design == "two_proportions":
+        a, b = x["p1"], x["p2"]
+        if not (0 < a < 1 and 0 < b < 1) or a == b:
+            raise bad("p1 and p2 must be different proportions between 0 and 1.")
+        m = (a + b) / 2
+        n = math.ceil((st.norm.ppf(1 - alpha / 2) * math.sqrt(2 * m * (1 - m)) + st.norm.ppf(power) * math.sqrt(a * (1 - a) + b * (1 - b))) ** 2 / (a - b) ** 2)
+        out, metric = {"n_per_group": n, "n_total": 2 * n}, "difference in proportions"
+    elif design == "survival":
+        h, e = x["hazard_ratio"], x["event_rate"]
+        if h <= 0 or h == 1 or not 0 < e <= 1:
+            raise bad("hazard_ratio must be above 0 and not 1; event_rate between 0 and 1.")
+        ev = math.ceil(4 * z ** 2 / math.log(h) ** 2)  # Schoenfeld, equal groups
+        out, metric = {"events": ev, "n_total": math.ceil(ev / e)}, "hazard ratio"
+    else:
+        m, r = x["cluster_size"], x["icc"]
+        if m < 2 or not 0 <= r < 1:
+            raise bad("cluster_size must be 2 or more and icc between 0 and 1.")
+        single = math.ceil(need("statsmodels.stats.power", "statsmodels").TTestIndPower().solve_power(abs(effect), alpha=alpha, power=power))
+        de = 1 + (m - 1) * r
+        c = math.ceil(single * de / m)
+        out, metric = {"n_per_group": math.ceil(c * m), "clusters_per_group": c, "design_effect": de, "n_per_group_without_clustering": single}, "Cohen's d"
+    return {"design": design, **out, "inputs": {"effect": effect, "metric": metric, "alpha": alpha, "power": power, "sides": 2, **x},
+            "note": "Add an allowance for drop-out, and cite where each assumption came from." + (" With fewer than about 15 clusters in a group, use a small-sample correction and ask a statistician." if design == "cluster" else "")}
+
+
 def power(design: str, effect: float | None = None, alpha: float = .05, power: float = .8, groups: int = 2, margin: float | None = None,
-          proportion: float = .5, population: int | None = None) -> dict:
+          proportion: float = .5, population: int | None = None, extra: dict | None = None) -> dict:
     """Sample size before data collection. The effect size must come from the researcher, with a source."""
     _, _, st = _np()
     pw = need("statsmodels.stats.power", "statsmodels")
@@ -480,6 +538,10 @@ def power(design: str, effect: float | None = None, alpha: float = .05, power: f
             n = n / (1 + (n - 1) / population)
         return {"design": design, "n_total": math.ceil(n), "inputs": {"margin": margin, "proportion": proportion, "confidence": 1 - alpha, "population": population},
                 "note": "Assumes simple random sampling. Inflate for clustering (design effect) and expected non-response."}
+    if design in EXTRA_POWER:
+        return _power_extra(design, effect, alpha, power, dict(extra or {}))
+    if extra:
+        raise PhdriError("invalid_input", f"'{design}' takes no extra settings.")
     if effect is None or effect == 0:
         raise PhdriError("effect_required", "An expected effect size is needed.", "Take it from a meta-analysis, the smallest effect of practical interest, or a cited study. Do not guess.")
     e = abs(effect)
@@ -498,7 +560,7 @@ def power(design: str, effect: float | None = None, alpha: float = .05, power: f
             raise PhdriError("invalid_input", "A correlation must be below 1.")
         out, metric = {"n_total": math.ceil(((st.norm.ppf(1 - alpha / 2) + st.norm.ppf(power)) / math.atanh(e)) ** 2 + 3)}, "r"
     else:
-        raise PhdriError("invalid_input", f"Unknown design '{design}'.", "Use t_independent, t_paired, anova, correlation or survey_proportion.")
+        raise PhdriError("invalid_input", f"Unknown design '{design}'.", "Use t_independent, t_paired, anova, correlation, survey_proportion, " + ", ".join(EXTRA_POWER) + ".")
     return {"design": design, **out, "inputs": {"effect": effect, "metric": metric, "alpha": alpha, "power": power, "sides": 2, **({"groups": groups} if design == "anova" else {})},
             "note": "Add an allowance for drop-out, and cite where the effect size came from. Not applicable to qualitative sampling."}
 

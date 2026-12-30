@@ -192,3 +192,10 @@ def test_clean_keeps_original(raw, tmp_path):
     assert raw.read_bytes() == before and r["rows"] == 30 and r["log"][1]["new_missing_values"] == 1
     assert code(datasets.clean_data, raw, [], raw) == "would_overwrite"
     assert code(datasets.clean_data, raw, [{"op": "exclude_rows", "column": "age", "values": [22]}], tmp_path / "o.csv") == "reason_required"
+
+
+@pytest.mark.parametrize("text, cols", [("o\ny\ny\nn\n", 1), ("a;b\n1;2\n", 2), ("a|b\n1|2\n", 2), ('"x, y",b\n1,2\n', 2), ("a\tb\n1\t2\n", 2)])
+def test_separator_comes_from_the_header(tmp_path, text, cols):
+    f = tmp_path / "d.csv"
+    f.write_text(text, encoding="utf-8")
+    assert len(datasets.load_data(f).columns) == cols

@@ -1,6 +1,6 @@
 ---
 name: 05-statistical-analysis
-description: "Profiles, cleans and analyses research data with checked computation: missing data, descriptive statistics, t-tests, ANOVA, chi-square, correlation, linear and logistic regression, non-parametric tests, effect sizes, confidence intervals, multiple-testing correction and machine learning evaluation, with matching Python, R and SPSS code and Excel or Jupyter workflows. Use when someone shares a CSV or Excel dataset, asks which test to use, wants results run, interpreted or written up, or asks what a p-value or SPSS output means."
+description: "Profiles, cleans and analyses research data with checked computation: missing data, descriptive statistics, t-tests, ANOVA, chi-square, correlation, linear and logistic regression, non-parametric tests, mixed and survival models, factor analysis, SEM, mediation, reliability, time series, Bayesian estimates, effect sizes, confidence intervals, multiple-testing correction and machine learning evaluation, with matching Python, R and SPSS code and Excel or Jupyter workflows. Use when someone shares a CSV or Excel dataset, asks which test to use, wants results run, interpreted or written up, or asks what a p-value or SPSS output means."
 ---
 
 # Statistical and data analysis
@@ -78,7 +78,26 @@ phd.py stats run --data data-clean.csv --test linear_regression --params '{"outc
 | `linear_regression` (`"robust": true` for HC3), `logistic_regression` | `outcome`, `predictors` |
 | `shapiro` / `levene` | `outcome` / `outcome`, `group` |
 
-Not covered: mixed models, survival, factor analysis, SEM, time series, Bayesian models, pooled meta-analysis. For these, write R or Python code with an established package, run it if possible, and mark it `not executed` if it was not.
+### 5b. Advanced models
+
+Use these only when the question and design call for them. Read `references/advanced-models.md` first; it says when each fits, what it assumes and what it cannot show.
+
+```
+phd.py stats model --data data-clean.csv --model mixed --params '{"outcome": "score", "predictors": ["week", "arm"], "group": "person", "slopes": ["week"]}'
+phd.py stats model --data data-clean.csv --model cox --params '{"time": "months", "event": "died", "predictors": ["age", "arm"]}' --r-check
+```
+
+| Model | Params |
+|---|---|
+| `mixed` (repeated or clustered data) | `outcome`, `predictors`, `group`, `slopes` |
+| `kaplan_meier`, `cox` (time to event) | `time`, `event` (1 or 0), `group` or `predictors` |
+| `mediation`, `moderation` | `x`, `mediators` or `moderator`, `y`, `covariates` |
+| `reliability` (alpha, omega), `icc` (raters) | `items`, `reverse`; `raters` |
+| `efa`, `sem` (factors, paths) | `items`, `factors`; `model` text such as `f =~ a + b + c` |
+| `stationarity`, `arima` (time series) | `y`, `time`, `order`, `seasonal`, `horizon`, `holdout` |
+| `bayes_t`, `bayes_proportion`, `bayes_regression` | the variables, and a prior fixed in advance |
+
+`--r-check` repeats the model in R when the package is installed. `phd.py stats model-code --model cox --params @params.json` writes the R code without running it. Pooling published studies is `15-meta-analysis`. For anything else, write code with an established package and mark it `not executed` if it was not run.
 
 ### 6. Check assumptions
 
