@@ -1,6 +1,6 @@
 ---
 name: 21-research-ethics-compliance
-description: "Ethics review: what a study triggers, application, information sheet, consent, approval record. Use when people, animals or personal data are studied. Data plans: 22. Survey items: 23."
+description: "Ethics approval, consent forms, information sheets, what a study triggers. Use when people, animals or personal data are studied. Data plans: 22. Survey items: 23."
 ---
 
 # Research ethics and compliance

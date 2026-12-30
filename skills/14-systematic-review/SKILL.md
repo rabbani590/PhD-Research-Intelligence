@@ -1,6 +1,6 @@
 ---
 name: 14-systematic-review
-description: "Systematic review as a record: imports, duplicates, two screeners, conflicts, extraction, PRISMA counts. Use when exported records are screened. Starting other reviews, gaps: 02. Pooling: 15."
+description: "Screen records for a systematic review: imports, duplicates, two screeners, conflicts, extraction, PRISMA counts. Use when exported records are screened. Starting other reviews, gaps: 02."
 ---
 
 # Systematic review automation

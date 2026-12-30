@@ -1,6 +1,6 @@
 ---
 name: 26-research-software-engineering
-description: "Research code in Python, R, MATLAB, C, C++, Java: review, tests, debugging, speed, documentation. Use when the code is the problem. Rerunning an analysis: 17. Judging a model: 30."
+description: "Research code: review, tests, debugging, speed, documentation in Python, R, MATLAB, C, C++, Java. Use when the code is the problem. Rerunning an analysis: 17. Judging a model: 30."
 ---
 
 # Research software engineering

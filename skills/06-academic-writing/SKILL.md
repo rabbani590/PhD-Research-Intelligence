@@ -1,6 +1,6 @@
 ---
 name: 06-academic-writing
-description: "Drafts, edits and proofreads academic text. Use when any wording is written or changed, even one sentence. Whole thesis: 09. Funding: 18. Reviewer replies: 10. Translation: 34."
+description: "Edit, draft or proofread any text, even a sentence. Use when wording is written, changed or judged. Whole thesis: 09. Funding: 18. Reviewer replies: 10. Translation: 34."
 ---
 
 # Academic research writer

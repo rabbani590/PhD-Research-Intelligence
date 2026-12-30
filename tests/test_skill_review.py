@@ -78,3 +78,21 @@ def test_start_here_asks_three_things_and_hands_over():
     named = set(re.findall(r"`(\d\d)-", (BY["00"] / "references" / "which-step.md").read_text(encoding="utf-8")))
     assert named == NUMBERS - {"00"}, "every skill can be reached"
     assert len(body.splitlines()) <= 100
+
+
+# With many other skills installed, Claude Code cuts each description. On one computer with 209 skills, 51 to 57 characters were left.
+START = {"00": "lost", "01": "topic", "02": "literature review", "03": "summarise.*paper", "04": "design.*study", "05": "statistic", "06": "edit.*sentence", "07": "references", "08": "figures", "09": "thesis",
+         "10": "journal.*offers", "11": "viva", "12": "supervision", "13": "links between papers", "14": "screen.*systematic", "15": "meta-analysis", "16": "interview", "17": "repeat", "18": "funding", "19": "laboratory",
+         "20": "slides.*posters.*without", "21": "ethics.*consent", "22": "research data", "23": "questionnaires", "24": "peer review", "25": "patents", "26": "code", "27": "simulation", "28": "bibliometrics", "29": "maps.*coordinates",
+         "30": "machine-learning", "31": "job.*cv", "32": "impact", "33": "conferences", "34": "translate"}
+
+
+@pytest.mark.parametrize("n", sorted(NUMBERS))
+def test_the_first_words_are_enough(n):
+    assert re.search(START[n], read(BY[n])[0][:50], re.I), read(BY[n])[0][:50]
+
+
+def test_the_server_tells_claude_to_load_the_skill():
+    """The instructions of the server are not cut when the list of skills is long."""
+    text = (ROOT / "integrations" / "mcp_server.py").read_text(encoding="utf-8")
+    assert re.search(r"load the matching skill .* before you answer", text)

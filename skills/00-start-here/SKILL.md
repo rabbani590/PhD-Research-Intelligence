@@ -1,6 +1,6 @@
 ---
 name: 00-start-here
-description: "Chooses one first step for a researcher who is lost. Use when someone asks where to begin and names no task. With a named task, skip this and use its skill."
+description: "Lost, new or stuck in a PhD: chooses one first step. Use when someone asks where to begin and names no task. With a named task, skip this and use its skill."
 ---
 
 # Start here

@@ -1,6 +1,6 @@
 ---
 name: 20-presentation-intelligence
-description: "Talks, defence slides and posters as PowerPoint with notes and timing. Use when a presentation is wanted, even without a file. Single figures: 08. Practising questions: 11."
+description: "Slides, talks and posters, even without a file yet: PowerPoint with notes and timing. Use when a presentation is wanted. Single figures: 08. Practising questions: 11."
 ---
 
 # Academic presentation intelligence

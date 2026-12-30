@@ -1,6 +1,6 @@
 ---
 name: 10-journal-publication
-description: "Journals: choice, predatory signs, indexing, submission, letters, reviewer replies. Use when any journal, invitation or review comes up. Practice review: 24. Conferences: 33."
+description: "Journals: any offers, choice, predatory signs, indexing, submission, letters, reviewer replies. Use when a journal or its reviewers come up. Practice review: 24. Conferences: 33."
 ---
 
 # Journal publication intelligence

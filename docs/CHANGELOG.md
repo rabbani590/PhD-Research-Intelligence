@@ -22,13 +22,14 @@
 - `stats notebook` holds no path of the computer that made it.
 
 **Changed in all 34 skills**
-- Descriptions are less than half as long and name the skill to use instead. Together they fit the space that Claude Code gives the list of skills (1% of the context window). Before, about half of them could be dropped at a window of 200,000 tokens.
+- Descriptions are less than half as long and name the skill to use instead. Together they fit the space that Claude Code gives the list of skills (1% of a context window of 200,000 tokens) when few other skills are installed. With many others, Claude Code cuts them, so each one begins with the words that matter.
 - Each skill asks at most three questions first, names one main result, and says what to do without Python, internet or files.
 - Similar skills send to each other: 02/14/15/28, 06/09, 11/24/12, 05/30 and 21/22/23.
 - Long tables of commands moved from `SKILL.md` to `references/`. No `SKILL.md` is longer than 165 lines.
 
 **Measured with Claude (30 December 2026, claude-opus-5-5)**
-- Skill selection: 29 of 35 requests right (83%), after one description was repaired between runs. In the other six Claude answered without a skill. Their descriptions were changed again and are not measured yet.
+- Skill selection: 29 of 35 requests right (83%), after one description was repaired between runs. In the other six Claude answered without a skill. A second try of these six gave two more, so the latest result of each request is 31 of 35 (89%). On that computer 209 skills were installed and every description was cut to about 55 characters.
+- After that, the first words of ten descriptions and the instructions of the server were changed. This change is not measured yet.
 
 **Added**
 - `00-start-here`: for someone who does not know where to begin. It asks for field, stage and deadline, chooses one step and hands over. A clear request goes straight to its skill.

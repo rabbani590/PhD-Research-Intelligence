@@ -1,6 +1,6 @@
 ---
 name: 03-paper-analysis
-description: "Reads given papers and abstracts: methods, sample, results, limits with pages, comparison. Use when any paper, PDF or pasted abstract is given, before answering. Finding papers: 02. Refereeing: 24."
+description: "Summarise, explain or compare a given paper or abstract: methods, sample, results, limits with pages. Use when any paper or excerpt is given. Finding papers: 02. Refereeing: 24."
 ---
 
 # Research paper intelligence

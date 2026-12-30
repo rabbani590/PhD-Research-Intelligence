@@ -1,6 +1,6 @@
 ---
 name: 16-qualitative-analysis
-description: "Qualitative analysis: coding, codebook, themes, quotations, coder agreement. Use when there are transcripts or documents to interpret. Published studies: 14. Survey numbers: 23."
+description: "Interviews and other qualitative data: coding, codebook, themes, quotations, coder agreement. Use when transcripts or documents are interpreted. Published studies: 14. Survey numbers: 23."
 ---
 
 # Qualitative research intelligence
