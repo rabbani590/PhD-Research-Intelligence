@@ -67,6 +67,10 @@ A point is refused if its quotation is not in the manuscript, or if something ca
 - A cited source that carries a main claim: read it (`03-paper-analysis`).
 - Ethics statements against the record: `phd.py ethics status ./project` (`21-research-ethics-compliance`).
 
+### 3b. Evaluate the output on eight dimensions
+
+For a check of any research text, also one that Claude wrote, run `phd.py quality start ./quality text.docx --refs refs.bib`. It covers academic accuracy, evidence, method, citations, logic, reproducibility, ethics and clarity. Add ratings with `quality rate`, under the reader's own role; yours is `ai`. Clear writing never raises any score but clarity, and nothing is called verified.
+
 ### 4. Editorial summary
 
 ```
@@ -98,6 +102,10 @@ A promised change can be judged only on the new version. If you are not sure, th
 ## Manual fallback
 
 Without Python: use `templates/review-form.md` four times, each in a fresh conversation. Look up every quotation in the manuscript yourself before you pass it on.
+
+## Evidence record
+
+If the authors kept an evidence record, give its folder to the review. Claims that are open there are the first place to look. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
 
 ## Outputs
 

@@ -93,6 +93,10 @@ Approach is one of `quantitative`, `qualitative`, `mixed`, `experimental`, `comp
 
 Build the alignment table: question, objective, evidence needed, method, expected output. A row with an empty cell is a design fault; fix it or tell the researcher.
 
+## Evidence record
+
+Record each statement that carries the case for the topic, above all 'little is known about' and 'this matters because'. Such claims start as `unverified`. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 Fill `templates/research-brief.md`: topic shortlist, problem statement, objectives, questions, hypotheses (or why not), potential contributions, preliminary literature evidence with the search log, and the feasibility report. See `examples/worked-example.md` for the expected depth.

@@ -8,4 +8,6 @@ dist/
 .env
 *.log
 evals/results/
+validation/results/
+pilot/record/
 .coverage

@@ -75,6 +75,10 @@ Complete `templates/submission-checklist.md`. Verify references with skill 07.
 
 **Researcher gate:** only the researcher declares the thesis final and signs the originality statement.
 
+## Evidence record
+
+Keep one record for the thesis. After a chapter changes, `evidence coverage` shows new sentences without support, and `evidence status` shows claims that were confirmed in an older wording. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 - Thesis spine and alignment matrix

@@ -47,6 +47,9 @@ Every integration is optional. Without a network connection or keys, the skills 
 | `assess_research_impact` | Evidence matrix, impact report | no | if asked |
 | `discover_academic_conferences` | Shortlist and evidence for calls that were found on the web | no | no |
 | `translate_academic_document` | Protects, compares and aligns text for a translation | no | if asked |
+| `trace_research_evidence` | Keeps claims, sources, passages and versions in one record | no | yes |
+| `prepare_supervisor_review` | Prepares a supervisor's review in 13 areas | no | yes |
+| `evaluate_research_output` | Evaluates a text on eight dimensions | no | yes |
 
 **Permissions.** Tools marked "no" under *Writes files* are declared read-only to Claude. The 17 tools of version 3 write only to the path that you give and refuse a path that exists. `PHDRI_ALLOWED_ROOTS` limits every tool to the folders you name. No tool publishes, submits, uploads or sends anything.
 

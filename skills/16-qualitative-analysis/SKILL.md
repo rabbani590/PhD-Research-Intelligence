@@ -145,6 +145,10 @@ Quotations from the literature will be listed as not found; the rest must be cor
 
 Without Python: number the turns in a table, one row per coding with file, turn, exact words, code, coder and date. Keep the codebook as a dated document. Check quotations with the search function of the word processor.
 
+## Evidence record
+
+Take quotations by their transcript and line. A theme is an `interpretation` based on them, and a person confirms it. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 Pseudonymised transcripts, versioned codebook, coded passages, memos, relations or story sequences where used, themes with contrary cases, trace report, and a checked findings section.

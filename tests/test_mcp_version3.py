@@ -181,3 +181,23 @@ def test_over_a_real_connection(tmp_path):
     assert NEW <= set(tools) and all(len(tools[n].description) > 150 for n in NEW)
     assert {n for n in NEW if tools[n].annotations.read_only_hint} == READ_ONLY
     assert [o["ok"] for o in out] == [True, True, True, False] and out[3]["error"]["code"] == "offline"
+
+
+def test_version_31_tools(tmp_path):
+    f = tmp_path / "p.md"
+    f.write_text("# Results\n\nWe asked 40 nurses in one hospital. Mood rose by 2 points in the garden group. The method was chosen for its low cost and for ease of use.\n", encoding="utf-8")
+    e = str(tmp_path / "e")
+    ok(M.trace_research_evidence(e, "start", title="Gardens"))
+    ok(M.trace_research_evidence(e, "add", entries={"sources": [{"key": "a", "kind": "document", "citation": "Notes 2024", "file": str(f)}], "claims": [{"text": "Mood rose in the garden group", "class": "evidence", "origin": "model", "evidence": [{"source": "a", "relation": "supports", "quote": "Mood rose by 2 points in the garden group."}]}]}))
+    ok(M.trace_research_evidence(e, "check"))
+    assert not ok(M.trace_research_evidence(e, "status"))["by_standing"].get("directly_supported")
+    assert ok(M.trace_research_evidence(e, "trace", claim_id="C1")) and ok(M.trace_research_evidence(e, "coverage", files=[str(f)])) and ok(M.trace_research_evidence(e, "report", output_path=str(tmp_path / "e.md")))
+    assert code(M.trace_research_evidence(e, "trace")) == "invalid_input" and code(M.trace_research_evidence(e, "report", output_path=str(f))) == "file_exists"
+    s = str(tmp_path / "s")
+    ok(M.prepare_supervisor_review(s, "start", [str(f)]))
+    reading = {"pages_read": [1], "areas": {"sampling": {"judgement": "needs_work", "reason": "One hospital only."}}, "strengths": [], "questions": [], "findings": [{"title": "One hospital", "area": "sampling", "basis": "quote", "quote": "40 nurses in one hospital", "severity": "moderate", "why": "Other hospitals may differ in many ways.", "revision": "State the limit in the discussion."}]}
+    ok(M.prepare_supervisor_review(s, "add", reading=reading))
+    assert ok(M.prepare_supervisor_review(s, "status")) and ok(M.prepare_supervisor_review(s, "report", output_path=str(tmp_path / "s.docx")))
+    q = str(tmp_path / "q")
+    ok(M.evaluate_research_output(q, "start", str(f)))
+    assert ok(M.evaluate_research_output(q, "show"))["verified"] is False and ok(M.evaluate_research_output(q, "report", output_path=str(tmp_path / "q.md"))) and code(M.evaluate_research_output(q, "start")) == "invalid_input"

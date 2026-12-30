@@ -84,6 +84,10 @@ Take requirements from the current author guidelines. Complete `templates/submis
 
 For a rejection, separate reasons of fit from reasons of substance. Fix the substance before sending it elsewhere: the same reviewer may see it again.
 
+## Evidence record
+
+Attach nothing to the submission, but settle every claim that is `contradicted` or `unverified` before it goes out. Reviewers find these first. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 - Journal shortlist with sourced, dated facts

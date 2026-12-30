@@ -83,6 +83,10 @@ Before contrasting results, check comparability: same construct, population, mea
 
 Link the paper to their question: what it supports, what it leaves open, whether to cite it and for which claim. The researcher decides on inclusion and on the reading of contested results.
 
+## Evidence record
+
+A finding, sample size or limitation taken from a paper goes in with its exact words and page. The next skill can then use it without reading the paper again. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 | Request | Deliver |

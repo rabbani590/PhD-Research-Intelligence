@@ -147,6 +147,10 @@ Without Python, give the R or SPSS code to run and ask for the output. Interpret
 
 Check that n, df and test agree with the design, then explain. Flag impossible combinations and ask for the original output file.
 
+## Evidence record
+
+Record a computed result with the dataset as its source and the test as the place. What it means is a separate claim of the class `interpretation`, based on the first. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 Data profile, cleaning log, analysis plan, results with assumptions, results text and table, reproducible code.

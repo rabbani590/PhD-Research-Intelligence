@@ -173,10 +173,10 @@ def test_documents_match_the_code():
     code = (ROOT / "integrations" / "mcp_server.py").read_text(encoding="utf-8")
     tools = re.findall(r"^@tool\(.*\)\ndef (\w+)", code, re.M)
     api = (ROOT / "docs" / "API_DOCUMENTATION.md").read_text(encoding="utf-8")
-    assert len(tools) == 37 and tools == re.findall(r"^\| `(\w+)` \| [^|]+ \| (?:yes|no|only)[^|]*\| (?:yes|no|if asked) \|$", api, re.M)
+    assert len(tools) == 40 and tools == re.findall(r"^\| `(\w+)` \| [^|]+ \| (?:yes|no|only)[^|]*\| (?:yes|no|if asked) \|$", api, re.M)
     n = sum(len(yaml.safe_load(f.read_text(encoding="utf-8"))) for f in (ROOT / "tests" / "benchmarks").glob("*.yaml"))
     matrix = (ROOT / "docs" / "FEATURE_MATRIX.md").read_text(encoding="utf-8")
     for label, value in (("Skills", len(SKILLS)), ("Command groups", len(groups)), ("Commands", sum(map(len, groups.values()))), ("Server tools", len(tools)), ("Workflows", len(list((ROOT / "core" / "workflows").glob("*.yaml")))), ("Reviewer agents", len(list((ROOT / "agents").glob("*.md")))),
-                         ("Benchmark scenarios", n), ("Behaviour cases for Claude", len([d for d in (ROOT / "evals").iterdir() if d.is_dir()]))):
+                         ("Benchmark scenarios", n), ("Behaviour cases for Claude", len([d for d in (ROOT / "evals").iterdir() if (d / "prompt.md").is_file()]))):
         assert re.search(rf"^\| {label} \|.*\| {value} \|$", matrix, re.M), (label, value)
     assert f"{n} executable scenarios" in (ROOT / "README.md").read_text(encoding="utf-8")

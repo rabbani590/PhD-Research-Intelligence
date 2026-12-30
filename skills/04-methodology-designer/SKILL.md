@@ -86,6 +86,10 @@ Name the three most serious threats *for this study*, how each will be reduced a
 
 Show the protocol and the open decisions. The researcher, with the supervisor, approves the design. Suggest preregistration for confirmatory studies.
 
+## Evidence record
+
+Record why the design, the sampling and the size were chosen, as `assumption` or `evidence`. A changed choice is a revision with its reason, so the history of the method stays visible. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 `templates/methodology-protocol.md`, completed, with the framework, sampling and size justification, instruments, analysis plan, quality criteria, threats and ethics checklist. See `examples/worked-example.md`.

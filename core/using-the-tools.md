@@ -19,7 +19,7 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `cite` | `doi`, `verify`, `format`, `check`, `dupes` |
 | `search` | `papers` |
 | `data` | `profile`, `clean`, `missing` |
-| `stats` | `run`, `power`, `code`, `verify-r`, `notebook`, `ml`, `model`, `model-list`, `model-code` |
+| `stats` | `run`, `reported`, `power`, `code`, `verify-r`, `notebook`, `ml`, `model`, `model-list`, `model-code` |
 | `meta` | `measures`, `run`, `figures`, `code`, `verify-r` |
 | `viz` | `render` |
 | `thesis` | `check` |
@@ -51,6 +51,10 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `impact` | `matrix`, `indicators`, `report`, `plan` |
 | `conference` | `assess`, `shortlist`, `checklist`, `partners`, `proposal` |
 | `translate` | `protect`, `restore`, `terms`, `pull`, `push`, `check`, `bilingual` |
+| `evidence` | `start`, `add`, `check`, `judge`, `revise`, `status`, `trace`, `coverage`, `ledger`, `report` |
+| `supervision` | `start`, `add`, `decide`, `revise`, `conclude`, `status`, `report` |
+| `quality` | `start`, `rate`, `show`, `report` |
+| `pilot` | `form`, `collect`, `summary`, `issue`, `withdraw`, `report` |
 | `claims` | `check` |
 | `report` | `build` |
 
@@ -67,6 +71,7 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `gap analyse`, `gap contradictions`, `gap verify` | `schemas/gap-evidence.schema.json`; start from `gap extract` or `templates/project/gap-evidence.json` |
 | `cite verify`, `cite format`, `cite check` | `.bib`, or JSON that follows `schemas/reference.schema.json` |
 | `claims check` | `schemas/claim-ledger.schema.json` |
+| `evidence add`, `supervision add`, `quality rate` | `schemas/evidence-input`, `supervision`, `quality-rating` (`.schema.json`) |
 | `report build` | `schemas/report.schema.json`; start from `templates/report/report-spec.json`. A paragraph with a numeric result is refused unless the number is in the claim ledger or the paragraph is marked `ILLUSTRATIVE` |
 | `journal assess` | `{"journal": "", "issn": "", "checks": [{"id": "", "answer": "yes", "source": "https://…", "checked_on": "YYYY-MM-DD"}]}` |
 | `viz render` | `schemas/viz.schema.json` |

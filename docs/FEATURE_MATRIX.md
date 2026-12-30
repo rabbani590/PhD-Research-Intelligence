@@ -39,17 +39,18 @@ State of version 3.0.0, 30 December 2026. "Tested" means automated tests with kn
 
 ## Versions compared
 
-| | 1.0 | 2.1 | 3.0 |
-|---|---|---|---|
-| Skills | 12 | 20 | 34 |
-| Command groups | 15 | 27 | 41 |
-| Commands | 46 | 163 | 263 |
-| Server tools | 11 | 20 | 37 |
-| Workflows | 4 | 4 | 11 |
-| Reviewer agents | 0 | 4 | 6 |
-| Benchmark scenarios | 64 | 228 | 363 |
-| Automated tests, scenarios included | 267 | 689 | see [readiness report](V3_READINESS.md) |
-| Behaviour cases for Claude | 18 | 34 | 52 |
+| | 1.0 | 2.1 | 3.0 | 3.1 |
+|---|---|---|---|---|
+| Skills | 12 | 20 | 34 | 34 |
+| Command groups | 15 | 27 | 41 | 45 |
+| Commands | 46 | 163 | 263 | 290 |
+| Server tools | 11 | 20 | 37 | 40 |
+| Workflows | 4 | 4 | 11 | 11 |
+| Reviewer agents | 0 | 4 | 6 | 6 |
+| Benchmark scenarios | 64 | 228 | 363 | 363 |
+| Automated tests, scenarios included | 267 | 689 | see [readiness report](V3_READINESS.md) | see [readiness report](V3_READINESS.md) |
+| Academic scenarios | 0 | 0 | 0 | 216 |
+| Behaviour cases for Claude | 18 | 34 | 52 | 56 |
 
 ## Where version 1.0 stood
 

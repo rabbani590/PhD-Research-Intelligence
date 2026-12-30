@@ -1,6 +1,6 @@
 ---
 name: 12-supervisor-assistant
-description: "Manages doctoral research progress for students and supervisors: milestones, meeting notes, action items, supervisor feedback, chapter reviews, progress reports, a project dashboard, thesis chapter, dataset and publication status, and a history of changed questions and methods, with separate student and supervisor permissions. Use when the user says 'track my PhD progress', 'log my supervision meeting', 'process my supervisor's comments', 'write my progress report', 'review this student's chapter', 'show my project dashboard', 'what should I do next', or 'plan my milestones'."
+description: "Manages doctoral research progress for students and supervisors: milestones, meeting notes, action items, supervisor feedback, chapter reviews, progress reports, a project dashboard, thesis chapter, dataset and publication status, and full supervisor-style reviews of a thesis or paper, a history of changed questions and methods, with separate student and supervisor permissions. Use when the user says 'track my PhD progress', 'log my supervision meeting', 'process my supervisor's comments', 'write my progress report', 'review this student's chapter', 'give me a supervisor review of my thesis', 'show my project dashboard', 'what should I do next', or 'plan my milestones'."
 ---
 
 # Research supervisor assistant
@@ -92,6 +92,19 @@ Split feedback into single points, classify and prioritise them, and build the p
 
 For a supervisor: draft comments for their judgement. For a student: review as a critical friend, and say that it does not replace the supervisor. Use the order in `references/feedback-and-review.md`: argument, evidence, method, structure, and language last.
 
+### 5b. Supervisor Review Mode
+
+For a whole thesis, several chapters or a paper. Read `references/supervisor-review-mode.md` first.
+
+```
+phd.py supervision start ./review thesis.docx --title "…" --refs refs.bib
+phd.py supervision add ./review reading.json
+phd.py supervision status ./review
+phd.py supervision report ./review --out supervisor-review.docx
+```
+
+It covers 13 areas and sorts points into Critical, Major, Moderate and Minor. Every point needs exact words from the text, or the words that were looked for and not found. **All points are drafts until the supervisor decides on them** (`supervision decide`, `supervision conclude`, with their name). A student may use the mode to prepare. Say then that it is a rehearsal and not the supervisor's view.
+
 ### 6. Reports
 
 ```
@@ -133,6 +146,7 @@ Erasing cannot be undone. Offer an export first, and run it only on the student'
 - Meeting records with action items
 - Feedback action plan
 - Chapter review
+- Supervisor review in ten parts, with a list of what was not read
 - Progress report
 - Project export
 - Dashboard page
@@ -147,6 +161,7 @@ Erasing cannot be undone. Offer an export first, and run it only on the student'
 - [ ] Report figures match `project show`
 - [ ] Every feedback point is answered or listed as open
 - [ ] Delays are stated plainly
+- [ ] A supervisor review names the parts that were not read, and marks undecided points as drafts
 - [ ] Nothing marked "Not recorded" was described as progress
 
 ## Boundaries

@@ -152,6 +152,10 @@ Structure with `templates/review-report.md`. Verify the references with `phd.py 
 
 Without Python: write the strings from the database syntax table in the reference file, keep the log and matrix as spreadsheets, sort by title to find duplicates, and check these sums by hand: identified (all sources) minus duplicates and automation exclusions equals screened; screened minus excluded equals sought; sought minus not retrieved equals assessed; assessed minus full-text exclusions equals included.
 
+## Evidence record
+
+Give every sentence of the synthesis that states a finding an entry, with the papers for and against it. `evidence status` lists findings with only one source, and findings where nobody looked for contrary results. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 Literature review report, literature matrix, search strategy with log, inclusion and exclusion criteria, flow record, gap analysis with grade, and verified reference list.

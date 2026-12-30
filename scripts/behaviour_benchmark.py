@@ -221,7 +221,7 @@ def main(argv=None) -> int:
     a.add_argument("--judge-model")
     a.add_argument("--claude", default="claude")
     a.add_argument("--seconds", type=int, default=600)
-    a.add_argument("--out", type=Path, default=ROOT / "evals" / "results" / "behaviour")
+    a.add_argument("--out", type=Path, default=ROOT / "validation" / "results")
     a.add_argument("--list", action="store_true")
     o = a.parse_args(argv)
     every = cases()

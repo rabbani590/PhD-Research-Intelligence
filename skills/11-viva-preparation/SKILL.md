@@ -76,6 +76,10 @@ Use `templates/presentation-plan.md`. Plan about one slide per minute or fewer. 
 
 Produce the viva pack: summary, contribution statement, page index of key places, weakness register, question bank, errata list, and practical checklist.
 
+## Evidence record
+
+`evidence trace` gives the passages, the counter-evidence and the earlier versions of one claim. Practise the claims with the weakest support. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 - Question bank tied to thesis pages

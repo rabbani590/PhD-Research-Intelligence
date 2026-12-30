@@ -526,6 +526,41 @@ def translate_academic_document(source_path: str, action: Literal["protect", "re
             "check": lambda: t.compare(source_path, translation_path, source_language, target_language, glossary_path, out), "bilingual": lambda: t.bilingual(source_path, translation_path, out, source_language, target_language)}[action]()
 
 
+# ---- version 3.1
+
+@tool("Trace research claims to their sources", read_only=False)
+def trace_research_evidence(evidence_dir: str, action: Literal["start", "add", "check", "status", "trace", "coverage", "report"], title: str | None = None, entries: dict[str, Any] | None = None, claim_id: str | None = None,
+                            files: list[str] | None = None, output_path: str | None = None) -> dict:
+    """Keep claims, sources, exact passages, contrary evidence and versions in one record. add takes entries (schemas/evidence-input.schema.json); check looks up every quotation in its file, without the network; trace follows one claim;
+    coverage lists sentences of a draft (files) without a claim. This tool cannot confirm a claim: only a named person does, through the command line. Never describe a claim as verified because its words were found."""
+    from phdri import evidence as e
+
+    _want(action, **{"start": {"title": title}, "add": {"entries": entries}, "trace": {"claim_id": claim_id}, "coverage": {"files": files}, "report": {"output_path": output_path}}.get(action, {}))
+    return {"start": lambda: e.start(evidence_dir, title), "add": lambda: e.add(evidence_dir, entries), "check": lambda: e.check(evidence_dir), "status": lambda: e.status(evidence_dir), "trace": lambda: e.trace(evidence_dir, claim_id),
+            "coverage": lambda: e.coverage(evidence_dir, files), "report": lambda: e.report(evidence_dir, _new(output_path))}[action]()
+
+
+@tool("Prepare a supervisor review", read_only=False)
+def prepare_supervisor_review(review_dir: str, action: Literal["start", "add", "status", "report"], files: list[str] | None = None, title: str | None = None, references: str | None = None, reading: dict[str, Any] | None = None,
+                              output_path: str | None = None) -> dict:
+    """Prepare a supervisor's review of a thesis or paper in 13 areas and ten parts. start reads files; add takes a reading (schemas/supervision.schema.json) whose quotations are looked up in the text; status shows what was not read.
+    Every point is a draft until the supervisor decides, which this tool cannot do. It does not replace the supervisor or an examiner."""
+    from phdri import supervision as s
+
+    _want(action, **{"start": {"files": files}, "add": {"reading": reading}, "report": {"output_path": output_path}}.get(action, {}))
+    return {"start": lambda: s.start(review_dir, files, title, None, references), "add": lambda: s.add(review_dir, reading), "status": lambda: s.status(review_dir), "report": lambda: s.report(review_dir, _new(output_path))}[action]()
+
+
+@tool("Evaluate a research output", read_only=False)
+def evaluate_research_output(quality_dir: str, action: Literal["start", "show", "report"], file: str | None = None, references: str | None = None, empirical: bool = True, output_path: str | None = None) -> dict:
+    """Evaluate one text on eight dimensions: accuracy, evidence, method, citations, logic, reproducibility, ethics, clarity. The program finds patterns, not truth; ratings of people and of an AI are added through the command line and kept apart.
+    No result says that a text is verified."""
+    from phdri import quality as q
+
+    _want(action, **{"start": {"file": file}, "report": {"output_path": output_path}}.get(action, {}))
+    return {"start": lambda: q.start(quality_dir, file, references, None, empirical), "show": lambda: q.show(quality_dir), "report": lambda: q.report(quality_dir, _new(output_path))}[action]()
+
+
 def main() -> None:
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
     mcp.run("stdio")

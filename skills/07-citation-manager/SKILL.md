@@ -79,6 +79,10 @@ Styles: `apa`, `ieee`, `harvard`, `mla`, `chicago`, `vancouver`. "Harvard" has n
 
 Present proposed removals, merges and corrections as a table. Change the list only after the researcher agrees.
 
+## Evidence record
+
+Checking a DOI shows that a paper exists. Whether it says what the sentence says is a second question: `evidence check` looks for the quotation, and a person confirms the reading. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 - Reference audit (`templates/reference-audit.md`)

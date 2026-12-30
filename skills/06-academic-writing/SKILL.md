@@ -87,6 +87,10 @@ phd.py report build spec.json --out paper.docx
 
 Without tools, deliver Markdown. End with a note: what was drafted, what was only edited, open marks, unverified references, and a suggested AI-use statement for the researcher to adapt to the relevant policy.
 
+## Evidence record
+
+Before the last revision, `evidence coverage` lists the sentences of the draft that state a fact and are in no claim. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 The requested text or marked-up edit, a change summary, a list of open items, and a claim ledger for longer drafts.

@@ -147,6 +147,10 @@ Counts come from the record; nobody types them. The figure is refused while deci
 
 Without Python: one spreadsheet row per record with id, database, search date, each reviewer's decision and criterion, resolution, full-text status and study name. Keep reviewers' columns in separate files until both finish. Derive the flow counts with filters and check the sums listed in `02-literature-review`.
 
+## Evidence record
+
+The review record keeps the studies. Enter the conclusions of the review here, each with the studies for and against it. How it works: `${CLAUDE_PLUGIN_ROOT}/core/evidence-record.md`.
+
 ## Outputs
 
 Review record with history, screening sheets, conflict list, agreement figure, evidence table, flow counts and figure file, list of excluded reports with reasons, methods paragraph.

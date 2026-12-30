@@ -28,6 +28,8 @@ For any document with factual claims, keep a ledger that follows `schemas/claim-
 
 Check it with `phd.py claims check ledger.json`. The check fails when evidence has no locator, when an interpretation points at nothing, or when wording claims novelty or proof.
 
+For a project with several texts or skills, use the [evidence record](evidence-record.md): it adds exact quotations, contrary evidence, confirmation by a person and version history.
+
 ## Research gap grades
 
 A gap is a statement about a search. It is only as strong as the search.

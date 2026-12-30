@@ -8,7 +8,7 @@ flowchart TB
   S -->|adapt to| D[8 discipline packs]
   C -->|starts| A[Reviewer agents]
   C -->|runs| CLI[phd.py: 41 command groups]
-  C -->|calls| MCP[MCP server: 37 tools]
+  C -->|calls| MCP[MCP server: 40 tools]
   CLI --> L
   MCP --> L
   subgraph L[scripts/phdri: ten shared engines]
