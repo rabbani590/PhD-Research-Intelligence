@@ -385,5 +385,6 @@ def r_code(measure, dataset="studies.csv", method="REML", model="random", hartun
     args = {"SMD": "m1i = m1, sd1i = sd1, n1i = n1, m2i = m2, sd2i = sd2, n2i = n2", "MD": "m1i = m1, sd1i = sd1, n1i = n1, m2i = m2, sd2i = sd2, n2i = n2", "COR": "ri = r, ni = n", "PLO": "xi = events, ni = n"}
     e = args.get(measure, "ai = events1, n1i = n1, ci = events2, n2i = n2")
     esc = "" if measure == "GEN" else f'd <- escalc(measure = "{"ZCOR" if measure == "COR" else measure}", {e}, data = d)\n'
-    return (f"library(metafor)\nd <- read.csv({json.dumps(dataset)})\n{esc}m <- rma(yi, vi, data = d, method = \"{method if model == 'random' else 'FE'}\"{', test = \"knha\"' if hartung_knapp and model == 'random' else ''})\n".replace('\\"', '"') +
+    knha = ', test = "knha"' if hartung_knapp and model == "random" else ""
+    return (f"library(metafor)\nd <- read.csv({json.dumps(dataset)})\n{esc}m <- rma(yi, vi, data = d, method = \"{method if model == 'random' else 'FE'}\"{knha})\n"
             "print(m, digits = 6); print(confint(m)); print(predict(m)); print(leave1out(m)); print(regtest(m, model = \"lm\")); print(trimfill(m)); forest(m); funnel(m)")
