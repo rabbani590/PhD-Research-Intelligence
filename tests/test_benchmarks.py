@@ -41,7 +41,9 @@ def test_scenario(s, tmp_path, monkeypatch):
     for name, content in (s.get("files") or {}).items():
         if content == "@crosstab":
             content = "a,b\n" + "x,p\n" * 10 + "x,q\n" * 20 + "y,p\n" * 20 + "y,q\n" * 10
-        (tmp_path / name).write_text(content, encoding="utf-8")
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content.encode("utf-8"))  # same bytes, and so the same hash, on every system
     for name, lines in (s.get("pdf") or {}).items():
         from reportlab.pdfgen import canvas
 

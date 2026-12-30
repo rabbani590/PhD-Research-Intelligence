@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 
+from integrations import funding  # noqa: E402
 from integrations.search import get_metadata, search_papers  # noqa: E402
 from phdri.citations import verify_doi  # noqa: E402
 from phdri.common import PhdriError  # noqa: E402
@@ -27,6 +28,22 @@ def found(source):
         raise AssertionError(f"no usable records: {str(r)[:300]}")
 
 
+def citation_links():
+    """A 2015 review and one paper that it cites: the link must come back from OpenAlex."""
+    import json
+    import tempfile
+
+    from phdri import kgraph
+
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "r.json"
+        f.write_text(json.dumps([{"title": "Deep learning", "doi": "10.1038/nature14539", "year": 2015}, {"title": "Gradient-based learning applied to document recognition", "doi": "10.1109/5.726791", "year": 1998}]))
+        kgraph.build([str(f)], Path(d) / "g.json")
+        g = kgraph.load(Path(d) / "g.json")
+        kgraph.add_citations(g)
+    return [e for e in g["edges"] if e["type"] == "cites"]
+
+
 CHECKS = {
     "crossref: real DOI verifies": lambda: expect(verify_doi(WATSON, "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid", 1953, "Watson")["status"], "verified"),
     "crossref: wrong title is a mismatch": lambda: expect(verify_doi(WATSON, "Effects of coffee on sleep", 2011, "Smith")["status"], "mismatch"),
@@ -38,6 +55,10 @@ CHECKS = {
     "pubmed: search": lambda: found("pubmed"),
     "pubmed: metadata by PMID": lambda: expect(bool(get_metadata("PMID:13054692")), True),
     "semantic_scholar: search": lambda: found("semantic_scholar"),
+    "openalex: citation links": lambda: expect(bool(citation_links()), True),
+    "grants.gov: search": lambda: expect(bool(funding.opportunities("health", 3)["opportunities"]), True),
+    "nih_reporter: search": lambda: expect(bool(funding.nih_projects("sleep", 3)["awards"]), True),
+    "openalex: awards": lambda: expect(bool(funding.openalex_awards("sleep", 3)["awards"]), True),
 }
 
 failed = limited = 0

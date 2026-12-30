@@ -25,6 +25,13 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `project` | `init`, `show`, `add`, `update`, `report`, `export`, `erase` |
 | `workflow` | `list`, `plan`, `status`, `complete` |
 | `discipline` | `list`, `show`, `fit` |
+| `review` | Systematic review record: import, screen, resolve, extract, counts (`review --help`) |
+| `qual` | Qualitative record: transcripts, codebook, coding, themes, quotations (`qual --help`) |
+| `graph` | Research map: build, query, export (`graph --help`) |
+| `repro` | Dataset versions, run log, re-run check (`repro --help`) |
+| `grant` | Opportunities, eligibility, budget, requirements (`grant --help`) |
+| `lab` | Notebook, protocols, equipment, samples (`lab --help`) |
+| `present` | Decks, posters, slide review (`present --help`) |
 | `claims` | `check` |
 | `report` | `build` |
 

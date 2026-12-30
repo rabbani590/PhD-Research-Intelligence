@@ -1,0 +1,18 @@
+{
+  "type": "conference",
+  "title": "[The finding or question in one line]",
+  "author": "[Name]",
+  "affiliation": "[Department, university]",
+  "event": "[Event]",
+  "date": "[Date]",
+  "minutes": 12,
+  "slides": [
+    {"title": "[State the problem in one sentence]", "bullets": ["[What is known, with a citation]", "[What is not known]"], "notes": "[What you will say]", "minutes": 2},
+    {"title": "[Say what this study asked]", "text": "[The research question, exactly as in the paper]", "notes": "[What you will say]", "minutes": 1},
+    {"title": "[Say how it was done]", "left": {"heading": "Design", "bullets": ["[Design and reason]"]}, "right": {"heading": "Material", "bullets": ["[Participants, texts or data]"]}, "notes": "[What you will say]", "minutes": 2.5},
+    {"title": "[State the main result as a sentence]", "bullets": ["[Size of the effect with its uncertainty]"], "source": "[Own data, thesis table or DOI]", "notes": "[Explain the axes first]", "minutes": 3},
+    {"title": "[State what this does not show]", "bullets": ["[Main limit]", "[Other explanation]"], "notes": "[What you will say]", "minutes": 2},
+    {"title": "[The one sentence to remember]", "text": "[Message, and how to contact you]", "notes": "[What you will say]", "minutes": 1}
+  ],
+  "references": []
+}

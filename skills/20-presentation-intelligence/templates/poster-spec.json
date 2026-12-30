@@ -1,0 +1,17 @@
+{
+  "type": "poster",
+  "size": "A0",
+  "title": "[The finding in one line]",
+  "author": "[Names]",
+  "affiliation": "[Department, university]",
+  "contact": "[Address for questions]",
+  "sections": [
+    {"heading": "Main message", "text": "[One or two plain sentences]", "highlight": true},
+    {"heading": "Why it matters", "text": "[Problem and gap, with a citation]"},
+    {"heading": "What we did", "bullets": ["[Design]", "[Material or participants]", "[Analysis]"]},
+    {"heading": "What we found", "text": "[Main result. Add a figure here with path, alt and source.]"},
+    {"heading": "Limits", "bullets": ["[Main limit]"]},
+    {"heading": "Next steps", "text": "[What follows]"}
+  ],
+  "references": []
+}

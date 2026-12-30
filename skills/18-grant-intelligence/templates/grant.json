@@ -1,0 +1,34 @@
+{
+  "opportunity": {
+    "title": "[Title of the call]",
+    "funder": "[Funder]",
+    "url": "https://example.org/replace-with-the-call",
+    "retrieved": "2026-01-01",
+    "deadline": null,
+    "deadline_text": "[Exact words, with time and time zone]",
+    "internal_deadline": null
+  },
+  "applicant": {"country": "", "phd_award_date": "", "holds_permanent_post": null},
+  "criteria": [
+    {"id": "E1", "text": "[Country rule]", "quote": "", "rule": {"field": "country", "op": "in", "value": ["[Country]"]}},
+    {"id": "E2", "text": "[Career stage rule: years since the PhD]", "quote": "", "rule": {"field": "phd_award_date", "op": "within_years", "value": 5}},
+    {"id": "E3", "text": "[A rule that a person must judge]", "quote": "", "answer": "unknown", "evidence": ""}
+  ],
+  "requirements": [
+    {"name": "Summary", "kind": "section", "max_words": 250, "status": "todo"},
+    {"name": "Aims", "kind": "section", "status": "todo"},
+    {"name": "Curriculum vitae", "kind": "document", "status": "todo", "owner": "[Name]"},
+    {"name": "Approval by the research office", "kind": "step", "status": "todo"}
+  ],
+  "limits": {},
+  "budget": {
+    "currency": "EUR",
+    "years": 2,
+    "inflation": 0,
+    "indirect": {"rate": 0, "exclude_categories": ["equipment"], "source": ""},
+    "items": [
+      {"name": "[Research assistant, half time]", "category": "staff", "cost": 0, "quantity": 1, "inflate": true, "justification": "", "source": ""},
+      {"name": "[Recorder]", "category": "equipment", "cost": 0, "years": [1], "justification": "", "source": ""}
+    ]
+  }
+}
