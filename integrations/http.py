@@ -29,7 +29,7 @@ SECRET_PARAMS = {"api_key", "key", "mailto", "email"}
 # Smallest gap in seconds between requests to each host. Chosen below the published limits.
 INTERVAL = {
     "api.crossref.org": 0.25, "api.openalex.org": 0.15, "eutils.ncbi.nlm.nih.gov": 0.4,
-    "api.semanticscholar.org": 1.1, "api.zotero.org": 0.3, "doi.org": 0.3, "localhost": 0.0,
+    "api.semanticscholar.org": 1.1, "api.zotero.org": 0.3, "api.uspto.gov": 1.1, "doi.org": 0.3, "localhost": 0.0,
 }
 _last: dict[str, float] = {}
 _lock = threading.Lock()

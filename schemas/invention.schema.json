@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Invention record for a prior-art search and a disclosure draft",
+  "type": "object",
+  "required": ["title"],
+  "additionalProperties": false,
+  "$defs": {"texts": {"type": "array", "items": {"type": "string", "minLength": 1}}},
+  "properties": {
+    "title": {"type": "string", "minLength": 3}, "problem": {"type": "string"}, "solution": {"type": "string"}, "advantages": {"type": "string"}, "alternatives": {"type": "string"},
+    "concepts": {"type": "array", "description": "Each concept with its synonyms; concepts are joined with AND", "items": {"$ref": "#/$defs/texts"}}, "cpc": {"$ref": "#/$defs/texts"},
+    "features": {"type": "array", "items": {"type": "object", "required": ["id", "text"], "additionalProperties": false, "properties": {
+      "id": {"type": "string"}, "text": {"type": "string"}, "essential": {"type": "boolean"}, "evidence": {"type": "string", "description": "Where it was shown to work: experiment, dataset, page"}, "use": {"type": "string", "description": "Product or use it could serve"},
+      "readiness": {"type": "integer", "minimum": 1, "maximum": 9, "description": "Technology readiness level"}, "known_from": {"$ref": "#/$defs/texts", "description": "Documents in which the researcher found this feature"}}}},
+    "contributors": {"type": "array", "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"type": "string"}, "contribution": {"type": "string"}, "employer": {"type": "string"}}}},
+    "conceived_on": {"type": "string"}, "first_built_on": {"type": "string"}, "funding": {"type": "string"}, "materials_from_others": {"type": "string"},
+    "disclosures": {"type": "array", "description": "Every time it was or will be shown outside: paper, poster, thesis, talk, repository, sale", "items": {"type": "object", "required": ["what", "date"], "additionalProperties": false, "properties": {"what": {"type": "string"}, "date": {"type": "string"}, "confidential": {"type": "boolean"}}}},
+    "search_log": {"type": "array", "items": {"type": "object", "required": ["database", "query", "date"], "additionalProperties": false, "properties": {"database": {"type": "string"}, "query": {"type": "string"}, "date": {"type": "string"}, "hits": {"type": "integer"}}}}
+  }
+}

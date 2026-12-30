@@ -246,7 +246,7 @@ def _execute(folder, argv, seed, timeout) -> dict:
     except subprocess.TimeoutExpired as exc:
         code, out, err, state = None, exc.stdout or b"", exc.stderr or b"", "timed_out"
     text = lambda b: b.decode("utf-8", "replace").replace("\r\n", "\n")
-    return {"exit_code": code, "status": state, "seconds": round(time.monotonic() - t, 2), "stdout_sha256": hashlib.sha256(text(out).encode()).hexdigest(), "stdout": text(out)[-2000:], "stderr": text(err)[-2000:]}
+    return {"exit_code": code, "status": state, "seconds": round(time.monotonic() - t, 2), "elapsed": time.monotonic() - t, "stdout_sha256": hashlib.sha256(text(out).encode()).hexdigest(), "stdout": text(out)[-2000:], "stderr": text(err)[-2000:]}
 
 
 def run(folder, argv, inputs=(), outputs=(), seed=None, timeout=3600, note=None) -> dict:

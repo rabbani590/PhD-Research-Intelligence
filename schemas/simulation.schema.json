@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simulation model",
+  "description": "A model written as equations. kind 'ode': equations give the rate of change of each state. kind 'map': equations give the next value of each state for each step. kind 'formula': outputs are calculated directly.",
+  "type": "object",
+  "required": ["title", "kind", "parameters", "outputs"],
+  "additionalProperties": false,
+  "$defs": {"name": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,30}$"}, "expression": {"type": "string", "minLength": 1, "maxLength": 1000}},
+  "properties": {
+    "title": {"type": "string", "minLength": 3}, "purpose": {"type": "string"}, "kind": {"enum": ["ode", "map", "formula"]},
+    "assumptions": {"type": "array", "items": {"type": "string"}}, "boundary_conditions": {"type": "array", "items": {"type": "string"}}, "references": {"type": "array", "items": {"type": "string"}}, "software": {"type": "string"},
+    "states": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"type": "object", "required": ["initial", "equation"], "additionalProperties": false, "properties": {"initial": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/expression"}]}, "equation": {"$ref": "#/$defs/expression"}, "unit": {"type": "string"}, "meaning": {"type": "string"}}}},
+    "parameters": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"type": "object", "required": ["value"], "additionalProperties": false, "properties": {
+      "value": {"type": "number"}, "unit": {"type": "string"}, "meaning": {"type": "string"}, "source": {"type": "string", "description": "Where the value comes from: paper and page, measurement, or 'assumed'"},
+      "low": {"type": "number"}, "high": {"type": "number"}, "distribution": {"enum": ["uniform", "normal", "lognormal", "triangular"]}, "sd": {"type": "number", "exclusiveMinimum": 0, "description": "Standard deviation; for lognormal, of the logarithm"}}}},
+    "outputs": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"$ref": "#/$defs/expression"}},
+    "time": {"type": "object", "required": ["end"], "additionalProperties": false, "properties": {"start": {"type": "number"}, "end": {"type": "number"}, "points": {"type": "integer", "minimum": 2, "maximum": 100000}, "unit": {"type": "string"}}},
+    "solver": {"type": "object", "additionalProperties": false, "properties": {"method": {"enum": ["RK45", "DOP853", "Radau", "BDF", "LSODA"]}, "rtol": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.1}, "atol": {"type": "number", "exclusiveMinimum": 0}}}
+  }
+}
