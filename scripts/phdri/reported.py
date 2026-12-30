@@ -12,6 +12,7 @@ _TESTS = [
     ("t", re.compile(rf"\bt\s*\(\s*(?:df\s*=\s*)?(?P<d1>\d+(?:\.\d+)?)\s*\)\s*=\s*(?P<v>{_N}){_GAP}{_P}", re.I)),
     ("F", re.compile(rf"\bF\s*\(\s*(?P<d1>\d+(?:\.\d+)?)\s*,\s*(?P<d2>\d+(?:\.\d+)?)\s*\)\s*=\s*(?P<v>{_N}){_GAP}{_P}")),
     ("chi2", re.compile(rf"(?:[χΧ]|\bchi(?:-?square[d]?)?|\bX)\s*[²2]?\s*\(\s*(?:df\s*=\s*)?(?P<d1>\d+)\s*(?:,\s*N\s*=\s*[\d ,]+)?\)\s*=\s*(?P<v>{_N}){_GAP}{_P}", re.I)),
+    ("H", re.compile(rf"\bH\s*\(\s*(?:df\s*=\s*)?(?P<d1>\d+)\s*(?:,\s*N\s*=\s*[\d ,]+)?\)\s*=\s*(?P<v>{_N}){_GAP}{_P}")),
     ("r", re.compile(rf"\br\s*\(\s*(?P<d1>\d+)\s*\)\s*=\s*(?P<v>{_N}){_GAP}{_P}")),
     ("z", re.compile(rf"\b[zZ]\s*=\s*(?P<v>{_N}){_GAP}{_P}")),
 ]
@@ -39,7 +40,7 @@ def _pval(kind, v, d1, d2):
         return float(2 * S.t.sf(v, d1))
     if kind == "F":
         return float(S.f.sf(v, d1, d2))
-    if kind == "chi2":
+    if kind in ("chi2", "H"):
         return float(S.chi2.sf(v, d1))
     if kind == "z":
         return float(2 * S.norm.sf(v))
@@ -59,7 +60,7 @@ def _test(kind, m, alpha):
     v, half = float(raw), .5 * 10 ** -_dec(raw)
     d1 = float(m["d1"]) if kind != "z" else None
     d2 = float(m["d2"]) if kind == "F" else None
-    if (d1 is not None and d1 <= 0) or (d2 is not None and d2 <= 0) or (kind == "r" and abs(v) > 1) or (kind in ("F", "chi2") and v < 0):
+    if (d1 is not None and d1 <= 0) or (d2 is not None and d2 <= 0) or (kind == "r" and abs(v) > 1) or (kind in ("F", "chi2", "H") and v < 0):
         return {"status": "impossible", "why": "This statistic cannot take this value or these degrees of freedom."}
     hi, lo, mid = _pval(kind, max(0, abs(v) - half), d1, d2), _pval(kind, abs(v) + half, d1, d2), _pval(kind, v, d1, d2)
     sci = re.match(r"(.+?)\s*[x×]\s*10\s*-\s*(\d+)", m["p"])
@@ -74,7 +75,7 @@ def _test(kind, m, alpha):
         return {**out, "status": "one_tailed", "why": "It fits only a one-tailed test. The text should say so and give the reason."}
     claims = said < alpha or (m["rel"] in "<≤" and said <= alpha) if m["rel"] not in ">≥" else False
     cross = claims != (mid < alpha)
-    return {**out, "status": "decision_error" if cross else "inconsistent", "why": "The written p-value and the test statistic lie on different sides of " + f"{alpha:g}." if cross else "The written p-value does not follow from the test statistic."}
+    return {**out, "status": "decision_error" if cross else "inconsistent", "why": "The written p-value and the test statistic lie on different sides of " + f"{alpha:g}." if cross else "The written p-value does not follow from the test statistic."} | ({"note": "H was compared with the chi-square distribution. In groups of five or fewer an exact p-value can differ."} if kind == "H" else {})
 
 
 def check_text(pages: list[dict], alpha: float = .05) -> dict:

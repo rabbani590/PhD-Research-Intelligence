@@ -562,7 +562,18 @@ def power(design: str, effect: float | None = None, alpha: float = .05, power: f
     elif design == "correlation":
         if e >= 1:
             raise PhdriError("invalid_input", "A correlation must be below 1.")
-        out, metric = {"n_total": math.ceil(((st.norm.ppf(1 - alpha / 2) + st.norm.ppf(power)) / math.atanh(e)) ** 2 + 3)}, "r"
+        def reach(n):  # as in Cohen (1988) and the R package pwr
+            t = st.t.isf(alpha / 2, n - 2)
+            z, crit = math.atanh(e) + e / (2 * (n - 1)), math.atanh(math.sqrt(t * t / (t * t + n - 2)))
+            return st.norm.cdf((z - crit) * math.sqrt(n - 3)) + st.norm.cdf((-z - crit) * math.sqrt(n - 3))
+        n = 4
+        while reach(n) < power:
+            n *= 2
+        low = max(4, n // 2)
+        while low < n:
+            mid = (low + n) // 2
+            low, n = (low, mid) if reach(mid) >= power else (mid + 1, n)
+        out, metric = {"n_total": n}, "r"
     else:
         raise PhdriError("invalid_input", f"Unknown design '{design}'.", "Use t_independent, t_paired, anova, correlation, survey_proportion, " + ", ".join(EXTRA_POWER) + ".")
     return {"design": design, **out, "inputs": {"effect": effect, "metric": metric, "alpha": alpha, "power": power, "sides": 2, **({"groups": groups} if design == "anova" else {})},
