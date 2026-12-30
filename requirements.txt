@@ -21,5 +21,11 @@ defusedxml>=0.7.1
 cryptography>=42
 # MCP server (optional)
 mcp>=2,<3
+# Maps and geospatial data (optional)
+pyproj>=3.6
+shapely>=2.0
+rasterio>=1.3
+# Parquet files (optional)
+pyarrow>=14
 # OCR (optional; also needs the Tesseract program)
 pytesseract>=0.3.10
