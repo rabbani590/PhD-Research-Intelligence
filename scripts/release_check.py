@@ -29,8 +29,8 @@ def problems() -> list[str]:
         out.append(f"The changelog does not describe {version}.")
     out += [f"docs/{d}.md is missing." for d in [*DOCS, f"RELEASE_NOTES_{short}"] if not (ROOT / "docs" / f"{d}.md").is_file()]
     skills = [p for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()]
-    if len(skills) != 34:
-        out.append(f"{len(skills)} skills in place of 34.")
+    if len(skills) != 35:
+        out.append(f"{len(skills)} skills in place of 35 (start-here and 34 research skills).")
     n = sum(len(yaml.safe_load(f.read_text(encoding="utf-8"))) for f in (ROOT / "validation" / "scenarios").glob("*.yaml"))
     if n < 200:
         out.append(f"Only {n} academic scenarios.")

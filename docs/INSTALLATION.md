@@ -62,7 +62,7 @@ Keys for services are listed in the [API page](API_DOCUMENTATION.md).
 
 ## 4. Check it
 
-1. Type `/` in Claude Code: the 34 skills appear under `phd-research-intelligence`.
+1. Type `/` in Claude Code: `00-start-here` and the 34 research skills appear under `phd-research-intelligence`.
 2. Run `/mcp`: `phd-research` should be connected.
 3. Ask: "Verify DOI 10.1038/171737a0". The answer should name Watson and Crick, 1953.
 

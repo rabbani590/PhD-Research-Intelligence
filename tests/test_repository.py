@@ -13,7 +13,7 @@ from phdri.common import PhdriError
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = sorted((ROOT / "skills").iterdir())
-NAMES = ["01-topic-discovery", "02-literature-review", "03-paper-analysis", "04-methodology-designer", "05-statistical-analysis", "06-academic-writing",
+NAMES = ["00-start-here", "01-topic-discovery", "02-literature-review", "03-paper-analysis", "04-methodology-designer", "05-statistical-analysis", "06-academic-writing",
          "07-citation-manager", "08-research-visualization", "09-thesis-development", "10-journal-publication", "11-viva-preparation", "12-supervisor-assistant",
          "13-knowledge-graph", "14-systematic-review", "15-meta-analysis", "16-qualitative-analysis", "17-reproducibility", "18-grant-intelligence",
          "19-laboratory-manager", "20-presentation-intelligence",
@@ -29,7 +29,7 @@ def front(p):
     return yaml.safe_load(fm), body
 
 
-def test_all_thirty_four_skills():
+def test_start_here_and_all_thirty_four_skills():
     assert [s.name for s in SKILLS] == NAMES
 
 
@@ -166,7 +166,7 @@ def test_documents_match_the_code():
     sub = lambda p: next((a.choices for a in p._actions if isinstance(a, argparse._SubParsersAction)), {})
     groups = {g: set(sub(p)) for g, p in sub(phd.build_parser()).items()}
     pages = {p.stem: p.read_text(encoding="utf-8") for p in (ROOT / "docs" / "skills").glob("[0-9]*.md")}
-    assert set(pages) == set(NAMES[20:])
+    assert set(pages) == set(NAMES[21:])
     for name, text in pages.items():
         said = re.findall(r"^\| `phd\.py (\w+) ([\w-]+)` \|", text, re.M)
         assert said and {c for _, c in said} == groups[said[0][0]], name

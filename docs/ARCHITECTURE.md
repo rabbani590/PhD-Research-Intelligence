@@ -3,7 +3,7 @@
 ```mermaid
 flowchart TB
   R[Researcher] --> C[Claude]
-  C -->|reads| S[34 skills]
+  C -->|reads| S[00 start here and 34 skills]
   S -->|follow| K[core: rules and 11 workflows]
   S -->|adapt to| D[8 discipline packs]
   C -->|starts| A[Reviewer agents]

@@ -26,7 +26,7 @@ def stream(*tools, answer="Done.", error=False, subtype="success"):
 def test_the_cases_cover_every_skill_and_area():
     names = {p.name for p in (bb.ROOT / "skills").iterdir()}
     chosen = {s for c in SELECT if c["group"] == "selection" for s in c["skills_any"]}
-    assert chosen == names and len(SELECT) == 34 + 27 + 216
+    assert chosen == names and len(SELECT) == 35 + 27 + 216
     assert len({c["id"] for c in SELECT}) == len(SELECT)
     assert {s for c in SELECT for s in c.get("skills_any", []) + c.get("skills_all", [])} <= names
     assert {"skill_selection", "multi_skill", "tool_selection", "documents", "citations", "statistics", "ethics", "formatting", "error_handling"} <= {c["area"] for c in SELECT}

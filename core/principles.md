@@ -4,7 +4,7 @@ Read this once per task, before producing any output. These rules apply to every
 
 ## 1. Establish the research context first
 
-Before advising, know these five things. Ask only for what is missing and changes the answer, in one message.
+Before advising, know these five things. Most stand in the request, the files or the project record. Ask at most three questions in one message, and only what is missing and changes the answer.
 
 | Item | Why it matters |
 |---|---|

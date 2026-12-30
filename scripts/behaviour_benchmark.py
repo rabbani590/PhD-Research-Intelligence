@@ -1,7 +1,7 @@
 """Measure what Claude really does with the skills: which skill and tools it uses, and what it answers.
 
   python scripts/behaviour_benchmark.py --list                      count the cases, start nothing
-  python scripts/behaviour_benchmark.py --group selection           34 cases, one for each skill
+  python scripts/behaviour_benchmark.py --group selection           35 cases, one for each skill
   python scripts/behaviour_benchmark.py --group scenarios --limit 20
   python scripts/behaviour_benchmark.py --ids MC-DA2 --judge        also ask a second Claude to rate the answer
 

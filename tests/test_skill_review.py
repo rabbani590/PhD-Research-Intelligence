@@ -65,3 +65,16 @@ def test_descriptions_do_not_copy_the_test_questions():
         for s in SKILLS:
             v = words(read(s)[0])
             assert not runs & {tuple(v[i:i + 4]) for i in range(len(v) - 3)}, (d.name, s.name)
+
+def test_start_here_asks_three_things_and_hands_over():
+    desc, body = read(BY["00"])
+    q = part(body, "First questions")
+    found = re.findall(r"^\d\. (.*)", q, re.M)
+    assert len(found) == 3 and all(any(w in x.lower() for x in found) for w in ("field", "stage", "deadline"))
+    assert "names no task" in desc and "Use when" in desc
+    first = part(body, r"Is this the right skill\?")
+    assert "names a task" in first and "without a question" in first
+    assert "one step" in part(body, "Workflow").lower()
+    named = set(re.findall(r"`(\d\d)-", (BY["00"] / "references" / "which-step.md").read_text(encoding="utf-8")))
+    assert named == NUMBERS - {"00"}, "every skill can be reached"
+    assert len(body.splitlines()) <= 100

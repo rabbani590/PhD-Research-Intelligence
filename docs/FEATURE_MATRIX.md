@@ -41,7 +41,7 @@ State of version 3.1.0, 30 December 2026. "Tested" means automated tests with kn
 
 | | 1.0 | 2.1 | 3.0 | 3.1 |
 |---|---|---|---|---|
-| Skills | 12 | 20 | 34 | 34 |
+| Skills | 12 | 20 | 34 | 35 |
 | Command groups | 15 | 27 | 41 | 45 |
 | Commands | 46 | 163 | 263 | 290 |
 | Server tools | 11 | 20 | 37 | 40 |
@@ -50,7 +50,7 @@ State of version 3.1.0, 30 December 2026. "Tested" means automated tests with kn
 | Benchmark scenarios | 64 | 228 | 363 | 407 |
 | Automated tests, scenarios included | 267 | 689 | see [readiness report](V3_READINESS.md) | see [readiness report](V3_READINESS.md) |
 | Academic scenarios | 0 | 0 | 0 | 216 |
-| Behaviour cases for Claude | 18 | 34 | 52 | 56 |
+| Behaviour cases for Claude | 18 | 34 | 52 | 57 |
 
 ## Where version 1.0 stood
 

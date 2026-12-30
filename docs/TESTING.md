@@ -43,7 +43,7 @@ claude plugin eval . --runs 3
 
 | Group | Cases | Measures |
 |---|---|---|
-| `selection` | 34 | One request for each skill: is that skill chosen? |
+| `selection` | 35 | One request for each skill: is that skill chosen? |
 | `behaviour` | 27 | Several skills in one task, choice of tool, documents, citations, statistics, ethics, form, errors, and when to stay away |
 | `scenarios` | 216 | The academic scenarios, asked in plain words with the same files |
 

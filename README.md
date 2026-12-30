@@ -20,10 +20,11 @@ For the Claude app, older versions, OCR and R, see [Installation](docs/INSTALLAT
 
 ## Use
 
-Ask in your own words. Claude picks the skill.
+Ask in your own words. Claude picks the skill. If you do not know where to begin, say so: `00-start-here` asks for your field, stage and deadline and starts one step with you.
 
 | Skill | Ask for example |
 |---|---|
+| 00 Start here | "I am new to my PhD and do not know where to begin" |
 | 01 Topic discovery | "Help me find a feasible PhD topic on heat and outdoor workers" |
 | 02 Literature review | "Set up a scoping review on remote work and burnout" |
 | 03 Paper analysis | "Compare the methods and limitations of the PDFs in this folder" |
@@ -99,7 +100,7 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 | Import of search results | 22 real export files from Scopus, Web of Science, PubMed, Embase, Ovid, ProQuest, EndNote and Zotero |
 | Crossref, OpenAlex, PubMed, DataCite, Grants.gov, NIH RePORTER, Zotero | Real requests |
 | Semantic Scholar | Simulated replies |
-| Installation | Into a clean Claude Code on every push: 34 skills and 40 server tools found, each tool called |
+| Installation | Into a clean Claude Code on every push: all skills and 40 server tools found, each tool called |
 
 Check extracted fields on the cited page before you use them. More: [acceptance report of version 3.1](docs/ACCEPTANCE_REPORT.md), [testing](docs/TESTING.md), [audit and known limits](docs/AUDIT.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
 

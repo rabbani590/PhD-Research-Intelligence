@@ -27,6 +27,7 @@
 - Long tables of commands moved from `SKILL.md` to `references/`. No `SKILL.md` is longer than 165 lines.
 
 **Added**
+- `00-start-here`: for someone who does not know where to begin. It asks for field, stage and deadline, chooses one step and hands over. A clear request goes straight to its skill.
 - Reports of `defence`, `gap`, `lab`, `repro` and `qual trace` as `.docx` besides `.md`.
 - 44 benchmark scenarios for figures, thesis, journals, defence and software (407 in total).
 
