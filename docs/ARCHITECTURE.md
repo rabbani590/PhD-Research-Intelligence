@@ -19,15 +19,29 @@ You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one
 | Folder | Holds | Rule |
 |---|---|---|
 | `core/` | Principles, integrity, evidence, citation and output rules, workflows | Stated once. Skills point here and do not repeat it |
-| `skills/` | Twelve skills with references, templates and an example | Loaded only when needed |
+| `skills/` | Twenty skills with references, templates and an example | Loaded only when needed |
 | `disciplines/` | Eight packs: `pack.yaml` for tools, `guide.md`, `template.md`, `workflow.md` for reading | No method is universal |
-| `scripts/phdri/` | Documents, papers, data, statistics, citations, figures, thesis, journals, projects, workflows, reports | No network access |
+| `scripts/phdri/` | Documents, papers, data, statistics, models, meta-analysis, gaps, reviews, qualitative records, graph, reproducibility, grants, laboratory, presentations, citations, figures, thesis, journals, projects, dashboard, encryption, workflows, reports | No network access |
 | `integrations/` | Service clients, MCP server, R and Jupyter bridges | Always optional |
 | `schemas/` | JSON Schemas for every input and stored file | Checked before use |
 | `tests/`, `evals/` | Code tests and benchmarks; behaviour cases for Claude | |
 
+## Research records
+
+| File in the project folder | Kept by | History |
+|---|---|---|
+| `.phd-research/project.json` | `project` | Old and new values for questions, methods, datasets, chapters, publications, conclusions, decisions and milestones |
+| `.phd-research/workflow.json` | `workflow` | Finished steps with file hashes |
+| `review.json` | `review` | Every decision, in a hash chain |
+| `qualitative.json` | `qual` | Log of codes, merges and reviews |
+| `.phd-research/repro.json` | `repro` | Dataset versions, runs, repeat checks |
+| `.phd-research/lab.jsonl` | `lab` | Append-only, in a hash chain |
+
+`dashboard` reads these files and stores nothing itself. A hash chain shows that a file was edited outside the tool. It does not prove who made an entry.
+
 ## Decisions
 
+- **Scripts run only from the command line.** `repro run` and `repro check` execute the researcher's own scripts, so they are not offered as server tools.
 - **Two doors, one library.** The MCP server and command line call the same functions, so results cannot differ. If the server is not running, skills use the command line; if Python is missing, they use the manual steps.
 - **Errors are data.** Every call returns `ok` with a result, or an error with a code, message and hint. This lets Claude explain a failure and not fill it with a guess.
 - **"Not checked" is its own answer.** Offline is never reported as "does not exist", and a missing field is never reported as "the paper does not say".

@@ -41,13 +41,13 @@ The plugin's server starts with the command `python`. If your computer only has 
 | Extra | For | How |
 |---|---|---|
 | Tesseract | Scanned papers and images | Windows: `winget install UB-Mannheim.TesseractOCR`, then add its folder to PATH. Mac: `brew install tesseract`. Ubuntu: `sudo apt install tesseract-ocr`. Other languages need their own data files |
-| R | Repeating a test independently | [r-project.org](https://www.r-project.org/); `Rscript` must be on PATH |
+| R | Repeating a test or model independently. Some models need the R packages `lavaan`, `lme4`, `survival`, `metafor`, `psych` or `BayesFactor` | [r-project.org](https://www.r-project.org/); `Rscript` must be on PATH |
 | API keys | Higher limits | Environment variables listed in [API documentation](API_DOCUMENTATION.md) |
 | Zotero | Searching your own library | Allow other applications in Zotero's advanced settings |
 
 ## 4. Check it
 
-1. Type `/` in Claude Code: the twelve skills appear under `phd-research-intelligence`.
+1. Type `/` in Claude Code: the twenty skills appear under `phd-research-intelligence`.
 2. Run `/mcp`: `phd-research` should be connected.
 3. Ask: "Verify DOI 10.1038/171737a0". The answer should name Watson and Crick, 1953.
 

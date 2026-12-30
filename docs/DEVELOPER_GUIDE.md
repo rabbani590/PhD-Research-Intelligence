@@ -18,7 +18,7 @@ Tests that need Tesseract or R are skipped when those are absent.
 
 | Command | Checks |
 |---|---|
-| `python -m pytest -n auto` | Code, 64 benchmarks, skills, links, documented commands, schemas, packaging |
+| `python -m pytest -n auto` | Code, 228 benchmarks, skills, links, documented commands, schemas, packaging |
 | `python scripts/live_check.py` | Real requests to the public services |
 | `claude plugin validate . --strict` | Plugin and marketplace manifests |
 | `claude plugin eval . --runs 3` | Claude's behaviour. Uses your Claude account and costs tokens |
@@ -43,6 +43,10 @@ Never record a result for a check that was not run.
 **A discipline:** see `disciplines/README.md`.
 
 **A statistical test:** add a function to `stats.py`, its parameters to `TESTS`, its R and SPSS code to `equivalent_code`, the name to the list in `mcp_server.py`, and a test against a published value.
+
+**A command group:** add `scripts/phdri/commands/<name>.py` with `register(group, cmd, A)`. It is found by itself. Add a row to `core/using-the-tools.md`.
+
+**An advanced model:** add a function to `models.py`, its parameters and R code, reference values in `tests/data/reference.R`, and a test.
 
 **A service:** add a client in `integrations/` that returns `http.paper(...)`, list it in `search.py`, test it with a recorded reply shape, add a live check, and document its limits and licence.
 

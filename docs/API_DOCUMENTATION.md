@@ -20,7 +20,18 @@ Every integration is optional. Without a network connection or keys, the skills 
 | `run_statistical_test` | One test with effect size and interval | no | no |
 | `generate_research_report` | Report with labelled, sourced claims | no | yes |
 | `check_thesis_consistency` | Numbering, citations, objectives, template | no | no |
-| `manage_research_milestones` | Local project record | no | yes |
+| `manage_research_milestones` | Local project record and its history | no | yes |
+| `run_advanced_model` | One of 14 advanced models, with R code | no | no |
+| `run_meta_analysis` | Pooled effect and checks | no | no |
+| `analyse_research_gaps` | Contradictions and gaps with evidence | no | no |
+| `read_systematic_review` | Status, conflicts, agreement, PRISMA counts, history | no | no |
+| `read_qualitative_project` | Codebook, traced themes, quotation check | no | no |
+| `explore_knowledge_graph` | Questions to a graph file | no | no |
+| `check_grant_application` | Eligibility, budget, documents | no | no |
+| `verify_research_files` | Changed or missing research files | no | no |
+| `project_dashboard` | Project status from the records | no | if asked |
+
+Decisions in a review, codes, laboratory entries, encryption and running scripts are available from the command line only. They need a named person, a passphrase or trust in a script.
 
 Every tool returns `{"ok": true, "result": …}` or `{"ok": false, "error": {"code", "message", "hint"}}`.
 
@@ -36,7 +47,9 @@ Every tool returns `{"ok": true, "result": …}` or `{"ok": false, "error": {"co
 | `service_error` | The service failed or sent an unreadable reply | Try later |
 | `missing_dependency` | A Python package is absent | Run the command in `hint` |
 | `file_not_found`, `path_not_allowed`, `unsupported_type`, `corrupt_file`, `password_protected` | File problems | Follow `hint` |
-| `invalid_input` | Wrong or missing parameter | Correct it |
+| `invalid_input`, `unexpected_input` | Wrong or missing parameter, or a value of the wrong kind | Correct it |
+| `history_changed`, `record_damaged`, `record_altered` | A record was edited outside the tool or is incomplete | Restore a backup |
+| `passphrase_required`, `wrong_passphrase` | Encryption | Type the passphrase in your own terminal |
 
 A failed lookup gives a reference the status `unverified`. Only a clear answer from the DOI system gives `not_found`.
 
@@ -91,6 +104,10 @@ Requests to one service are spaced apart. Replies 429 and 5xx, and connection fa
 - **Use:** finds the registration agency when Crossref has no record, then reads metadata from it. This keeps DataCite DOIs (datasets, theses, preprints) from being reported as false.
 - **Limits:** none found in the page read; the client waits 0.3 seconds between calls.
 - [Resolution documentation](https://www.doi.org/the-identifier/resources/factsheets/doi-resolution-documentation)
+
+### Grants.gov, NIH RePORTER, OpenAlex awards
+- **Use:** open calls in the United States, funded NIH projects, and awards named in publications. No key is needed.
+- **Limits:** they do not cover most countries' funders. A search result is a lead; read the call itself.
 
 ### Zotero
 - **Use:** read-only search of your own library.

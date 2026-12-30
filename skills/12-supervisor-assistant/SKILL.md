@@ -1,6 +1,6 @@
 ---
 name: 12-supervisor-assistant
-description: "Manages doctoral research progress for students and supervisors: milestones, meeting notes, action items, supervisor feedback, chapter reviews, progress reports and completion tracking, with separate student and supervisor permissions. Use when the user says 'track my PhD progress', 'log my supervision meeting', 'process my supervisor's comments', 'write my progress report', 'review this student's chapter', 'what should I do next', or 'plan my milestones'."
+description: "Manages doctoral research progress for students and supervisors: milestones, meeting notes, action items, supervisor feedback, chapter reviews, progress reports, a project dashboard, thesis chapter, dataset and publication status, and a history of changed questions and methods, with separate student and supervisor permissions. Use when the user says 'track my PhD progress', 'log my supervision meeting', 'process my supervisor's comments', 'write my progress report', 'review this student's chapter', 'show my project dashboard', 'what should I do next', or 'plan my milestones'."
 ---
 
 # Research supervisor assistant
@@ -28,11 +28,12 @@ Keeps one honest record of the project that both sides can rely on: what was agr
 | Submit a milestone | yes | no |
 | Approve or request revisions | **no** | yes |
 | Private notes | write and read own | **cannot see them** |
-| Record decisions | yes | cannot edit the student's |
+| Record decisions, questions, methods, datasets, chapters, publications, conclusions | yes | cannot edit the student's |
+| Log a quality issue | yes | yes |
 | Add feedback | no (may record what was received as a document or meeting) | yes |
 | Export or erase the project | yes | no |
 
-**The role is declared, not authenticated.** Anyone who can open the project files can read everything in them, including private notes. These rules prevent mistakes; they are not security. Say this when a project is created or shared. For real separation keep private notes in a separate folder that is not shared.
+**The role is declared, not authenticated.** Anyone who can open the project files can read everything in them, including private notes. These rules prevent mistakes; they are not security. Say this when a project is created or shared. For real separation, keep the record on the student's computer and send the supervisor the encrypted copy from step 7, which does not contain private notes.
 
 ## Workflow
 
@@ -57,7 +58,27 @@ phd.py project update ./my-phd --role student --id ID --data '{"status": "submit
 
 Notes are private unless `"private": false` is given. A supervisor reviews a milestone with `--role supervisor` and a status of `approved` or `revisions_requested`, only after the student has submitted it.
 
-Types: `milestone`, `action`, `decision`, `note`, `meeting`, `feedback`, `document`. Milestone statuses: `planned`, `in_progress`, `submitted`, `approved`, `revisions_requested`.
+| Type | Statuses |
+|---|---|
+| `milestone` | `planned`, `in_progress`, `submitted`, `approved`, `revisions_requested` |
+| `chapter` | `not_started`, `drafting`, `with_supervisor`, `revising`, `complete` |
+| `dataset` | `planned`, `collecting`, `cleaning`, `ready`, `archived` |
+| `publication` | `planned`, `drafting`, `submitted`, `under_review`, `revisions`, `accepted`, `published`, `rejected` |
+| `question` | `open`, `needs_evidence`, `answered`, `dropped` |
+| `method` | `proposed`, `agreed`, `in_use`, `replaced` |
+| `conclusion` | `draft`, `supported`, `withdrawn` |
+| `issue` | `open`, `fixed`, `accepted`; needs a `category`: `false_citation`, `unsupported_claim`, `calculation_error`, `failed_workflow`, `other` |
+
+Also `action`, `decision`, `note`, `meeting`, `feedback`, `document`.
+
+New wording for a question, method or conclusion needs a reason, and the old wording is kept:
+
+```
+phd.py project update ./my-phd --role student --id ID --data '{"text": "…", "why": "Pilot interviews showed …"}'
+phd.py project history ./my-phd --role student
+```
+
+When a check by this plugin turns out wrong, such as a false reference that was missed, log it as an `issue`. That record shows which kinds of error keep coming back.
 
 ### 3. Meetings
 
@@ -78,14 +99,27 @@ phd.py project show ./my-phd --role student
 phd.py project report ./my-phd --role student
 ```
 
-Complete `templates/progress-report.md` from recorded facts. Report delays with the cause, effect and plan. Completion is the share of milestones **approved**, not effort or words written.
-
-### 7. Export or erase
+For an overview with everything that needs attention, build the dashboard. It also counts a systematic review, workflow, reproducibility record and laboratory record when these are in the folder:
 
 ```
+phd.py dashboard build ./my-phd --role student --out dashboard.html
+```
+
+It shows "Not recorded" where there are no entries. Do not fill such a part from memory or a guess; ask, and record the answer. Use `--role supervisor` for a copy that the supervisor will see.
+
+Complete `templates/progress-report.md` from recorded facts. Report delays with the cause, effect and plan. Completion is the share of milestones **approved**, not effort or words written.
+
+### 7. Share, protect, export or erase
+
+```
+phd.py project share ./my-phd --role student --out for-supervisor.enc
+phd.py secure lock ./my-phd
+phd.py secure unlock ./my-phd
 phd.py project export ./my-phd --role student --out my-phd.json
 phd.py project erase ./my-phd --role student --confirm "exact project title"
 ```
+
+`share` writes only what the supervisor may see, encrypted. `secure decrypt` opens it. `lock` encrypts the whole record and removes the readable copy. **The user types the passphrase in their own terminal.** Never ask for it in the chat, choose it or put it in a command. Without it the content is lost.
 
 Erasing cannot be undone. Offer an export first, and run it only on the student's direct request.
 
@@ -99,6 +133,8 @@ Erasing cannot be undone. Offer an export first, and run it only on the student'
 - Chapter review
 - Progress report
 - Project export
+- Dashboard page
+- Encrypted copy for the supervisor
 
 ## Quality checks
 
@@ -109,6 +145,7 @@ Erasing cannot be undone. Offer an export first, and run it only on the student'
 - [ ] Report figures match `project show`
 - [ ] Every feedback point is answered or listed as open
 - [ ] Delays are stated plainly
+- [ ] Nothing marked "Not recorded" was described as progress
 
 ## Boundaries
 

@@ -42,8 +42,23 @@ Export from Zotero, Mendeley or EndNote as `.bib`. Ask for a check first and for
 ### Finishing the thesis
 Ask for a consistency check on all chapters in order. To use your university's rules, copy `templates/thesis/generic.yaml`, edit it, and tell Claude where it is.
 
+### A systematic review with two screeners
+Export from each database as RIS, PubMed or BibTeX. Claude imports the files, removes duplicates and gives each reviewer their own list. Reviewers do not see each other's decisions until both have finished. Disagreements are settled by a named person, and the PRISMA counts come from the recorded decisions.
+
+### A research gap
+Ask for contradictions and gaps in a folder of papers. First you correct the draft coding. Then each candidate comes with papers, pages, contrary evidence, a confidence level and the further search that would test it.
+
+### Interviews
+Replace names first with a map that you supply. You define the codes; Claude can suggest codes, which count only after you accept them. Every theme leads back to exact words in a transcript.
+
+### An analysis that others can repeat
+Record the dataset and run your script through `repro run`. Later, `repro check` runs it again and compares the outputs. It runs your script on your computer, so use it only for scripts you trust.
+
+### Your dashboard
+"Show my project dashboard" writes one page with chapters, datasets, publications, feedback and what is late. It counts only what is recorded; other parts say "Not recorded".
+
 ### Working with a supervisor
-`project init` creates a private record on your computer. Notes are private by default. The student and supervisor roles stop mistakes but are not a login: anyone who can open the folder can read everything.
+`project init` creates a private record on your computer. Notes are private by default. The student and supervisor roles stop mistakes but are not a login: anyone who can open the folder can read everything. To send your supervisor a copy without private notes, use `project share`; to encrypt the whole record, use `secure lock`. Type the passphrase in your own terminal, not in the chat.
 
 ## Commands
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0] - 2026-12-30
+
+Projects, commands and server tools from version 1 keep working.
+
+**Added**
+- Eight skills: knowledge graph, systematic review, meta-analysis, qualitative analysis, reproducibility, grant intelligence, laboratory manager, presentation intelligence.
+- Research gap engine with contradictions, page-level evidence and confidence levels.
+- 14 advanced models, five more sample-size designs and meta-analysis, compared with R.
+- Project dashboard; chapters, datasets, publications, questions, methods, conclusions and quality issues in the project record; a history of changed wording.
+- Encryption for the project record and single files, and an encrypted supervisor copy without private notes.
+- Nine more server tools (20 in total), 164 more benchmark scenarios (228 in total) and 14 more evaluation cases (32 in total, not yet run).
+
+**Fixed**
+- CSV files with one column were split at a letter by the automatic separator guess.
+- Meta-analysis did not start on Python 3.10.
+- Input of the wrong shape was reported as a bug in the tool.
+
 ## [1.0.0] - 2026-12-29
 
 First release, for Claude.

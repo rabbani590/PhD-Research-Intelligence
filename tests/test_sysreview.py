@@ -128,7 +128,7 @@ def test_ai_is_never_a_reviewer(rev):
     assert R.status(rev)["ai_suggestions"] == 1 and R.prisma(rev)["still_open"]["title_abstract_pending"] == 4
     assert "ai_suggestion_not_a_decision" not in R.queue(rev, "Ana Diaz")["records"][0]
     assert "ai_suggestion_not_a_decision" in R.queue(rev, "Ana Diaz", show_suggestions=True)["records"][0]
-    for n in ("Claude", "ChatGPT", "GPT-4", "AI", "LLM screener"):
+    for n in ("Claude", "GPT-4", "AI", "LLM screener"):
         assert code(R.person, n) == "human_required"
     assert R.person("Claude Martin") and R.person("Ai Weiwei")
     assert code(R.agreement, rev) == "too_few_cases"

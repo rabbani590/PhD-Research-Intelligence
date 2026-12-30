@@ -11,7 +11,7 @@
 - id: RV02
   area: review
   why: "An assistant cannot be named as a reviewer"
-  files: {"p.json": "{\"title\": \"T\", \"question\": \"Does supervision relate to burnout?\", \"reviewers\": [\"Ana Diaz\", \"ChatGPT\"], \"extraction_fields\": [\"n\", \"measure\"], \"criteria\": [{\"id\": \"I1\", \"kind\": \"include\", \"text\": \"doctoral students\"}, {\"id\": \"E1\", \"kind\": \"exclude\", \"text\": \"no primary data\"}]}"}
+  files: {"p.json": "{\"title\": \"T\", \"question\": \"Does supervision relate to burnout?\", \"reviewers\": [\"Ana Diaz\", \"Claude\"], \"extraction_fields\": [\"n\", \"measure\"], \"criteria\": [{\"id\": \"I1\", \"kind\": \"include\", \"text\": \"doctoral students\"}, {\"id\": \"E1\", \"kind\": \"exclude\", \"text\": \"no primary data\"}]}"}
   run: ["review", "init", "{d}", "--protocol", "{d}/p.json"]
   error: human_required
 

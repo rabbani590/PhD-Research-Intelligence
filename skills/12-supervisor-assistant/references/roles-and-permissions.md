@@ -14,6 +14,8 @@ The project file stores entries with their author role. Each command is checked 
 | Meeting | yes | own; status and response on the supervisor's | yes | own | yes |
 | Feedback | no | status and response | yes | own | yes |
 | Document | yes | yes | no | no | yes |
+| Question, method, dataset, chapter, publication, conclusion | yes | yes | no | no | yes |
+| Quality issue | yes | own | yes | own | yes |
 
 If the tool refuses something, the tool's answer wins over this table. Explain the refusal and who can do it.
 
@@ -21,6 +23,7 @@ If the tool refuses something, the tool's answer wins over this table. Explain t
 
 - **Identity.** `--role supervisor` is a statement, not a login.
 - **File access.** The project is an ordinary file. Folder sharing, backups and cloud sync decide who can read it.
+- **Secrecy of the open file.** Private notes are readable in it. `secure lock` encrypts the record when it is not in use, and `project share` gives the supervisor an encrypted copy without the private notes.
 - **Integrity.** Someone with write access can edit the file by hand. The history is a convenience, not legal evidence.
 
 For approvals that count, use the university's official system and record its reference here.

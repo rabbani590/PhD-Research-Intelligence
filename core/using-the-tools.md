@@ -24,7 +24,9 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `viz` | `render` |
 | `thesis` | `check` |
 | `journal` | `match`, `assess` |
-| `project` | `init`, `show`, `add`, `update`, `report`, `export`, `erase` |
+| `project` | `init`, `show`, `add`, `update`, `history`, `report`, `share`, `export`, `erase` |
+| `dashboard` | `data`, `build` |
+| `secure` | `encrypt`, `decrypt`, `lock`, `unlock` (the user types the passphrase in their own terminal) |
 | `workflow` | `list`, `plan`, `status`, `complete` |
 | `discipline` | `list`, `show`, `fit` |
 | `review` | Systematic review record: import, screen, resolve, extract, counts (`review --help`) |

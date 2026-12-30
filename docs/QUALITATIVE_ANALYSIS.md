@@ -37,7 +37,7 @@ Krippendorff's alpha for nominal data reproduces three worked examples in Krippe
 
 ## Privacy
 
-- The project file holds transcript text in plain form. It is excluded from git through a `.gitignore`, and is not encrypted by these commands.
+- The project file holds transcript text in plain form. It is excluded from git through a `.gitignore`, and is not encrypted by these commands. `secure encrypt` makes an encrypted copy.
 - The name map is used once and not stored.
 - Identifier flags find patterns: email addresses, numbers, titles with names, capitalised words. They are tuned to English and miss much. A person has to read the text.
 - No command in this group uses the network.
