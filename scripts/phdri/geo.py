@@ -436,7 +436,7 @@ def convert(path, out, to=None, **kw) -> dict:
     r = project(d, to) if to else d
     if to and Path(out).suffix.lower() == ".geojson" and _crs(to) != _crs("EPSG:4326"):
         raise PhdriError("invalid_input", "GeoJSON holds WGS 84 only.", "Leave out --to, or save points as .csv.")
-    return {**save(r, out, [f"reference system taken as {kw['crs']}"] * bool(kw.get("crs")) + ([f"reprojected to {to}"] if to else [])), "accuracy_m": r.get("accuracy_m"), "notes": d["notes"]}
+    return {**save(r, out, [f"reference system taken as {kw.get('crs')}"] * bool(kw.get("crs")) + ([f"reprojected to {to}"] if to else [])), "accuracy_m": r.get("accuracy_m"), "notes": d["notes"]}
 
 
 def mask(path, out, least=100.0, most=1000.0, seed=None, **kw) -> dict:

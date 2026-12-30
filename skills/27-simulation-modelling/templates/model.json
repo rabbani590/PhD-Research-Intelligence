@@ -1,0 +1,14 @@
+{
+  "title": "Cooling of a heated body",
+  "purpose": "Temperature after 60 minutes for a given surface",
+  "kind": "ode",
+  "states": {"T": {"initial": 90, "equation": "-k * (T - T_room)", "unit": "degC", "meaning": "temperature of the body"}},
+  "parameters": {
+    "k": {"value": 0.05, "unit": "1/min", "meaning": "cooling rate", "source": "assumed", "low": 0.02, "high": 0.08},
+    "T_room": {"value": 21, "unit": "degC", "meaning": "room temperature", "source": "measured, notebook page", "low": 19, "high": 23}
+  },
+  "outputs": {"T": "T"},
+  "time": {"start": 0, "end": 60, "points": 61, "unit": "min"},
+  "assumptions": ["The temperature is the same throughout the body", "The room temperature does not change"],
+  "boundary_conditions": ["Still air on all sides"]
+}

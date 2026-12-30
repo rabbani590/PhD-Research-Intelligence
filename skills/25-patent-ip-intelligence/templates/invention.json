@@ -1,0 +1,13 @@
+{
+  "title": "Short name of the invention",
+  "problem": "What people cannot do, or do badly, today",
+  "solution": "What the invention does differently",
+  "concepts": [["first concept", "synonym"], ["second concept", "synonym"]],
+  "cpc": [],
+  "features": [
+    {"id": "F1", "text": "One feature in one sentence", "essential": true, "evidence": "Experiment, notebook page or dataset"}
+  ],
+  "contributors": [{"name": "Name", "contribution": "What this person thought of", "employer": "Employer at that time"}],
+  "disclosures": [],
+  "search_log": []
+}

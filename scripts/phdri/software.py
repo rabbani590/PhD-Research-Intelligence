@@ -226,12 +226,16 @@ def test(folder, argv=None, timeout=1800, out=None) -> dict:
                 argv = ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
             elif (root / "tests" / "testthat").is_dir():
                 argv = ["Rscript", "-e", "testthat::test_dir('tests/testthat', stop_on_failure = TRUE)"]
+            elif any((root / "tests").glob("*.R")):
+                argv = ["Rscript", next((f"tests/{n}" for n in ("run.R", "test.R") if (root / "tests" / n).is_file()), "tests/" + sorted(f.name for f in (root / "tests").glob("*.R"))[0])]
             elif (root / "pom.xml").is_file():
                 argv = ["mvn", "-q", "test"]
             elif (root / "build" / "CTestTestfile.cmake").is_file():
                 argv = ["ctest", "--test-dir", "build", "--output-on-failure"]
             elif (root / "Makefile").is_file() and re.search(r"(?m)^test\s*:", (root / "Makefile").read_text(errors="replace")):
                 argv = ["make", "test"]
+            elif (root / "CMakeLists.txt").is_file():
+                raise PhdriError("not_built", "The CMake project has not been built.", "Run: cmake -B build && cmake --build build, and then this command again.")
             else:
                 raise PhdriError("no_tests", "No tests were recognised.", "Give the command after two dashes, for example: software test . -- Rscript tests/run.R")
         if any(SEC.search(a) for a in argv):
