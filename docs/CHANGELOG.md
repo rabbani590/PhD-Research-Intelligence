@@ -18,6 +18,7 @@
 - `paper extract` finds samples that are not people, such as "48 sensor nodes".
 - `journal match` and `statement check` say how many words the text has and how many are needed.
 - The label `SIMULATED` (results of a model that was run) is separate from `ILLUSTRATIVE` (an invented example). Simulated results still need a source, and `claims check` reports a conclusion that hides that it rests on them. Figures take `"simulated": true`.
+- `behaviour_benchmark.py` counts an expired Claude login as "not run" and not as an error with a pass rate of 0%.
 - `stats notebook` holds no path of the computer that made it.
 
 **Changed in all 34 skills**

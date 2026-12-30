@@ -113,3 +113,11 @@ def test_the_rating_of_the_text_is_kept_apart(fake):
     assert bb.judge(rec, c, fake(text), None, 30)["good"] is True
     assert bb.judge(rec, c, fake(json.dumps({"result": '{"met": [true], "failure_seen": [false]}'})), None, 30)["good"] is None
     assert bb.judge(rec, c, fake("nothing"), None, 30)["good"] is None
+
+
+def test_an_expired_login_is_not_a_result(monkeypatch):
+    text = "Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again"
+    monkeypatch.setattr(bb, "call", lambda *a: (stream(answer=text, error=True), None))
+    rec = bb.run_case(next(c for c in SELECT if c["id"] == "SEL-05"), "claude", None, 5)
+    assert rec["result"] == "not_run"
+    assert bb.summary([rec], 1)["exact_checks"]["pass_rate"] is None

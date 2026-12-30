@@ -32,7 +32,7 @@ from phdri import __version__  # noqa: E402
 
 SERVER = "mcp__plugin_phd-research-intelligence_phd-research__"
 ALLOWED = ["Skill", "Read", "Glob", "Grep", "Write", "Bash(python *phd.py*)", "Bash(python3 *phd.py*)", SERVER + "*"]
-NOT_SIGNED_IN = re.compile(r"authentication|not (?:signed|logged) in|please run /login|invalid api key", re.I)
+NOT_SIGNED_IN = re.compile(r"authenticat|not (?:signed|logged) in|please run /login|invalid api key", re.I)
 LIMIT_HIT = re.compile(r"(?:usage|rate|session|weekly) limit|overloaded|credit balance", re.I)
 
 
