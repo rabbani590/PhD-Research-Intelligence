@@ -102,7 +102,7 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 | Semantic Scholar | Simulated replies |
 | Installation | Into a clean Claude Code on every push: all skills and 40 server tools found, each tool called |
 
-Check extracted fields on the cited page before you use them. More: [acceptance report of version 3.1](docs/ACCEPTANCE_REPORT.md), [testing](docs/TESTING.md), [audit and known limits](docs/AUDIT.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
+Check extracted fields on the cited page before you use them. More: [acceptance report of version 3.2](docs/ACCEPTANCE_REPORT.md), [testing](docs/TESTING.md), [audit and known limits](docs/AUDIT.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
 
 ## Documentation
 

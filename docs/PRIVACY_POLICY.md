@@ -1,6 +1,6 @@
 # Privacy policy
 
-For the plugin PhD Research Intelligence, version 3.1. The plugin runs on your computer. Its authors receive nothing from you and run no server.
+For the plugin PhD Research Intelligence, version 3.2. The plugin runs on your computer. Its authors receive nothing from you and run no server.
 
 ## Where data goes
 

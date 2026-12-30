@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [3.2.0] - 2026-12-30
+
+The existing skills made clearer, after a test run by a user. One helper is new, `00-start-here`; no research skill was added.
 
 **Fixed**
 - An abstract in a Markdown or Word file ends at the next heading.
