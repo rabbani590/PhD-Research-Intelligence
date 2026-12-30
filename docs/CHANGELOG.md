@@ -28,8 +28,10 @@
 - Long tables of commands moved from `SKILL.md` to `references/`. No `SKILL.md` is longer than 165 lines.
 
 **Measured with Claude (30 December 2026, claude-opus-5-5)**
-- Skill selection: 29 of 35 requests right (83%), after one description was repaired between runs. In the other six Claude answered without a skill. A second try of these six gave two more, so the latest result of each request is 31 of 35 (89%). On that computer 209 skills were installed and every description was cut to about 55 characters.
-- After that, the first words of ten descriptions and the instructions of the server were changed. This change is not measured yet.
+- Skill selection, one request for each skill: 29 of 35 right in the first full round (83%), after one description had been repaired. The misses were repaired and asked again: 31, then 33 of 35 by the latest result of each request (94%). Missed requests were asked up to three times and the others once, so 94% is the best state and not an average.
+- Still missed: tightening one sentence (06) and slides without a file (20). Claude answered these without a skill.
+- The descriptions of 00, 03, 14, 16, 21 and 26 changed after their request had passed. The server was not running in these tests, because the package `mcp` was missing there.
+- On that computer 209 skills were installed, and descriptions were cut to about 55 characters.
 
 **Added**
 - `00-start-here`: for someone who does not know where to begin. It asks for field, stage and deadline, chooses one step and hands over. A clear request goes straight to its skill.
