@@ -36,6 +36,32 @@ def _coef(term, b, se, z, p, ci, **kw):
 
 # ---- Multilevel
 
+def _fit_mixed(np, model, reml=True):
+    """Fit with several optimisers and keep the best likelihood. One alone can stop at a zero variance and still report success, with an infinite likelihood."""
+    best, last = None, None
+    for method in ("lbfgs", "bfgs", "powell", "nm"):
+        if method == "nm" and best is not None:
+            break
+        try:
+            m = model().fit(reml=reml, method=[method])
+            sound = m.converged and math.isfinite(m.llf) and bool(np.isfinite(np.asarray(m.bse_fe)).all())
+            if sound and (best is None or m.llf > best.llf + 1e-6):
+                best = m
+        except (np.linalg.LinAlgError, ValueError) as exc:
+            last = exc
+    if best is None:
+        raise PhdriError("no_convergence", "The estimation did not converge, so no result is given.", "Remove random slopes or redundant predictors, or centre and scale the predictors.") from last
+    return best
+
+
+def _fixed_se(np, m, cov):
+    """Standard errors from the generalised least squares formula, as lme4 and textbooks give them. Those of statsmodels are a few per cent larger in small samples."""
+    info = 0
+    for X, Z in zip(m.model.exog_li, m.model.exog_re_li):
+        info = info + X.T @ np.linalg.solve(m.scale * np.eye(len(X)) + Z @ cov @ Z.T, X)
+    return np.sqrt(np.diag(np.linalg.inv(info)))
+
+
 def mixed(df, outcome, predictors, group, slopes=(), reml=True, alpha=.05):
     """Linear mixed model with a random intercept per group, and random slopes when asked for."""
     np, pd, st = _np()
@@ -59,20 +85,22 @@ def mixed(df, outcome, predictors, group, slopes=(), reml=True, alpha=.05):
     notes = []
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
+        m = _fit_mixed(np, lambda: smf.mixedlm(f, r, groups="grp", re_formula=re_f), reml)
         try:
-            m = smf.mixedlm(f, r, groups="grp", re_formula=re_f).fit(reml=reml, method=["lbfgs", "bfgs", "powell"])
-            null = smf.mixedlm("v0 ~ 1", r, groups="grp").fit(reml=True, method=["lbfgs", "bfgs", "powell"])
-        except (np.linalg.LinAlgError, ValueError) as exc:
-            raise PhdriError("no_convergence", "The model could not be fitted.", "Remove random slopes or redundant predictors, or rescale the variables.") from exc
-    if not m.converged:
-        raise PhdriError("no_convergence", "The estimation did not converge, so no result is given.", "Remove random slopes, or centre and scale the predictors.")
+            null = _fit_mixed(np, lambda: smf.mixedlm("v0 ~ 1", r, groups="grp"))
+        except PhdriError:  # only the ICC needs it
+            null = None
+            notes.append("The model without predictors could not be fitted, so its ICC is not given. Its variance between groups is probably zero.")
     rc = np.asarray(m.cov_re)
     sdr = np.sqrt(np.clip(np.diag(rc), 0, None))
     if (sdr ** 2 < 1e-4 * m.scale).any() and len(slopes) == 0 or (len(slopes) and (sdr.min() == 0 or np.linalg.eigvalsh(rc / np.outer(sdr, sdr))[0] < 1e-3)):
         notes.append("A random effect is estimated at or near zero (singular fit). Simplify the random part.")
-    ci, names = np.asarray(m.conf_int(alpha)), m.model.exog_names
-    cov = np.asarray(m.cov_re)
-    v0, s2 = float(np.asarray(null.cov_re)[0, 0]), float(null.scale)
+    names, cov = m.model.exog_names, np.asarray(m.cov_re)
+    b, se = np.asarray(m.fe_params), _fixed_se(np, m, cov)
+    z = b / se
+    pz, half = 2 * st.norm.sf(np.abs(z)), st.norm.ppf(1 - alpha / 2) * se
+    ci = np.column_stack([b - half, b + half])
+    v0, s2 = (float(np.asarray(null.cov_re)[0, 0]), float(null.scale)) if null is not None else (None, None)
     X, Z = m.model.exog, m.model.exog_re
     fixed = float(np.var(X @ np.asarray(m.fe_params)))
     rand = float(np.mean(np.einsum("ij,jk,ik->i", Z, cov, Z)))
@@ -85,10 +113,10 @@ def mixed(df, outcome, predictors, group, slopes=(), reml=True, alpha=.05):
         resid = np.asarray(m.model.endog) - X @ np.asarray(m.fe_params)
     if len(sizes) < 20:
         notes.append(f"Only {len(sizes)} groups: normal-based p-values are too small. Use Satterthwaite or Kenward-Roger degrees of freedom in R (lmerTest).")
-    return {"test": f"Linear mixed model ({'REML' if reml else 'ML'})", "coefficients": [_coef(label(n), m.fe_params.iloc[i], m.bse_fe.iloc[i], m.tvalues.iloc[i], m.pvalues.iloc[i], ci[i]) for i, n in enumerate(names)],
+    return {"test": f"Linear mixed model ({'REML' if reml else 'ML'})", "coefficients": [_coef(label(n), b[i], se[i], z[i], pz[i], ci[i]) for i, n in enumerate(names)],
             "random_effects": {"variance": {n: float(cov[i, i]) for i, n in enumerate(rn)}, "sd": {n: float(s) for n, s in zip(rn, sd)}, "residual_variance": float(m.scale),
                                "correlations": [{"between": [rn[i], rn[j]], "r": float(cov[i, j] / (sd[i] * sd[j]))} for i in range(len(rn)) for j in range(i) if sd[i] * sd[j] > 0]},
-            "icc_without_predictors": v0 / (v0 + s2), "effect_size": {"r2_marginal": fixed / total, "r2_conditional": (fixed + rand) / total}, "log_likelihood": float(m.llf),
+            "icc_without_predictors": None if v0 is None else v0 / (v0 + s2), "effect_size": {"r2_marginal": fixed / total, "r2_conditional": (fixed + rand) / total}, "log_likelihood": float(m.llf),
             "n": len(d), "groups": len(sizes), "group_sizes": {"min": int(sizes.min()), "median": float(sizes.median()), "max": int(sizes.max())}, "assumptions": [{"on": "residuals", **_shapiro(resid)}],
             "advice": [*notes, "p-values and intervals use the normal distribution, not adjusted degrees of freedom.", "Models with different predictors can be compared by likelihood only when fitted with ML (reml: false)."]}
 
