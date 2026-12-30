@@ -115,6 +115,27 @@ def start(folder, files, title=None, kind="defence", extra=None) -> dict:
                   "note": "Leads come from pattern checks. A reviewer must confirm each in the text before using it."})
 
 
+def proof(f, raw) -> tuple[dict, str | None]:
+    """Check one finding against the text: quoted words must be there, missing words must not. Returns it with its page, and the reason to refuse it."""
+    pages = [_flat(t) for t in raw]
+    f, bad = dict(f), None
+    if f["basis"] == "quote":
+        q = _flat(f["quote"])
+        at = [i for i, t in enumerate(pages, 1) if q and q in t]
+        if len(f["quote"].split()) < 4:
+            bad = "The quotation is shorter than four words."
+        elif not at and q not in "".join(pages):
+            bad = "These words are not in the manuscript."
+        elif at and f.get("page") not in at:
+            f["page"] = at[0]
+    else:
+        hits = {w: [i for i, t in enumerate(raw, 1) if re.search(rf"(?<!\w){re.escape(w.casefold())}", re.sub(r"\s+", " ", t.casefold()))] for w in f["looked_for"]}
+        hits = {w: v[:8] for w, v in hits.items() if v}
+        if hits:
+            bad = "The manuscript does contain " + "; ".join(f"'{w}' on page {', '.join(map(str, v))}" for w, v in hits.items()) + ". Read it there, then quote what is wrong with it."
+    return f, bad
+
+
 def add(folder, data) -> dict:
     """Save one reviewer's findings. A challenge that the text does not bear out is refused and counted."""
     data, d = validate(data, "defence"), _load(folder)
@@ -124,25 +145,9 @@ def add(folder, data) -> dict:
     if any(r["round"] == n and r["reviewer"] == who for r in d["reviews"]):
         raise PhdriError("already_done", f"The {who} reviewer has already reported on round {n}.", "A new version starts a new round: defence revise.")
     raw = _parts(folder, d)
-    pages = [_flat(t) for t in raw]
-    whole = "".join(pages)
     kept, refused = [], []
     for f in data["findings"]:
-        f, bad = dict(f), None
-        if f["basis"] == "quote":
-            q = _flat(f["quote"])
-            at = [i for i, t in enumerate(pages, 1) if q and q in t]
-            if len(f["quote"].split()) < 4:
-                bad = "The quotation is shorter than four words."
-            elif not at and q not in whole:
-                bad = "These words are not in the manuscript."
-            elif at and f.get("page") not in at:
-                f["page"] = at[0]
-        else:
-            hits = {w: [i for i, t in enumerate(raw, 1) if re.search(rf"(?<!\w){re.escape(w.casefold())}", re.sub(r"\s+", " ", t.casefold()))] for w in f["looked_for"]}
-            hits = {w: v[:8] for w, v in hits.items() if v}
-            if hits:
-                bad = "The manuscript does contain " + "; ".join(f"'{w}' on page {', '.join(map(str, v))}" for w, v in hits.items()) + ". Read it there, then quote what is wrong with it."
+        f, bad = proof(f, raw)
         if bad:
             refused.append({"title": f["title"], "why": bad})
             continue

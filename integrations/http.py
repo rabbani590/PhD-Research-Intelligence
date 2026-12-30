@@ -174,7 +174,7 @@ def plain(text: str | None) -> str | None:
 def paper(source: str, **kw) -> dict:
     """The common shape for a search result."""
     base = {"id": None, "type": "article", "title": None, "authors": [], "year": None, "container": None, "volume": None, "issue": None, "pages": None,
-            "publisher": None, "doi": None, "url": None, "abstract": None, "cited_by": None, "open_access_url": None, "retracted": None, "source": source}
+            "publisher": None, "doi": None, "url": None, "abstract": None, "cited_by": None, "open_access_url": None, "retracted": None, "notices": None, "source": source}
     unknown = set(kw) - set(base)
     if unknown:
         raise ValueError(f"unknown fields: {unknown}")

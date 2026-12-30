@@ -50,7 +50,7 @@ def _family_key(name: str) -> str:
     return norm_text(name).split(" ")[-1] if norm_text(name) else ""
 
 
-def compare_metadata(found: dict, title=None, year=None, author=None) -> dict:
+def compare_metadata(found: dict, title=None, year=None, author=None, container=None) -> dict:
     """Field-by-field comparison of a reference with a registry record."""
     out = {}
     if title:
@@ -70,10 +70,17 @@ def compare_metadata(found: dict, title=None, year=None, author=None) -> dict:
         whole = norm_text(f"{people[0].get('given', '')} {fam}") if people else ""
         ok = fam is None or _family_key(given) in whole.split() or norm_text(given) == norm_text(fam)
         out["first_author"] = {"given": given, "found": fam, "ok": ok}
+    if container and found.get("container"):
+        a, b = norm_text(container).replace("&", "and"), norm_text(found["container"])
+        short = lambda x, y: len(x.split()) > 1 and len(x.split()) <= len(y.split()) and all(any(w.startswith(v) for w in y.split()) for v in x.split())  # J Exp Psychol
+        same = similarity(a, b) >= .85 or short(a, b)
+        out["container"] = {"given": container, "found": found["container"], "ok": True if same else None}
+        if not same:
+            out["container"]["note"] = "The journal or book differs from the registry. It may be an unusual abbreviation, a former title, or the wrong journal. Look."
     return out
 
 
-def verify_doi(doi, title=None, year=None, author=None) -> dict:
+def verify_doi(doi, title=None, year=None, author=None, container=None) -> dict:
     """Look a DOI up and compare it. A failed lookup is 'unverified', never 'not_found'."""
     d = normalise_doi(doi)
     if not d:
@@ -87,8 +94,8 @@ def verify_doi(doi, title=None, year=None, author=None) -> dict:
         if exc.code == "not_found":
             return {"doi": d, "status": "not_found", "reason": exc.message, "checked": True}
         return {"doi": d, "status": "unverified", "reason": exc.message, "hint": exc.hint, "checked": False}
-    cmp = compare_metadata(rec, title, year, author)
-    bad = [k for k, v in cmp.items() if not v["ok"]]
+    cmp = compare_metadata(rec, title, year, author, container)
+    bad = [k for k, v in cmp.items() if v["ok"] is False]
     if bad:
         status, reason = "mismatch", "The DOI belongs to a record whose " + ", ".join(b.replace("_", " ") for b in bad) + " differ(s) from the reference."
     elif rec.get("retracted"):
@@ -97,7 +104,7 @@ def verify_doi(doi, title=None, year=None, author=None) -> dict:
         status, reason = "resolved", "The DOI exists, but no title was given to compare with it."
     else:
         status, reason = "verified", "The DOI exists and the supplied details agree."
-    return {"doi": d, "status": status, "reason": reason, "checked": True, "retracted": rec.get("retracted"), "comparison": cmp,
+    return {"doi": d, "status": status, "reason": reason, "checked": True, "retracted": rec.get("retracted"), "notices": rec.get("notices"), "comparison": cmp,
             "record": {k: rec.get(k) for k in ("title", "authors", "year", "container", "volume", "issue", "pages", "publisher", "type")}, "agency": rec.get("agency"),
             "note": "No retraction flag does not prove that a work stands; check the publisher's page or Retraction Watch. Verification does not show that the source supports the sentence citing it."}
 
@@ -113,14 +120,15 @@ def verify_references(refs: list[dict]) -> dict:
         if stop:
             items.append({"id": label, "doi": r["doi"], "status": "unverified", "checked": False, "reason": stop})
             continue
-        res = verify_doi(r["doi"], r.get("title"), r.get("year"), (r.get("authors") or [None])[0])
+        res = verify_doi(r["doi"], r.get("title"), r.get("year"), (r.get("authors") or [None])[0], r.get("container"))
         items.append({"id": label, **res})
         if not res["checked"] and "PHDRI_OFFLINE" in res["reason"]:
             stop = res["reason"]
     count = {}
     for x in items:
         count[x["status"]] = count.get(x["status"], 0) + 1
-    return clean({"summary": count, "items": items, "all_verified": bool(items) and set(count) == {"verified"}})
+    look = [{"id": x["id"], "why": k, **v} for x in items for k, v in {"notice": {"notices": x["notices"]} if x.get("notices") else None, "journal": (x.get("comparison") or {}).get("container")}.items() if v and v.get("ok") is not True]
+    return clean({"summary": count, "items": items, "to_look_at": look, "all_verified": bool(items) and set(count) == {"verified"}})
 
 
 def _path():

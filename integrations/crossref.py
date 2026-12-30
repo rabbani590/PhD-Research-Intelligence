@@ -21,12 +21,13 @@ def to_paper(m: dict) -> dict:
     title = http.plain((m.get("title") or [None])[0])
     sub = http.plain((m.get("subtitle") or [None])[0]) if m.get("subtitle") else None
     updates = [u for u in (m.get("updated-by") or []) if "retraction" in str(u.get("type", "")).lower() or "withdraw" in str(u.get("type", "")).lower()]
+    notices = [{"type": str(u.get("type") or "update"), "doi": normalise_doi(u.get("DOI")), "date": "-".join(f"{n:02d}" for n in ((u.get("updated") or {}).get("date-parts") or [[]])[0] if n)} for u in m.get("updated-by") or []]
     by_title = bool(title and title.upper().startswith(("RETRACTED", "WITHDRAWN")))
     people = [{"family": a.get("family") or a.get("name") or "", "given": a.get("given") or ""} for a in m.get("author") or []]
     return http.paper("crossref", id=m.get("DOI"), type=TYPES.get(m.get("type"), "article"), title=f"{title}: {sub}" if title and sub and sub.lower() not in title.lower() else title,
                       authors=[p for p in people if p["family"]], year=date, container=http.plain((m.get("container-title") or [None])[0]) if m.get("container-title") else None,
                       volume=m.get("volume"), issue=m.get("issue"), pages=m.get("page") or m.get("article-number"), publisher=m.get("publisher"), doi=normalise_doi(m.get("DOI")),
-                      url=m.get("URL"), abstract=http.plain(m.get("abstract")), cited_by=m.get("is-referenced-by-count"), retracted=True if updates or by_title else None)
+                      url=m.get("URL"), abstract=http.plain(m.get("abstract")), cited_by=m.get("is-referenced-by-count"), retracted=True if updates or by_title else None, notices=notices or None)
 
 
 def work(doi: str) -> dict:
