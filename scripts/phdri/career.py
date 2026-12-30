@@ -156,8 +156,9 @@ def cv(rec: dict, out, kind="postdoc", style="apa", narrative=False) -> dict:
             "still_open": [x for x in r["problems"] if x["level"] in ("warning", "gap")], "note": "Only entries of the record were used. Adapt length and order to the rules of the call. Check photo, birth date and family status: many countries advise against them."}
 
 
-_NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
-_COUNT = re.compile(r"\b(\d{1,4}|" + "|".join(_NUM) + r")\s+((?:[\w-]+\s+){0,3}?)(publications?|papers?|articles?|courses?|modules?|students?|theses|grants?|awards?|prizes?|talks?|datasets?|patents?)\b", re.I)
+_NUM = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())} | {w: 10 * i for i, w in enumerate("twenty thirty forty fifty sixty seventy eighty ninety hundred".split(), 2)}
+_NUM |= {f"{t}-{u}": _NUM[t] + _NUM[u] for t in "twenty thirty forty fifty sixty seventy eighty ninety".split() for u in "one two three four five six seven eight nine".split()}
+_COUNT = re.compile(r"\b(\d{1,4}|" + "|".join(sorted(_NUM, key=len, reverse=True)) + r")\s+((?:[\w-]+\s+){0,3}?)(publications?|papers?|articles?|courses?|modules?|students?|theses|grants?|awards?|prizes?|talks?|datasets?|patents?)\b", re.I)
 _KEYS = {"publication": "publications", "paper": "publications", "article": "publications", "course": "teaching", "module": "teaching", "student": "supervision", "thes": "supervision", "grant": "funding", "award": "awards", "prize": "awards", "talk": "talks", "dataset": "outputs", "patent": "outputs"}
 _STRONG = re.compile(r"\b(world[- ]class|world[- ]leading|internationally (?:renowned|recogni[sz]ed)|leading (?:expert|researcher|authority)|pioneer(?:ed|ing)?|first ever|unique(?:ly)?|unparalleled|ground-?breaking|outstanding|extensive experience|highly cited|renowned|expert in)\b", re.I)
 _DEGREE = re.compile(r"\b(Ph\.?\s?D\.?|doctorate|doctoral degree|D\.?Phil\.?|M\.?Sc\.?|M\.?A\.|MBA|M\.?Tech\.?|B\.?Sc\.?|B\.?Tech\.?|habilitation)(?!\w)", re.I)

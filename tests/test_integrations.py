@@ -253,7 +253,7 @@ def test_mcp_handshake_over_stdio(csv):
             return tools, *(json.loads(x.content[0].text) for x in (good, bad, off))
 
     tools, good, bad, off = asyncio.run(asyncio.wait_for(go(), 90))
-    assert {t.name for t in tools} == TOOLS and all(len(t.description) > 60 for t in tools)
+    assert {t.name for t in tools} >= TOOLS and len(tools) == 37 and all(len(t.description) > 60 for t in tools)
     assert good["ok"] and good["result"]["test"] == "Welch t-test"
     assert bad["error"]["code"] == "file_not_found" and off["error"]["code"] == "offline"
 

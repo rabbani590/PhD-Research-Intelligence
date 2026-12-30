@@ -287,6 +287,245 @@ def project_dashboard(project_dir: str, role: Literal["student", "supervisor"], 
     return {**d, "page": dashboard.write(d, output_path)["file"]} if output_path else d
 
 
+# ---- version 3: skills 21 to 34
+
+def _new(path: str | None) -> str | None:
+    """A new file may be written where the user asked. These tools never replace an existing one."""
+    from phdri.common import check_path
+
+    if path and check_path(path, must_exist=False).exists():
+        raise PhdriError("file_exists", f"'{Path(path).name}' exists and was not changed.", "Choose another name.")
+    return path
+
+
+def _want(view: str, **given) -> None:
+    gone = [k for k, v in given.items() if v in (None, "", [], {})]
+    if gone:
+        raise PhdriError("invalid_input", f"'{view}' needs {' and '.join(gone)}.")
+
+
+@tool("Check a study plan for ethics review")
+def research_ethics_check(plan: dict[str, Any] | None = None, document_path: str | None = None, project_dir: str | None = None) -> dict:
+    """List what a study needs before ethics review, with the reason for each point. plan follows schemas/ethics-plan.schema.json. With document_path, an information sheet or consent form
+    (.docx, .pdf, .md) is checked for its required parts. With project_dir, the recorded approval and its end date are read. This tool gives no approval and no exemption: only the committee can."""
+    from phdri import ethics
+
+    if not (plan or document_path or project_dir):
+        raise PhdriError("invalid_input", "Give a plan, a document_path or a project_dir.")
+    return {**({"plan": ethics.check(plan)} if plan else {}), **({"document": ethics.consent_check(document_path)} if document_path else {}), **({"approval": ethics.status(project_dir)} if project_dir else {})}
+
+
+@tool("Draft a consent or ethics document", read_only=False)
+def generate_consent_document(plan: dict[str, Any], kind: Literal["information_sheet", "consent_form", "assent", "application", "amendment"], output_path: str) -> dict:
+    """Write a draft (.docx or .md) from the study plan. Only facts of the plan are used, and everything else becomes a marked gap that the researcher completes.
+    Never fill a gap with an invented contact, reference or approval, and never record a consent that a participant did not give."""
+    from phdri import ethics
+
+    return ethics.draft(plan, kind, _new(output_path))
+
+
+@tool("Write a data management plan", read_only=False)
+def create_data_management_plan(plan: dict[str, Any], output_path: str) -> dict:
+    """Write a data management plan (.docx or .md) after the Science Europe core requirements. plan follows schemas/dmp.schema.json. Missing answers become marked gaps. The funder's own template comes first if there is one."""
+    from phdri import rdm
+
+    return rdm.plan(plan, _new(output_path))
+
+
+@tool("Validate a dataset record")
+def validate_dataset_metadata(metadata: dict[str, Any], data_folder: str | None = None, project_dir: str | None = None) -> dict:
+    """Check a dataset record (schemas/dataset-metadata.schema.json): completeness, the FAIR principles, and whether anything stands in the way of sharing. With data_folder the listed files are searched for
+    columns that look like personal data; with project_dir the ethics record and dataset versions are read. Nothing is uploaded, and a person confirms every release."""
+    from phdri import rdm
+
+    return {"metadata": rdm.metadata(metadata), "fair": rdm.fair(metadata), "release": rdm.release(metadata, project_dir, data_folder)}
+
+
+@tool("Check or write a questionnaire", read_only=False)
+def generate_questionnaire(questionnaire: dict[str, Any], output_path: str | None = None) -> dict:
+    """Check wording, answer options, order and purpose of a questionnaire that you drafted with the researcher (schemas/questionnaire.schema.json). With output_path (.docx or .md) the form is also written.
+    Published scales keep their wording and need permission. Never invent answers of participants, validity evidence or reliability values."""
+    from phdri import survey
+
+    out = _new(output_path)
+    r = {"check": survey.check(questionnaire)}
+    return {**r, "form": survey.form(questionnaire, out)} if out else r
+
+
+@tool("Rehearse a peer review", read_only=False)
+def review_academic_manuscript(review_dir: str, action: Literal["start", "status", "assess", "report"], files: list[str] | None = None, title: str | None = None, references: str | None = None,
+                               output_path: str | None = None) -> dict:
+    """Rehearse a review before submission. start reads the manuscript (files) and prepares four separate reviewers; status and assess read the record; report writes the reviews to output_path.
+    The reviewers' points are added by the reviewer agents through the command line. This is a rehearsal: never call it peer review, and never use it for a confidential manuscript of others."""
+    from phdri import defence, peer
+
+    if action == "start":
+        _want("start", files=files)
+        return peer.start(review_dir, files, title, references)
+    if action == "report":
+        _want("report", output_path=output_path)
+        return peer.report(review_dir, _new(output_path))
+    return peer.assess(review_dir) if action == "assess" else defence.status(review_dir)
+
+
+@tool("Search patent prior art", network=True)
+def search_patent_prior_art(invention: dict[str, Any] | None = None, export_files: list[str] | None = None, claims: dict[str, str] | None = None, uspto_query: str | None = None, limit: int = 25) -> dict:
+    """invention (schemas/invention.schema.json) gives search strings for patent databases; export_files reads downloads from Google Patents, Lens, PATENTSCOPE or Espacenet; claims (name to claim text) puts the
+    invention's features beside claim elements; uspto_query searches US applications and needs USPTO_API_KEY. Only uspto_query is sent out: ask before sending words from an unfiled invention.
+    No statement on novelty, patentability or freedom to operate follows from the result. That needs a patent professional."""
+    from phdri import patent
+
+    if not (invention or export_files or uspto_query):
+        raise PhdriError("invalid_input", "Give an invention, export_files or a uspto_query.")
+    if claims:
+        _want("claims", invention=invention)
+    out = {}
+    if invention:
+        out["search_plan"] = patent.search_plan(invention)
+    if export_files:
+        out["landscape"] = patent.landscape(export_files)
+    if claims:
+        out["comparison"] = patent.compare(invention, claims)
+    if uspto_query:
+        from integrations.uspto import search
+
+        out["uspto"] = search(uspto_query, limit)
+    return out
+
+
+@tool("Inspect research software")
+def analyse_research_software(path: str) -> dict:
+    """Read a script or project folder (Python, R, MATLAB, C, C++, Java) and list problems in structure, seeds, paths, secrets, tests and documentation, with line numbers. The code is read and never run.
+    Tests and timings run only from the command line, by the user's choice. Do not say that code works because it was read."""
+    from phdri import software
+
+    return software.inspect(path)
+
+
+@tool("Compare recorded run times")
+def benchmark_research_algorithm(runs_path: str | None = None, runs: dict[str, Any] | None = None) -> dict:
+    """Compare algorithms from recorded times: medians, intervals, ratio to the baseline, and growth with the input size. Give the file that `phd.py software bench` wrote, or a table of times as in the skill's template.
+    This tool runs no program. Never estimate a time that was not measured."""
+    from phdri import software
+
+    if (runs_path is None) == (runs is None):
+        raise PhdriError("invalid_input", "Give runs_path or runs, not both.")
+    return software.analyse(software.load_runs(runs_path) if runs_path else runs)
+
+
+@tool("Run a simulation model", read_only=False)
+def run_simulation_workflow(model: dict[str, Any], step: Literal["check", "run", "sensitivity", "uncertainty", "calibrate", "validate", "code"] = "run", data_path: str | None = None, output: str | None = None,
+                            language: Literal["python", "matlab", "r"] = "python", seed: int = 0, output_path: str | None = None) -> dict:
+    """Solve and test a model of equations (schemas/simulation.schema.json). The equations are parsed as arithmetic, and no other code can run. calibrate and validate need data_path with measurements; use different data for the two.
+    code returns a script in another language that was not run. output_path saves the course over time (run) or the samples (uncertainty). A good fit is not proof of the mechanism."""
+    from phdri import simulate as s
+
+    if step in ("calibrate", "validate"):
+        _want(step, data_path=data_path)
+    out = _new(output_path)
+    return {"check": lambda: s.check(model), "run": lambda: s.run(model, out), "sensitivity": lambda: s.sensitivity(model, output=output, seed=seed), "uncertainty": lambda: s.uncertainty(model, output=output, seed=seed, out=out),
+            "calibrate": lambda: s.calibrate(model, data_path, output=output, seed=seed), "validate": lambda: s.validate_model(model, data_path, output=output), "code": lambda: s.code(model, language)}[step]()
+
+
+@tool("Analyse a set of publications")
+def perform_bibliometric_analysis(files: list[str], analysis: Literal["overview", "laws", "terms", "authors", "countries", "references", "coupling", "evolution"] = "overview", least: int = 2, top: int = 60,
+                                  cuts: list[int] | None = None) -> dict:
+    """Describe exported records (Scopus, Web of Science, RIS, BibTeX, PubMed): growth and leading sources, Lotka and Bradford, networks of terms, authors, countries, cited references or coupling, and themes over periods (cuts are
+    the last years of each period). Counts describe this export only and do not measure quality."""
+    from phdri import biblio as b
+
+    if analysis == "evolution":
+        _want("evolution", cuts=cuts)
+    d = b.load(files)
+    return {"overview": lambda: b.overview(d), "laws": lambda: b.laws(d), "evolution": lambda: b.evolution(d, cuts, least)}.get(analysis, lambda: b.network(d, analysis, least, top))()
+
+
+@tool("Analyse a spatial dataset", read_only=False)
+def analyse_geospatial_dataset(path: str, analysis: Literal["check", "measure", "moran", "pattern", "join", "zones", "accuracy", "map"] = "check", value: str | None = None, polygons: str | None = None, crs: str | None = None,
+                               x: str | None = None, y: str | None = None, output_path: str | None = None) -> dict:
+    """Check a vector or raster file and its reference system, measure on the ellipsoid, test spatial autocorrelation (moran, needs value) or clustering (pattern), count points in polygons (join), summarise a raster by polygon (zones),
+    judge a classified map (accuracy), or draw a map (map, needs output_path). crs states what the coordinates are when the file does not. Mask homes, nests and sacred or protected places before sharing any map."""
+    from phdri import geo as g
+
+    kw, out = {"crs": crs, "x": x, "y": y}, _new(output_path)
+    if analysis == "moran":
+        _want("moran", value=value)
+    if analysis in ("join", "zones"):
+        _want(analysis, polygons=polygons)
+    if analysis == "map":
+        _want("map", output_path=out)
+    return {"check": lambda: g.info(path, **kw), "measure": lambda: g.measure(path, out, **kw), "moran": lambda: g.autocorrelation(path, value, out=out, **kw), "pattern": lambda: g.pattern(path, polygons, **kw),
+            "join": lambda: g.join(path, polygons, out, value, **kw), "zones": lambda: g.zones(path, polygons), "accuracy": lambda: g.accuracy(path), "map": lambda: g.draw(path, out, value, **kw)}[analysis]()
+
+
+@tool("Evaluate a machine-learning model")
+def evaluate_ai_model(path: str, target: str, step: Literal["check", "compare", "scores", "groups"] = "check", score: str | None = None, prediction: str | None = None, group: str | None = None, split: str | None = None,
+                      time: str | None = None, models: list[Literal["baseline", "linear", "forest", "boosting", "svm"]] | None = None, positive: str | None = None, seed: int = 0) -> dict:
+    """check looks for leakage and weak points in a dataset; compare runs nested cross-validation on the training rows; scores gives AUC, calibration and threshold measures with intervals from a column of predicted probabilities (score);
+    groups compares the errors of saved predictions between groups. The final test on held-out rows is done once, from the command line, so that it is logged. Results hold for these data only."""
+    from phdri import aieval as e
+
+    if step == "scores":
+        _want("scores", score=score)
+    if step == "groups":
+        _want("groups", prediction=prediction, group=group)
+    return {"check": lambda: e.check(path, target, split, group=group, time=time), "compare": lambda: e.cross_validate(path, target, tuple(models or ("baseline", "linear", "forest")), split, group, time, positive=positive, seed=seed),
+            "scores": lambda: e.scores(path, target, score, positive=positive, seed=seed), "groups": lambda: e.groups(path, target, prediction, group, positive, seed=seed)}[step]()
+
+
+@tool("Prepare an academic CV", read_only=False)
+def prepare_academic_cv(record: dict[str, Any], output_path: str | None = None, kind: Literal["faculty", "postdoc", "fellowship", "teaching", "industry"] = "postdoc", narrative: bool = False, statement: str | None = None) -> dict:
+    """Check a person's academic record (schemas/career.schema.json) and, with output_path, write the CV (.docx or .md). statement is the text of a letter or statement: sentences that go beyond the record are listed.
+    Published, accepted, submitted and planned work stay apart. Never add a publication, degree, grade, prize or duty that the person did not give."""
+    from phdri import career
+
+    r = {"check": career.check(record)}
+    if statement:
+        r["statement"] = career.support(statement, record)
+    if output_path:
+        r["cv"] = career.cv(record, _new(output_path), kind, narrative=narrative)
+    return r
+
+
+@tool("Assess research impact", read_only=False)
+def assess_research_impact(record: dict[str, Any], output_path: str | None = None, kind: Literal["impact", "academic", "societal", "industry", "policy", "case-study"] = "impact") -> dict:
+    """Sort each effect (schemas/impact.schema.json) by what its evidence shows: demonstrated, in use, reached people, or expected. A claim without evidence is lowered and never raised. With output_path the report is written.
+    Citations, downloads and news show reach, not benefit. Never invent a user, a quote or a figure."""
+    from phdri import impact
+
+    r = {"matrix": impact.matrix(record)}
+    return {**r, "report": impact.report(record, _new(output_path), kind)} if output_path else r
+
+
+@tool("Compare academic conferences")
+def discover_academic_conferences(conferences: list[dict[str, Any]], abstract: str | None = None, today: str | None = None) -> dict:
+    """Sort calls that were found on the web and copied with link and day of checking (schemas/conference.schema.json): days left, fit to an abstract, and recorded evidence for or against each organiser.
+    This tool does not search the web itself: use web search first and open every call. A doubtful sign is not a finding of fraud. Never invent a conference, date or fee."""
+    from phdri import conference as c
+
+    d = {"conferences": conferences}
+    return {**c.shortlist(d, abstract, today), "evidence": [{"name": x.get("name"), **c.assess(x)} for x in conferences if x.get("checks")]}
+
+
+@tool("Support an academic translation", read_only=False)
+def translate_academic_document(source_path: str, action: Literal["protect", "restore", "terms", "check", "bilingual"], target_language: Literal["en", "hi", "te", "ar", "fr", "de", "es", "zh", "ja"] | None = None,
+                                source_language: Literal["en", "hi", "te", "ar", "fr", "de", "es", "zh", "ja"] = "en", translation_path: str | None = None, glossary_path: str | None = None, key_path: str | None = None,
+                                output_path: str | None = None) -> dict:
+    """The words are translated by you in the conversation; this tool guards the rest. protect replaces equations, citations, code and statistics by marks; restore puts them back (key_path); terms lists candidates for a glossary;
+    check compares source and translation for numbers, units, citations, equations, headings and glossary terms; bilingual writes both side by side. A clean check does not judge meaning: a reader of both languages must do that."""
+    from phdri import translate as t
+
+    if action in ("protect", "restore", "terms", "bilingual"):
+        _want(action, output_path=output_path)
+    if action in ("check", "bilingual"):
+        _want(action, translation_path=translation_path, target_language=target_language)
+    if action == "restore":
+        _want(action, key_path=key_path)
+    out = _new(output_path)
+    return {"protect": lambda: t.protect(source_path, out), "restore": lambda: t.restore(source_path, key_path, out), "terms": lambda: t.terms(source_path, out),
+            "check": lambda: t.compare(source_path, translation_path, source_language, target_language, glossary_path, out), "bilingual": lambda: t.bilingual(source_path, translation_path, out, source_language, target_language)}[action]()
+
+
 def main() -> None:
     logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
     mcp.run("stdio")
