@@ -82,7 +82,9 @@ def check_size(p: Path) -> Path:
             with zipfile.ZipFile(p) as z:
                 if sum(i.file_size for i in z.infolist()) > MAX_UNZIPPED:
                     raise PhdriError("file_too_large", f"'{p.name}' expands to more than 1 GB.")
-        except zipfile.BadZipFile as exc:
+        except PhdriError:
+            raise
+        except Exception as exc:  # damaged files raise more types than BadZipFile
             raise PhdriError("corrupt_file", f"'{p.name}' is not a valid {'ZIP' if p.suffix.lower() == '.zip' else 'Office'} file.",
                              "It may be password-protected or an old .doc/.xls file; save it again in the current format.") from exc
     return p

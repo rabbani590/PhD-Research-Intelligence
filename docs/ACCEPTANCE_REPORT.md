@@ -10,15 +10,15 @@
 | Existing server tools preserved | 37 of 37, and 3 new ones | Server started, all tools listed and called |
 | Tests of version 3.0 run on version 3.1 | 1,001 of 1,003 passed | The other two expect exactly 37 server tools, and there are 40 now |
 | New academic scenarios | 216 (200 asked for) | 8 fields, 9 kinds of work, 3 each |
-| Tests collected | 1,338 (1,003 in version 3.0) | Linux, Python 3.13, with R, Tesseract, compilers and Claude Code installed |
-| Passed | 1,338 | Also 1,338 on Python 3.10 |
+| Tests collected | 1,340 (1,003 in version 3.0) | Linux, Python 3.13, with R, Tesseract, compilers and Claude Code installed |
+| Passed | 1,340 | Also 1,340 on Python 3.10 |
 | Failed | 0 | |
 | Skipped | 0 | On a computer without R or the other programs, their tests are skipped with a reason |
 | Coverage | 85% of statements (84% in version 3.0) | Library and server |
 | Comparison with R | 180 random datasets, no difference left | Seven faults of version 3.0 found and repaired |
-| Damaged files | More than 2,800, no internal error | Eleven file types |
-| Vulnerabilities in packages | 0 known on Python 3.13 with the newest versions | On Python 3.10, Pillow has known ones without a repaired version there |
-| Findings of the security audit | 9 found, 6 closed, 3 open (1 medium, 2 low) | [Security audit](SECURITY_AUDIT.md). It is not a certification |
+| Damaged files | More than 2,800, no internal error left | More than ten file types |
+| Vulnerabilities in packages | 1 known on Python 3.13 with the newest versions | CVE-2026-137940 in a part of Pillow that is not used here; no fixed version yet, and the check on GitHub makes an exception for it. On Python 3.10, Pillow has known ones without a repaired version there |
+| Findings of the security audit | 11 found, 7 closed, 4 open (1 medium, 3 low) | [Security audit](SECURITY_AUDIT.md). It is not a certification |
 | Server tools validated | 40 of 40 called | Through the real protocol |
 | Integration tests | 6 for installation, start, tools and removal, besides those for each service | `tests/test_installation.py`, `tests/test_integrations.py`; real services through the "live services" job |
 | **Claude behaviour tests** | **0 of 277 run** | The runner is ready. It needs a computer that is signed in to Claude |

@@ -26,6 +26,7 @@ No new skill. All commands, server tools and project files of version 3.0 keep w
 - Endless values, constant outcomes and perfect fits give a clear error and no empty result.
 - Sample size for a correlation, now as in R's pwr.
 - Size and unpacking limits for datasets, JSON and YAML; limits for huge PDF pages, growing YAML and nested JSON; R and other programs no longer receive API keys.
+- An Excel file with an impossible ZIP version gave an internal error.
 - `stats reported` was missing in `core/using-the-tools.md`.
 
 **Changed**

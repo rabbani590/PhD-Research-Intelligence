@@ -213,6 +213,23 @@ def _seeds(d):
     return {"form.docx": pilot.read_form, "t.docx": documents.load, "t.xlsx": load_data, "t.pdf": documents.load, "t.csv": load_data, "t.json": load_data, "t.xml": load_data, "t.sql": load_data, "t.vtt": qualitative.read_transcript, "t.bib": citations.load_references, "t.yaml": read_yaml}
 
 
+def test_an_office_file_with_an_impossible_zip_version_is_refused(tmp_path):
+    p = tmp_path / "a.xlsx"
+    with zipfile.ZipFile(p, "w") as z:
+        z.writestr("a.xml", "<a/>")
+    b = bytearray(p.read_bytes())
+    b[b.index(b"PK\x01\x02") + 6] = 82
+    p.write_bytes(bytes(b))
+    refused(lambda: load_data(p), "corrupt_file")
+
+
+def test_image_formulas_of_pillow_are_not_used():
+    """The GitHub check ignores CVE-2026-137940, which exists only in ImageMath. This holds as long as nothing here uses it."""
+    for d in ("scripts", "integrations"):
+        for f in (ROOT / d).rglob("*.py"):
+            assert "ImageMath" not in f.read_text(encoding="utf-8"), f
+
+
 def test_damaged_files_never_cause_an_internal_error(tmp_path):
     """Bytes are changed, cut out, doubled or cut off at random, always in the same way."""
     import random

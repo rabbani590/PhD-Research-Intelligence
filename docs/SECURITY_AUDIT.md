@@ -8,7 +8,7 @@ Related pages: [threat model](THREAT_MODEL.md), [test report](SECURITY_TEST_REPO
 
 | Area | State |
 |---|---|
-| Dependencies | On Python 3.11 and later, a new installation has no known vulnerability. **On Python 3.10, Pillow has known vulnerabilities and no fixed version exists. Use 3.11 or later for files from strangers.** Versions have lower limits and are not locked |
+| Dependencies | On Python 3.11 and later, a new installation has one known vulnerability, in a part of Pillow that is not used here (finding 10). **On Python 3.10, Pillow has known vulnerabilities and no fixed version exists. Use 3.11 or later for files from strangers.** Versions have lower limits and are not locked |
 | API keys | Read from the environment only. None is in the repository, in a message or in the cache. New in 3.1: programs started from here do not receive them, except your own scripts |
 | Uploaded files | Type and size are checked first: 100 MB, or `PHDRI_MAX_FILE_MB`. New in 3.1: the limit counts for datasets, JSON and YAML too |
 | PDF and pictures | New in 3.1: a page is drawn with at most 40 million pixels |
@@ -37,6 +37,8 @@ Related pages: [threat model](THREAT_MODEL.md), [test report](SECURITY_TEST_REPO
 | 7 | Pillow on Python 3.10 | Medium | **Open**: needs a newer Python |
 | 8 | Versions of packages are not locked, and the installer does not check their hashes | Low | **Open**: update regularly |
 | 9 | An answer of a service is read before its size is checked | Low | **Open**: only fixed services are asked |
+| 10 | CVE-2026-137940: a formula in Pillow's ImageMath can crash the program. No fixed version exists yet. Neither this plugin nor a package that it installs calls ImageMath | Low | **Open**: update Pillow when it is fixed. The check on GitHub makes an exception for this one number |
+| 11 | An Excel file with an impossible ZIP version gave an internal error (found by random damage on GitHub) | Low | Closed |
 
 Closed findings have tests in `tests/test_security.py`.
 
