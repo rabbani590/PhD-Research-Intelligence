@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import ast
 import math
+import time
 import operator
-from pathlib import Path
 
 from .common import PhdriError, check_path, clean, need, read_json, validate, write_atomic, write_table
 from .writer import blank, fill, table, write
@@ -17,6 +17,8 @@ _OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, as
 _CMP = {ast.Lt: operator.lt, ast.LtE: operator.le, ast.Gt: operator.gt, ast.GtE: operator.ge, ast.Eq: operator.eq, ast.NotEq: operator.ne}
 _FUN = ("sin", "cos", "tan", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "exp", "log", "log10", "sqrt", "abs", "where", "minimum", "maximum", "sign", "floor")
 
+LIMIT = 120  # seconds for one run
+
 
 def load(path) -> dict:
     return check(read_json(path))
@@ -25,6 +27,8 @@ def load(path) -> dict:
 def compile_expr(text: str, names: set):
     """Turn an expression into a function of a dict. Only arithmetic, comparisons and the listed functions are possible."""
     np = need("numpy")
+    if len(str(text)) > 2000:
+        raise PhdriError("bad_expression", "The expression is longer than 2,000 characters.", "Split it into states or outputs.")
     try:
         tree = ast.parse(str(text).replace("^", "**").strip(), mode="eval").body
     except (SyntaxError, ValueError, RecursionError, MemoryError) as exc:
@@ -43,7 +47,9 @@ def compile_expr(text: str, names: set):
             return lambda e, k=n.id: e[k]
         if isinstance(n, ast.BinOp) and type(n.op) in _OPS:
             f, a, b = _OPS[type(n.op)], go(n.left), go(n.right)
-            return lambda e: f(np.float64(a(e)) if np.isscalar(a(e)) else a(e), b(e)) if f is not operator.pow else np.power(np.asarray(a(e), float), b(e))
+            if f is operator.pow:
+                return lambda e: np.power(np.asarray(a(e), float), b(e))
+            return lambda e: f(np.asarray(a(e))[()], b(e))  # a numpy number, so that x/0 gives inf
         if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd)):
             a, s = go(n.operand), -1 if isinstance(n.op, ast.USub) else 1
             return lambda e: s * a(e)
@@ -89,6 +95,8 @@ class _Model:
         self.start = [compile_expr(m["states"][s]["initial"], set(self.pars)) for s in self.states]
         self.out = {k: compile_expr(v, every) for k, v in m["outputs"].items()}
         t = m.get("time") or {"end": 0}
+        if t["end"] - t.get("start", 0) > 1e6 and m["kind"] == "map":
+            raise PhdriError("invalid_input", "A map is limited to a million steps.")
         self.t = self.np.linspace(t.get("start", 0), t["end"], t.get("points", 101)) if m["kind"] == "ode" else self.np.arange(int(t.get("start", 0)), int(t["end"]) + 1).astype(float) if m["kind"] == "map" else self.np.array([0.0])
 
     def run(self, over=None, tight=1.0, times=None):
@@ -105,7 +113,18 @@ class _Model:
                     s = self.m.get("solver") or {}
                     from scipy.integrate import solve_ivp
 
-                    rhs = lambda t, y: [float(f({**p, "t": t, **dict(zip(self.states, y))})) for f in self.f]
+                    stop, lost = time.monotonic() + LIMIT, 0
+
+                    def rhs(t, y):
+                        nonlocal lost
+                        d = [float(f({**p, "t": t, **dict(zip(self.states, y))})) for f in self.f]
+                        lost += not all(map(math.isfinite, d))
+                        if lost > 200:  # a solver can try such steps for ever
+                            raise PhdriError("not_finite", f"The equations give no finite number near t = {t:.4g}.", "Check units, signs and starting values.")
+                        if time.monotonic() > stop:
+                            raise PhdriError("solver_failed", f"One run took longer than {LIMIT} seconds and stopped at t = {t:.4g}.", "Try method BDF or Radau, or a shorter time.")
+                        return d
+
                     r = solve_ivp(rhs, (min(self.t[0], T[0]), max(T[-1], self.t[0] + 1e-12)), y0, t_eval=T, method=s.get("method", "LSODA"), rtol=max(s.get("rtol", 1e-6) / tight, 3e-14), atol=s.get("atol", 1e-9) / tight)
                     if not r.success or r.y.shape[1] != len(T):
                         raise PhdriError("solver_failed", f"The solver stopped: {r.message}", "Look for a division by zero, a stiff model (try method BDF or Radau) or values that grow without limit.")
@@ -450,7 +469,6 @@ def grid(sizes: list[float], values: list[float], dimensions=2, theoretical_orde
 
 def code(m: dict, language: str) -> dict:
     """The same model as a script for Python, MATLAB or R, to repeat the run independently."""
-    import json
     import re
 
     check(m)

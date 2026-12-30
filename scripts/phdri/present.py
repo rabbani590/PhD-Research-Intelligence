@@ -4,7 +4,6 @@ A slide with a numeric result needs a source, in the same way as a report. Text 
 """
 from __future__ import annotations
 
-import math
 import re
 from pathlib import Path
 

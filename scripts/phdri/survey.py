@@ -8,7 +8,7 @@ import math
 import re
 
 from .common import PhdriError, check_path, clean, need, read_json, validate, write_table
-from .writer import blank, fill, table, write
+from .writer import fill, write
 
 NOTE = "These checks find common faults in wording and structure. They do not make the questionnaire valid or reliable. That needs expert review, interviews about how people understand the questions, a pilot and an analysis of real answers."
 
@@ -275,7 +275,7 @@ def score(q: dict, path, out=None, min_answered=.8, sheet=None) -> dict:
     validate(q, "questionnaire")
     if not 0 < min_answered <= 1:
         raise PhdriError("invalid_input", "min_answered is a share between 0 and 1.")
-    np, pd = need("numpy"), need("pandas")
+    pd = need("pandas")
     cons, _, _ = _ids(q)
     df, bad = _answers(q, path, sheet)
     res, scores = {}, pd.DataFrame(index=df.index)

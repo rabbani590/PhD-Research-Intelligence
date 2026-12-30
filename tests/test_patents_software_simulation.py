@@ -115,3 +115,25 @@ def test_expressions_cannot_run_code(bad):
 
 def test_oscillating_meshes_are_not_called_converged():
     assert simulate.grid([9000, 4000, 1000], [1.0, 1.2, 1.1])["warnings"]
+
+
+@pytest.mark.parametrize("eq", ["9**9**9**9", "T**(T**(T**T))", "exp(exp(exp(T)))", "T.__class__", "(lambda: 1)()", "[x for x in (1,)]", "'a'*10**10", "open('x')", "k" + "*k" * 900, "k" + "+k" * 5000])
+def test_hostile_equations_end_quickly(eq):
+    """A model file can come from anybody. It must neither run code nor keep the computer busy."""
+    import time
+
+    m = {"title": "Hostile", "kind": "ode", "states": {"T": {"initial": 90, "equation": eq}}, "parameters": {"k": {"value": .5}}, "outputs": {"T": "T"}, "time": {"start": 0, "end": 60, "points": 5}}
+    t = time.monotonic()
+    try:
+        simulate.run(m)
+    except PhdriError as exc:
+        assert exc.code in ("bad_expression", "not_finite", "invalid_input", "solver_failed")
+    assert time.monotonic() - t < 15
+
+
+def test_damaged_patent_table_is_refused(tmp_path):
+    (tmp_path / "p.csv").write_bytes(b"id,title,assignee,inventor/author,priority date\nUS-1234567-B2,Pro\x00be,Agri,Rao,2020-01-02\n\"US-1,\x0d\x0dx")
+    try:
+        patent.load(tmp_path / "p.csv")
+    except PhdriError as exc:
+        assert exc.code in ("corrupt_file", "invalid_input", "empty_file")

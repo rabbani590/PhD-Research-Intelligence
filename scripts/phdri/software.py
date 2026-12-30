@@ -6,9 +6,7 @@ from __future__ import annotations
 
 import ast
 import json
-import math
 import re
-import shutil
 import sys
 from pathlib import Path
 

@@ -537,7 +537,6 @@ def autocorrelation(path, value, k=8, within=None, contiguity=False, perms=999, 
     sim, lz = np.empty(perms), R @ z
     loc = z * lz
     Ws = W + np.eye(n)
-    G = Ws @ y / (Ws.sum(1))
     more = np.zeros(n)
     rest = [np.delete(np.arange(n), i) for i in range(n)]
     for t in range(perms):

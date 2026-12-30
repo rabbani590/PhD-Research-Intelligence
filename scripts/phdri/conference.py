@@ -4,7 +4,7 @@ from __future__ import annotations
 import datetime as dt
 from collections import defaultdict
 
-from .common import PhdriError, clean, norm_text, validate
+from .common import PhdriError, clean, validate
 from .sources import day, deadlines as _deadlines, problem, today as _today, weigh
 from .writer import blank, fill, table, write
 

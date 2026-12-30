@@ -239,7 +239,7 @@ def _binary(np, df, target, positive, columns):
 
 def scores(path, target, score, other=None, positive=None, threshold=.5, seed=0, boot=1000) -> dict:
     """Ranking, probability and threshold measures for predicted probabilities, with intervals; two models on the same cases when other is given."""
-    np, pd = need("numpy"), need("pandas")
+    np = need("numpy")
     sk = need("sklearn.metrics", "scikit-learn")
     from scipy.stats import norm
 
@@ -352,7 +352,7 @@ def groups(path, target, prediction, group, positive=None, threshold=.5, seed=0,
 
 def runs(path, metric="score", model="model", block="fold", train_share=None, reference=None, lower_is_better=False) -> dict:
     """Compare models over the same folds, seeds or datasets, with a test that allows for overlapping training sets; use reference for an ablation."""
-    np, pd = need("numpy"), need("pandas")
+    np = need("numpy")
     from scipy import stats as st
 
     df = load_data(path)

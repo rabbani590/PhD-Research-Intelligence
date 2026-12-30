@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from phdri import aieval, biblio, career, conference, datasets, disciplines, ethics, geo, impact, kgraph, models, patent, project, rdm, repro, stats, survey, translate, workflow
+from phdri import aieval, biblio, career, conference, datasets, disciplines, geo, impact, kgraph, models, patent, project, rdm, repro, stats, survey, translate, workflow
 from phdri.common import PhdriError
 
 DOI = "10.5555/x{}"

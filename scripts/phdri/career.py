@@ -6,7 +6,7 @@ import re
 
 from .common import PhdriError, clean, norm_text, similarity, validate
 from .sources import problem, today as _today
-from .writer import blank, table, write
+from .writer import blank, write
 
 LISTS = ("education", "positions", "funding", "awards", "teaching", "supervision", "talks", "service", "outputs", "skills")
 HEAD = {"education": "Education", "positions": "Positions", "funding": "Funding", "awards": "Awards", "teaching": "Teaching", "supervision": "Supervision", "talks": "Talks", "service": "Service to the community", "outputs": "Other outputs", "skills": "Skills", "publications": "Publications", "breaks": "Career breaks"}

@@ -70,7 +70,10 @@ def load(path) -> tuple[list[dict], dict]:
         elif p.suffix.lower() in (".csv", ".tsv"):
             from .documents import read_text
 
-            grid = list(csv.reader(io.StringIO(read_text(p)), delimiter="\t" if p.suffix.lower() == ".tsv" else ","))
+            try:
+                grid = list(csv.reader(io.StringIO(read_text(p), newline=""), delimiter="\t" if p.suffix.lower() == ".tsv" else ","))
+            except csv.Error as exc:
+                raise PhdriError("corrupt_file", f"'{p.name}' could not be read as a table: {exc}.", "Download the list again.") from exc
         else:
             raise PhdriError("unsupported_type", f"'{p.suffix}' patent lists cannot be read.", "Export as .csv or .xlsx.")
         for r in grid[:6]:
