@@ -1,6 +1,6 @@
 ---
 name: 34-academic-translation
-description: "Translates and checks academic text (Hindi, Telugu, Arabic, Chinese and five more), keeping equations, citations and numbers. Use when a second language is involved. English only: 06."
+description: "Translates and checks academic text (Hindi, Telugu, Arabic, Chinese and five more). Use when another language is wanted, even without a text. English only: 06."
 ---
 
 # Academic translation

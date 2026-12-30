@@ -1,6 +1,6 @@
 ---
 name: 29-gis-geospatial
-description: "Maps, coordinates, GIS files, satellite images: projections, joins, clusters, NDVI, accuracy. Use when location matters in the data. Data without places: 05."
+description: "Maps, coordinates, GIS files, satellite data. Use when places, projections, joins or clusters come up, before answering. Data without places: 05."
 ---
 
 # GIS and geospatial analysis

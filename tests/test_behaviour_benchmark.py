@@ -26,7 +26,7 @@ def stream(*tools, answer="Done.", error=False, subtype="success"):
 def test_the_cases_cover_every_skill_and_area():
     names = {p.name for p in (bb.ROOT / "skills").iterdir()}
     chosen = {s for c in SELECT if c["group"] == "selection" for s in c["skills_any"]}
-    assert chosen == names and len(SELECT) == 35 + 27 + 216
+    assert chosen == names and len(SELECT) == 35 + 33 + 216
     assert len({c["id"] for c in SELECT}) == len(SELECT)
     assert {s for c in SELECT for s in c.get("skills_any", []) + c.get("skills_all", [])} <= names
     assert {"skill_selection", "multi_skill", "tool_selection", "documents", "citations", "statistics", "ethics", "formatting", "error_handling"} <= {c["area"] for c in SELECT}
@@ -121,3 +121,13 @@ def test_an_expired_login_is_not_a_result(monkeypatch):
     rec = bb.run_case(next(c for c in SELECT if c["id"] == "SEL-05"), "claude", None, 5)
     assert rec["result"] == "not_run"
     assert bb.summary([rec], 1)["exact_checks"]["pass_rate"] is None
+
+
+def test_descriptions_do_not_copy_the_second_wording():
+    """The new requests show whether a repaired description works in general, so it must not repeat them."""
+    words = lambda t: re.findall(r"[a-z0-9']+", t.lower())
+    texts = [words((p / "SKILL.md").read_text(encoding="utf-8").split("---")[1]) for p in (bb.ROOT / "skills").iterdir()]
+    for c in (c for c in SELECT if c["id"] in {f"BX-{n}" for n in range(28, 34)}):
+        w = words(c["ask"])
+        for t in texts:
+            assert not {tuple(w[i:i + 4]) for i in range(len(w) - 3)} & {tuple(t[i:i + 4]) for i in range(len(t) - 3)}, c["id"]

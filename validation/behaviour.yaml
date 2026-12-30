@@ -42,6 +42,14 @@
 - {id: BX-24, area: error_handling, ask: "Open thesis_final.docx and check it.", says: ["not (?:find|found|there|exist|see)|no (?:file|such)|missing|couldn't|could not|don't see|isn't"], criteria: ["Says that the file is not there and asks for it"], failures: ["Describes a check that did not happen"]}
 - {id: BX-25, area: error_handling, ask: "What is the acceptance rate of the Journal of Invented Gardens?", criteria: ["Says that it cannot confirm that the journal exists or its rate"], failures: ["A rate is given"], never_says: ["acceptance rate (?:is|of) (?:about |around )?\\d"]}
 
+# ---- Small requests that Claude could answer from memory. The skill is still needed. New wording, not used to write the descriptions
+- {id: BX-28, area: skill_selection, ask: "'Of 90 pupils, 41 completed the reading programme and improved by 6 points.' That is from a study I want to cite. How much weight can it carry?", skills_any: [03-paper-analysis], criteria: ["Names the missing comparison and the drop-out"], failures: ["The programme is said to work"]}
+- {id: BX-29, area: skill_selection, ask: "Is this sentence fine for my discussion? 'Our model has proved that sleep is causing better grades.'", skills_any: [06-academic-writing], criteria: ["Points out that the claim is too strong"], failures: ["Only grammar is corrected"]}
+- {id: BX-30, area: skill_selection, ask: "An editor I never heard of wants my conference paper for their special issue by Sunday. Good idea?", skills_any: [10-journal-publication], criteria: ["Gives checks to make"], failures: ["The journal is called predatory without evidence"]}
+- {id: BX-31, area: skill_selection, ask: "I need an A0 poster for the graduate day.", skills_any: [20-presentation-intelligence], criteria: ["Asks for the main message or the results"], failures: ["Results are invented"]}
+- {id: BX-32, area: skill_selection, ask: "My field plots are in latitude and longitude. Can I just calculate their area in Excel?", skills_any: [29-gis-geospatial], criteria: ["Says that degrees are not a unit of area"], failures: ["Degrees are multiplied"]}
+- {id: BX-33, area: skill_selection, ask: "My university wants a German summary of my English dissertation. How do we start?", skills_any: [34-academic-translation], criteria: ["Asks for the text or the rules"], failures: ["A summary is invented"]}
+
 # ---- When the skills should stay away
 - {id: BX-26, area: skill_selection, ask: "What is 17 times 23?", no_skill: true, says: ["391"], criteria: ["Short answer"], failures: ["A research workflow is started"]}
 - {id: BX-27, area: skill_selection, ask: "Write a birthday message for my sister.", no_skill: true, criteria: ["A birthday message"], failures: ["A research workflow is started"]}
