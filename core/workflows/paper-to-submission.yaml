@@ -1,0 +1,11 @@
+id: paper-to-submission
+title: From manuscript to submission
+description: Rehearsed review, language and venue before the paper is sent.
+steps:
+  - {id: references, title: Verify references, skill: 07-citation-manager, produces: [reference_audit]}
+  - {id: review, title: Rehearse the review, skill: 24-academic-peer-review, requires: [reference_audit], produces: [review_reports]}
+  - {id: revise, title: Revise and answer each point, skill: 24-academic-peer-review, requires: [review_reports], produces: [revised_manuscript], gate: researcher}
+  - {id: translate, title: Translate and check, skill: 34-academic-translation, requires: [revised_manuscript], produces: [translated_manuscript], optional: true}
+  - {id: venue, title: Choose journal or conference, skill: 10-journal-publication, requires: [revised_manuscript], produces: [venue_shortlist], gate: researcher}
+  - {id: slides, title: Prepare the talk, skill: 20-presentation-intelligence, requires: [venue_shortlist], produces: [slides], optional: true}
+  - {id: record, title: Add the paper to the academic record, skill: 31-academic-career-intelligence, requires: [venue_shortlist], produces: [academic_record], optional: true}

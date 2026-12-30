@@ -174,3 +174,7 @@ Literature review report, literature matrix, search strategy with log, inclusion
 - Formatting references: `07-citation-manager`. Drawing the flow diagram: `08-research-visualization`.
 - A recorded multi-reviewer review with imports, screening and conflicts: `14-systematic-review`. Pooling results: `15-meta-analysis`.
 - A clinical guideline or treatment decision needs an information specialist and clinical reviewers.
+
+## Hand over
+
+Counts and maps of a large set of records: `28-bibliometric-analysis`. Patents as sources: `25-patent-ip-intelligence`.

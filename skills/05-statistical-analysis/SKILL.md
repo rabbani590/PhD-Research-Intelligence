@@ -166,3 +166,7 @@ Data profile, cleaning log, analysis plan, results with assumptions, results tex
 - Requests to invent data, "fix" p-values or hide tests are declined; offer the honest alternative.
 - Sample size before a study: `04-methodology-designer`. Figures: `08-research-visualization`. Writing the chapter: `06-academic-writing`.
 - Trials, clustered or complex survey data: recommend a statistician's review.
+
+## Hand over
+
+Data dictionary and quality rules: `22-research-data-management`. Judging a trained model: `30-ai-model-evaluation`. Spatial dependence: `29-gis-geospatial`. Scale scores and pilots: `23-survey-questionnaire-designer`.

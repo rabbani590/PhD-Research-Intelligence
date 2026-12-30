@@ -102,3 +102,7 @@ For conceptual frameworks, list every arrow with its basis and ask the researche
 - Do not edit scientific images (blots, microscopy, scans) beyond adjustments applied to the whole image and disclosed. Never remove, move or duplicate features.
 - Redrawing a published figure still needs attribution, and often permission.
 - Statistics come from skill 05. PRISMA counts come from skill 02. Thesis numbering is in skill 09.
+
+## Hand over
+
+Maps: `29-gis-geospatial`. Networks of literature: `28-bibliometric-analysis`. Calibration and error plots of models: `30-ai-model-evaluation`.

@@ -221,3 +221,99 @@ databases:
   - JSTOR
   - EconLit
   - Social Policy and Practice
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: core
+    use:
+      - "Informed consent, and assent for children"
+      - "Risk for groups under pressure: anonymity and safe contact"
+      - "Online research: platform rules and expectations of users"
+    watch: "Consent of a gatekeeper does not replace consent of participants."
+  22-research-data-management:
+    fit: core
+    use:
+      - "DDI metadata, ICPSR, UK Data Service, GESIS and Harvard Dataverse"
+      - "k-anonymity for microdata"
+      - "Controlled access for interviews"
+    watch: "Interviews in small communities can often be recognised by those who know them."
+  23-survey-questionnaire-designer:
+    fit: core
+    use:
+      - "Cognitive interviews and a pilot"
+      - "Weights and response rates after AAPOR definitions"
+      - "Measurement invariance between groups or languages"
+    watch: "A closed question can create an opinion. Offer \"do not know\" where it is true."
+  24-academic-peer-review:
+    fit: core
+    use:
+      - "Judge qualitative work by its own criteria: COREQ and SRQR help"
+      - "Check causal language against the design"
+      - "Reflexivity and context"
+    watch: "Do not ask for representativeness from a case study."
+  25-patent-ip-intelligence:
+    fit: rare
+    use:
+      - "Patents as data on innovation"
+      - "Copyright and licences of scales and tests"
+    watch: "Social interventions are rarely patentable. Check the licence of the instrument instead."
+  26-research-software-engineering:
+    fit: occasional
+    use:
+      - "R, Stata, Python, with one script from raw data to tables"
+      - "Text and web data collection with logged dates"
+    watch: "Platform data change and vanish. Keep date, query and terms of use."
+  27-simulation-modelling:
+    fit: occasional
+    use:
+      - "Agent-based models with the ODD protocol"
+      - "Microsimulation of policies"
+      - "System dynamics"
+    watch: "A model that produces a pattern shows a possible cause and not the cause."
+  28-bibliometric-analysis:
+    fit: common
+    use:
+      - "Books and regional languages matter"
+      - "Dimensions, OpenAlex, SSRN and national indexes"
+    watch: "Database coverage of regional journals is thin. State it as a limit."
+  29-gis-geospatial:
+    fit: common
+    use:
+      - "Census units with their year and boundary changes"
+      - "Spatial autocorrelation in regressions"
+      - "Public participation mapping"
+    watch: "A relation between areas is not a relation between persons."
+  30-ai-model-evaluation:
+    fit: occasional
+    use:
+      - "Text classification against human coders: kappa or alpha"
+      - "Bias by group, dialect and language"
+      - "Tests on another period or platform"
+    watch: "Labels by a language model need validation against human coding for your own text."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Books, articles, policy reports and public work as outputs"
+      - "Teaching statement and research agenda"
+      - "Society job lists and EURAXESS"
+    watch: "Fieldwork explains gaps in output. Say so plainly if you wish."
+  32-research-impact-assessment:
+    fit: core
+    use:
+      - "Changed policy, practice, law or public debate"
+      - "Evidence: official documents, letters, evaluation with comparison"
+    watch: "A meeting with officials is reach. Influence needs a trace in a document or decision."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "Abstract or full paper by association"
+      - "Panels, workshops and regional meetings"
+      - "Partners in the communities studied"
+    watch: "Research partners need a say in design, authorship and credit from the start."
+  34-academic-translation:
+    fit: core
+    use:
+      - "IATE, ELSST and official statistics terms"
+      - "TRAPD or back translation for instruments"
+      - "Interviews analysed in the original language"
+    watch: "Translating interviews before coding loses meaning. Keep the original beside the quotation."

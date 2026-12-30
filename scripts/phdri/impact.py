@@ -93,3 +93,21 @@ def plan(rec: dict, out, today=None) -> dict:
     L = [f"# Evidence to collect: {rec['title']}", "", *(table(rows, ["effect", "now", "needed", "who", "by"]) if rows else ["Nothing is missing for the present claims."]), "## Dissemination", "", *table([{"audience": a, "what they need": blank("decision or problem"), "form": f, "date": blank("date")} for a, f in (("Researchers", "paper, data, talk"), ("Practice or industry", "two-page guide, demonstration"), ("Policy", "short brief with one request"), ("Public or participants", "plain summary, meeting"))], ["audience", "what they need", "form", "date"]),
          "Measure the state before the work reaches people. Without it a later change cannot be shown.", ""]
     return {**write(L, out), "gaps": len(rows)}
+
+
+def indicators(data: dict, database: str, source: str, exported_on: str, field: str | None = None, today=None) -> dict:
+    """Citation indicators for the impact record, counted from an export of the person's or project's own papers. They show reach."""
+    from .biblio import h_index
+    from .sources import day
+
+    if day(exported_on, "exported_on") > _today(today):
+        raise PhdriError("invalid_input", "The day of the export is in the future.")
+    R = data["records"]
+    c = [r["cited_by"] for r in R if r.get("cited_by") is not None]
+    if not c:
+        raise PhdriError("no_citations", "The export has no citation counts.", "Export the citation counts with the records.")
+    y = sorted(r["year"] for r in R if r["year"])
+    ctx = f"{field or 'field not given'}; {y[0]}-{y[-1]}; {database}" if y else f"{field or 'field not given'}; {database}"
+    one = lambda n, v: {"name": n, "value": v, "source": source, "checked_on": exported_on, "context": ctx}
+    return clean({"indicators": [one("Papers in the export", len(R)), one("Citations, all papers together", sum(c)), one("Papers cited at least once", sum(x > 0 for x in c)), one("h index within the export", h_index(c))], "without_count": len(R) - len(c), "field_given": bool(field),
+                  "note": "Copy these into 'indicators' of the impact record. They show reach among scholars and not quality or benefit. Self-citations are included. Do not compare fields or career stages with them."})

@@ -216,3 +216,98 @@ databases:
   - RILM Abstracts of Music Literature
   - ATLA Religion Database
   - National and institutional archive catalogues
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: common
+    use:
+      - "Oral history: consent for recording, archiving and naming, which are separate choices"
+      - "Living persons in archives: data protection law and the archive's own access rules"
+      - "Community or sacred material: agree access and return of results with the community"
+    watch: "Many humanities studies need no committee review. Do not send a study of published texts through a medical form."
+  22-research-data-management:
+    fit: common
+    use:
+      - "TEI XML for encoded texts and IIIF for images"
+      - "Dublin Core or CIDOC CRM for descriptions"
+      - "Zenodo, DARIAH or CLARIN services and national data archives"
+    watch: "Rights in images, scans and letters often belong to others. Record who allows what before sharing."
+  23-survey-questionnaire-designer:
+    fit: rare
+    use:
+      - "Audience, reader or heritage visitor surveys"
+      - "Open questions with a coding plan"
+    watch: "An interview, an archive or a close reading often answers the question better."
+  24-academic-peer-review:
+    fit: common
+    use:
+      - "Judge the argument, the use of sources and the engagement with other readings"
+      - "Check quotations against the edition or archive reference"
+      - "Book reviews and monographs have their own forms"
+    watch: "Do not ask for hypotheses, sample sizes or statistics where the work makes no such claim."
+  25-patent-ip-intelligence:
+    fit: rare
+    use:
+      - "Copyright, moral rights and permissions for images and quotations matter more than patents"
+      - "History of technology: patents as historical sources"
+    watch: "A patent as a source shows what was claimed, not what was built or used."
+  26-research-software-engineering:
+    fit: occasional
+    use:
+      - "Python or R for text analysis"
+      - "XSLT and XQuery for encoded texts"
+      - "Transkribus or Tesseract results with a measured error rate"
+    watch: "Record how recognition errors change counts and searches."
+  27-simulation-modelling:
+    fit: rare
+    use:
+      - "Agent-based models of past settlement or trade"
+      - "Network models of letters"
+    watch: "State the model as a thought experiment unless independent evidence tests it."
+  28-bibliometric-analysis:
+    fit: occasional
+    use:
+      - "Books and chapters count as main outputs"
+      - "Library catalogues, MLA International Bibliography and Google Books beside citation databases"
+    watch: "Scopus and Web of Science cover books and languages other than English poorly. Citation counts mislead here."
+  29-gis-geospatial:
+    fit: occasional
+    use:
+      - "Historical maps with control points and their error"
+      - "Gazetteers such as Pleiades or GeoNames"
+      - "QGIS"
+    watch: "Uncertain places need an uncertainty class, not a precise point. Protect unexcavated and sacred sites."
+  30-ai-model-evaluation:
+    fit: occasional
+    use:
+      - "Handwriting recognition: character error rate"
+      - "Authorship attribution: hold out whole works and authors"
+      - "Text classification: agreement between human annotators"
+    watch: "Models trained on modern text fail on older language. Test on the period studied."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Monograph, edition, translation, exhibition and performance as outputs"
+      - "H-Net and professional associations for calls"
+      - "Writing sample and teaching statement often asked"
+    watch: "Single authorship is usual. Few papers do not show little work."
+  32-research-impact-assessment:
+    fit: common
+    use:
+      - "Exhibitions, broadcasts, school material, policy on heritage"
+      - "Evidence: visitor studies, letters from museums, use in teaching"
+    watch: "Public interest is reach. Show what changed for whom before claiming more."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "Read papers from selected abstracts and full panels"
+      - "Association meetings and workshops"
+      - "Edited volumes after a conference"
+    watch: "A conference paper is a talk here. It seldom counts as a publication."
+  34-academic-translation:
+    fit: core
+    use:
+      - "Existing scholarly translations of quoted works"
+      - "Transliteration tables such as ALA-LC or ISO"
+      - "Keep the original quotation beside the translation"
+    watch: "Meaning in style, irony and wordplay is lost easily. A translator who knows the period reads every line."

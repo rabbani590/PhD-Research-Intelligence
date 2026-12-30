@@ -59,6 +59,16 @@ def show(discipline: str) -> dict:
     return {**pack, "files": files}
 
 
+def setting(discipline: str, skill: str) -> dict:
+    """How one of skills 21 to 34 is set for a field. Give the number or the full name of the skill."""
+    pack = load_pack(discipline)
+    found = [k for k in pack["skill_settings"] if k == skill or k[:2] == str(skill)]
+    if not found:
+        raise PhdriError("unknown_skill", f"No settings for '{skill}'.", "Settings exist for: " + ", ".join(pack["skill_settings"]))
+    return {"discipline": discipline, "skill": found[0], **pack["skill_settings"][found[0]], "ethics": pack["ethics"] if found[0][:2] in ("21", "22", "23") else None,
+            "note": "Common practice in the field. The rules of the institution, funder and country come first."}
+
+
 def _words(s: str) -> list[str]:
     return norm_text(re.sub(r"[\u2019']s\b", "", s or "").replace("randomized", "randomised")).split()
 

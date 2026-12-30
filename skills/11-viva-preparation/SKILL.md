@@ -104,3 +104,7 @@ Produce the viva pack: summary, contribution statement, page index of key places
 - If the candidate cannot explain a central part of the thesis, help them learn it. If the work is not their own, do not help disguise that.
 - If anxiety is high, shorten the session, begin with familiar questions, and mention university support.
 - Changes to the thesis go to skill 09, statistics to 05, slides' figures to 08.
+
+## Hand over
+
+A review of one paper with round after round: `24-academic-peer-review`. Job interviews: `31-academic-career-intelligence`.

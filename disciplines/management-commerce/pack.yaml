@@ -211,3 +211,98 @@ databases:
   - EconLit
   - JSTOR
   - SSRN
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: common
+    use:
+      - "Employees asked through their employer: voluntary answers and no feedback on persons"
+      - "Company data: written permission and confidentiality agreement"
+      - "Vulnerable customers and borrowers"
+    watch: "A manager's permission is not the consent of the employees."
+  22-research-data-management:
+    fit: common
+    use:
+      - "Licensed data such as Compustat or CMIE: share code and identifiers, not data"
+      - "Survey data at ICPSR, UK Data Service or OSF"
+      - "Data dictionary with accounting definitions"
+    watch: "Firms can be recognised from size, sector and place even without names."
+  23-survey-questionnaire-designer:
+    fit: core
+    use:
+      - "Validated scales with their source and licence"
+      - "Attention checks, time lag or a marker variable against common method bias"
+      - "Pilot with real respondents of the target group"
+    watch: "Students or paid panels stand for managers only with evidence."
+  24-academic-peer-review:
+    fit: core
+    use:
+      - "Check theory, constructs, endogeneity and common method bias"
+      - "Reviewer replies point by point"
+      - "Journal lists of ABDC, ABS or FT as context only"
+    watch: "Significance in a large sample says little about managerial relevance."
+  25-patent-ip-intelligence:
+    fit: occasional
+    use:
+      - "Patents as indicators of innovation, with application lags"
+      - "Trademarks and designs for brands"
+      - "Class G06Q for business methods"
+    watch: "Patent counts depend on law and sector. Compare within a sector and year."
+  26-research-software-engineering:
+    fit: occasional
+    use:
+      - "Stata, R or Python scripts that rebuild every table"
+      - "Data steps from raw download to sample"
+    watch: "A sample filter changed by hand in a spreadsheet cannot be repeated."
+  27-simulation-modelling:
+    fit: common
+    use:
+      - "Discrete-event models of operations"
+      - "System dynamics and agent-based markets"
+      - "Monte Carlo for finance and projects"
+    watch: "Input distributions need data or named experts. Correlated risks must stay correlated."
+  28-bibliometric-analysis:
+    fit: common
+    use:
+      - "Scopus, Web of Science and OpenAlex"
+      - "Theory-context-method reviews beside maps"
+      - "Themes over periods"
+    watch: "A bibliometric map is not a literature review. Many journals reject it without a contribution to theory."
+  29-gis-geospatial:
+    fit: occasional
+    use:
+      - "Store location, catchment and logistics"
+      - "Census and mobility data with licence"
+    watch: "Results depend on the area units chosen. Repeat with other units."
+  30-ai-model-evaluation:
+    fit: occasional
+    use:
+      - "Credit, churn and demand models tested on later periods"
+      - "Costs of errors in money"
+      - "Differences between groups in lending and hiring"
+    watch: "Random splits over time let the future into the training data."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Journal lists and h-index are often asked: state source and date"
+      - "Industry experience and case teaching"
+      - "Doctoral consortia and AoM placement pages"
+    watch: "Do not write target journals as publications."
+  32-research-impact-assessment:
+    fit: common
+    use:
+      - "Changed practice in firms, policy and executive education"
+      - "Evidence: letters from firms, figures before and after with permission"
+    watch: "A consultancy report is an output. Show what the firm did with it."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "Academy of Management, AIB, EURAM and similar"
+      - "Developmental workshops and special issue calls"
+    watch: "Many calls by mail belong to weak conferences. Check organiser, committee and past programmes."
+  34-academic-translation:
+    fit: common
+    use:
+      - "IATE, IFRS and national accounting terms"
+      - "Scales: forward and back translation with a pretest"
+    watch: "Accounting terms differ between English-speaking countries too. Name the standard."

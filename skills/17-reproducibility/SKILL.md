@@ -136,3 +136,7 @@ Reproducibility record in `.phd-research/repro.json`, dataset versions, lock fil
 - Never call an analysis reproducible because files are tidy, seeds are set or a report exists.
 - For long-term archives, containers or clusters, involve the library's data service or research computing staff.
 - `.phd-research/` holds file names and notes. It is ignored by git by default. Review it before sharing.
+
+## Hand over
+
+Tests, packaging and speed of code: `26-research-software-engineering`. Sharing the data: `22-research-data-management`.

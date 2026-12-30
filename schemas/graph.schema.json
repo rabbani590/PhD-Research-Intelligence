@@ -1,7 +1,7 @@
 {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"Research knowledge graph","type":"object","required":["schema_version","nodes","edges"],"additionalProperties":false,
 "properties":{"schema_version":{"const":1},"created":{"type":"string"},"sources":{"type":"array","items":{"type":"object"}},"notes":{"type":"array","items":{"type":"string"}},
 "ambiguous_authors":{"type":"array","items":{"type":"object"}},
-"nodes":{"type":"array","items":{"type":"object","required":["id","type","label"],"properties":{"id":{"type":"string","minLength":3},"type":{"enum":["paper","author","topic","method","dataset","finding","gap","institution","journal"]},"label":{"type":"string","minLength":1},"year":{"type":["integer","null"]},"doi":{"type":["string","null"]}}}},
+"nodes":{"type":"array","items":{"type":"object","required":["id","type","label"],"properties":{"id":{"type":"string","minLength":3},"type":{"enum":["paper","author","topic","method","dataset","finding","gap","institution", "journal", "patent"]},"label":{"type":"string","minLength":1},"year":{"type":["integer","null"]},"doi":{"type":["string","null"]}}}},
 "edges":{"type":"array","items":{"type":"object","required":["from","to","type","source","origin"],"additionalProperties":false,"properties":{"from":{"type":"string"},"to":{"type":"string"},
-"type":{"enum":["cites","authored_by","affiliated_with","published_in","about","uses_method","uses_dataset","reports","supports","contradicts","addresses"]},
+"type":{"enum":["cites","authored_by","affiliated_with","published_in","about","uses_method","uses_dataset","reports","supports","contradicts","addresses", "held_by"]},
 "source":{"type":"string","minLength":1,"description":"Where the link comes from: a DOI, record id, page or service"},"origin":{"enum":["metadata","reader","draft","service"]},"page":{"type":["integer","string"]},"basis":{"type":"string"}}}}}}

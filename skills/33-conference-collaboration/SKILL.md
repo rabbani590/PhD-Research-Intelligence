@@ -10,7 +10,7 @@ Help the researcher choose honest events, meet deadlines and find people to work
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. In some fields the conference paper is the main publication, in others it is only a talk.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. In some fields the conference paper is the main publication, in others it is only a talk. `phd.py discipline setting <id> --skill 33` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 ## Inputs

@@ -1,0 +1,11 @@
+id: field-mapping
+title: Bibliometric mapping of a field
+description: From exported records to checked statements about a field.
+steps:
+  - {id: search, title: Plan and record the search, skill: 02-literature-review, produces: [search_log, records]}
+  - {id: clean, title: Join sources and settle names, skill: 28-bibliometric-analysis, requires: [records], produces: [clean_records]}
+  - {id: map, title: "Overview, networks and themes", skill: 28-bibliometric-analysis, requires: [clean_records], produces: [field_map]}
+  - {id: read, title: Read the records behind each statement, skill: 03-paper-analysis, requires: [field_map], produces: [reading_notes], gate: researcher}
+  - {id: figures, title: Prepare figures, skill: 08-research-visualization, requires: [field_map], produces: [figures]}
+  - {id: write, title: Write the paper, skill: 06-academic-writing, requires: [reading_notes, figures], produces: [manuscript]}
+  - {id: references, title: Verify references, skill: 07-citation-manager, requires: [manuscript], produces: [reference_audit]}

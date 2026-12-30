@@ -105,3 +105,7 @@ Show the protocol and the open decisions. The researcher, with the supervisor, a
 
 - Running tests: `05-statistical-analysis`. Review protocols: `02-literature-review`. Writing the chapter: `06-academic-writing` or `09-thesis-development`.
 - Clinical trials, animal work and hazardous experiments need qualified local review. This skill prepares drafts only.
+
+## Hand over
+
+Ethics application and consent: `21-research-ethics-compliance`. Questionnaires: `23-survey-questionnaire-designer`. Data plan: `22-research-data-management`. Simulation: `27-simulation-modelling`. Spatial designs: `29-gis-geospatial`.

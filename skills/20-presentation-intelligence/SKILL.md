@@ -100,3 +100,7 @@ Outline with times, slide specification, editable `.pptx`, speaker notes, timing
 - Results that are confidential, under embargo or about identifiable people are not put on slides without the researcher's confirmation that they may be shown.
 - The command does not fill a university template. Build the deck, then apply the template in PowerPoint, and review again.
 - Fonts can change on another computer. Bring a PDF copy.
+
+## Hand over
+
+Finding and checking the conference: `33-conference-collaboration`. Slides in another language: `34-academic-translation`.

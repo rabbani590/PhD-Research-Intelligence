@@ -10,7 +10,7 @@ Help the researcher find, read and organise patent documents, and prepare good q
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. Some fields use patents mainly as technical literature.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. Some fields use patents mainly as technical literature. `phd.py discipline setting <id> --skill 25` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 ## First question: has it been shown?
@@ -93,7 +93,7 @@ Search strategy and log, landscape table, family list, claim summaries, feature 
 
 ## Works with
 
-`02-literature-review` for papers as prior art, `13-knowledge-graph` to link patents, papers and applicants, `18-grant-intelligence` for exploitation plans, `21-research-ethics-compliance` for ownership of samples and data.
+`02-literature-review` for papers as prior art, `13-knowledge-graph` to link patents, papers and applicants (`phd.py patent records export.csv --out patents.json`, then `graph build`), `18-grant-intelligence` for exploitation plans, `21-research-ethics-compliance` for ownership of samples and data.
 
 ## Quality checks
 

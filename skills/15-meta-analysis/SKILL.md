@@ -110,3 +110,7 @@ Data table with locations, analysis plan, pooled result with heterogeneity, fore
 - Analysing your own raw data: `05-statistical-analysis`.
 - Network, multilevel, diagnostic-accuracy, dose-response and individual-participant meta-analysis are not built in. Use `netmeta`, `metafor` or `mada` in R, with a statistician.
 - Treatment decisions and guidelines need clinical experts.
+
+## Hand over
+
+Pooled accuracy of prediction models needs `30-ai-model-evaluation` to judge each model first.

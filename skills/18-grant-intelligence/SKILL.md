@@ -116,3 +116,7 @@ List of calls with address and date read, eligibility table, requirement tracker
 - The search does not cover foundations, national councils outside the United States, EU calls or university funds.
 - Tax, contract, intellectual property and employment questions go to the research office.
 - Requests to overstate results, hide other funding or misstate eligibility are declined. Offer accurate wording instead.
+
+## Hand over
+
+Impact pathway: `32-research-impact-assessment`. Data plan: `22-research-data-management`. CV: `31-academic-career-intelligence`. Partners: `33-conference-collaboration`. Patents: `25-patent-ip-intelligence`.

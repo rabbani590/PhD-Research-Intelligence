@@ -4,6 +4,7 @@ It describes documents. It gives no opinion on novelty, patentability, infringem
 """
 from __future__ import annotations
 
+import json
 import csv
 import io
 import re
@@ -11,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import quote
 
-from .common import PhdriError, check_path, clean, norm_text, read_json, similarity, validate, write_table
+from .common import PhdriError, check_path, clean, norm_text, read_json, similarity, validate, write_atomic, write_table
 from .sources import day, today as _today
 from .writer import blank, fill, table, write
 
@@ -289,3 +290,16 @@ def disclosure(inv: dict, out, today=None) -> dict:
          "## Searches made", "", *(table(inv["search_log"], ["database", "query", "date", "hits"]) if inv.get("search_log") else [blank("databases, words, dates"), ""])]
     w = write(L, out)
     return {**w, "warnings": warn, "features_without_evidence": [f["id"] for f in F if not f.get("evidence")], "note": NOTE}
+
+
+def for_graph(files: list, out) -> dict:
+    """Patents as records for the knowledge graph, so that applicants, inventors and classes sit beside papers and authors."""
+    rows = []
+    for f in files:
+        for r in load(f)[0]:
+            if r["number"]:
+                rows.append({"kind": "patent", "id": r["number"], "title": r["title"], "year": (r["priority"] or r["filed"] or r["published"] or "")[:4] or None, "authors": r["inventors"], "applicants": r["applicants"], "topics": sorted({c.split("/")[0].strip() for c in r["classes"]}), "url": r["url"]})
+    if not rows:
+        raise PhdriError("invalid_input", "No patent has a number.")
+    p = write_atomic(check_path(out, must_exist=False), json.dumps({"records": clean(rows)}, indent=1, ensure_ascii=False))
+    return {"file": str(p), "patents": len(rows), "next": "phd.py graph build PAPERS " + p.name + " --out graph.json", "note": "Inventors and authors with the same name are joined in the graph. Check that they are one person."}

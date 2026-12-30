@@ -309,6 +309,10 @@ def score(q: dict, path, out=None, min_answered=.8, sheet=None) -> dict:
          "note": "Impossible answers were left out. People who gave one answer throughout are listed, not removed: decide by a rule set in advance and report it. " + NOTE}
     if out:
         keep = df[["respondent"]] if "respondent" in df.columns else pd.DataFrame({"row": df.index + 2})
+        skip = {i["id"] for i in q["items"] if i["type"] in ("likert", "open")} | {"respondent"}
+        other = [c for c in df.columns if c not in skip and c not in scores.columns and c != "row"]
+        r["kept_columns"] = other
+        keep = pd.concat([keep, df[other]], axis=1)
         r["file"] = str(write_table(clean(pd.concat([keep, scores.round(4)], axis=1).to_dict("records")), out))
     return clean(r)
 

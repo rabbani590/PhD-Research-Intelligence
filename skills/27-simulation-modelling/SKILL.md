@@ -10,7 +10,7 @@ Help the researcher build a model that answers a stated question, and show how f
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name the usual model types and tools.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name the usual model types and tools. `phd.py discipline setting <id> --skill 27` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 ## Inputs

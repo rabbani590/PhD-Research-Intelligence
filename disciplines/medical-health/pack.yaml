@@ -229,3 +229,101 @@ databases:
   - PsycINFO
   - Scopus
   - ClinicalTrials.gov
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: core
+    use:
+      - "Committee approval before the first contact"
+      - "Trial registration before the first participant, for example ClinicalTrials.gov or CTRI"
+      - "Good Clinical Practice, Declaration of Helsinki and national rules such as the ICMR guidelines"
+    watch: "Using patient records without contact usually still needs review. Only the committee can grant a waiver."
+  22-research-data-management:
+    fit: core
+    use:
+      - "CDISC, HL7 FHIR, OMOP, SNOMED CT and ICD codes"
+      - "Controlled access such as dbGaP, EGA or Vivli"
+      - "Audit trail and access by role"
+    watch: "Removing names is not enough. Rare diseases, dates and places identify people."
+  23-survey-questionnaire-designer:
+    fit: core
+    use:
+      - "Validated patient-reported measures with licence"
+      - "COSMIN for measurement properties"
+      - "Recall period and reading level"
+    watch: "Sensitive questions need a plan for distress and for findings that call for help."
+  24-academic-peer-review:
+    fit: core
+    use:
+      - "EQUATOR guidelines: CONSORT, STROBE, PRISMA, STARD, TRIPOD"
+      - "Compare outcomes with the registration"
+      - "Conflicts of interest and funding"
+    watch: "Do not treat a journal's guideline checklist as proof of quality."
+  25-patent-ip-intelligence:
+    fit: common
+    use:
+      - "CPC classes A61B, A61K, A61P and G16H"
+      - "Trial registers and regulatory documents as prior art"
+      - "Hospital ownership of samples and data"
+    watch: "Methods of treatment cannot be patented as such in many countries. Ask a specialist."
+  26-research-software-engineering:
+    fit: common
+    use:
+      - "R, SAS and Stata with locked analysis scripts"
+      - "Software that guides care may be a medical device"
+      - "REDCap exports with a data dictionary"
+    watch: "Never test code on identifiable patient data outside the approved place."
+  27-simulation-modelling:
+    fit: common
+    use:
+      - "Epidemic, pharmacokinetic and decision models"
+      - "Good practice reports of ISPOR-SMDM"
+      - "Probabilistic sensitivity analysis"
+    watch: "A model result is not clinical evidence. State every source of parameters."
+  28-bibliometric-analysis:
+    fit: occasional
+    use:
+      - "PubMed with MeSH, Embase and trial registers"
+      - "Relative citation ratio with its limits"
+    watch: "For clinical questions use a systematic review. A map cannot weigh evidence."
+  29-gis-geospatial:
+    fit: common
+    use:
+      - "Disease rates with age standardisation and small-area smoothing"
+      - "Access to care by travel time"
+      - "Data suppressed for small counts"
+    watch: "Never map single patients. An address is identifying information."
+  30-ai-model-evaluation:
+    fit: core
+    use:
+      - "TRIPOD+AI, CLAIM and STARD-AI"
+      - "Splits by patient and hospital, with external validation"
+      - "Calibration, decision curves and results by group"
+    watch: "Good discrimination does not show benefit for patients. That needs a prospective study."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Clinical posts and registration with dates"
+      - "Trials with registration number and role"
+      - "ICMJE authorship roles"
+    watch: "Never list patients, cases or unpublished patient results in an application."
+  32-research-impact-assessment:
+    fit: core
+    use:
+      - "Guidelines, changed care, licences, health outcomes, cost"
+      - "Evidence: guideline text, audit before and after, registry data"
+    watch: "A cited paper is not changed care. Attribution needs a comparison."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "Structured abstracts and late-breaking calls"
+      - "Society congresses with journal supplements"
+      - "Disclosure of interests"
+    watch: "Check whether an abstract counts as prior publication or breaks an embargo."
+  34-academic-translation:
+    fit: core
+    use:
+      - "MeSH translations, ICD and MedDRA language versions"
+      - "ISPOR steps for patient-reported measures"
+      - "Consent texts read by native speakers of the group"
+    watch: "An error in a dose, unit or negation can harm. A qualified health translator checks every text used with patients."

@@ -28,7 +28,7 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `dashboard` | `data`, `build` |
 | `secure` | `encrypt`, `decrypt`, `lock`, `unlock` (the user types the passphrase in their own terminal) |
 | `workflow` | `list`, `plan`, `status`, `complete` |
-| `discipline` | `list`, `show`, `fit` |
+| `discipline` | `list`, `show`, `fit`, `setting` |
 | `review` | Systematic review record: import, screen, resolve, extract, counts (`review --help`) |
 | `qual` | Qualitative record: transcripts, codebook, coding, themes, quotations (`qual --help`) |
 | `graph` | Research map: build, query, export (`graph --help`) |
@@ -36,6 +36,21 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `grant` | Opportunities, eligibility, budget, requirements (`grant --help`) |
 | `lab` | Notebook, protocols, equipment, samples (`lab --help`) |
 | `present` | Decks, posters, slide review (`present --help`) |
+| `defence` | Challenge a manuscript before submission (`defence --help`) |
+| `ethics` | `check`, `draft`, `consent`, `record`, `status` |
+| `rdm` | `dictionary`, `quality`, `risk`, `deidentify`, `metadata`, `fair`, `plan`, `release` |
+| `survey` | `check`, `codebook`, `form`, `validity`, `pilot`, `score`, `sample` |
+| `peer` | `start`, `add`, `answer`, `judge`, `revise`, `status`, `assess`, `report` |
+| `patent` | `plan`, `search`, `landscape`, `records`, `families`, `claims`, `compare`, `disclosure` |
+| `software` | `inspect`, `test`, `bench`, `times`, `new` |
+| `sim` | `plan`, `run`, `sensitivity`, `uncertainty`, `calibrate`, `validate`, `compare`, `grid`, `code` |
+| `biblio` | `fetch`, `overview`, `laws`, `network`, `evolution` |
+| `geo` | `check`, `convert`, `mask`, `measure`, `join`, `moran`, `pattern`, `blocks`, `surface`, `index`, `zones`, `accuracy`, `map` |
+| `ai` | `check`, `split`, `cv`, `test`, `scores`, `groups`, `runs`, `explain`, `report` |
+| `career` | `start`, `check`, `cv`, `support`, `match`, `interview` |
+| `impact` | `matrix`, `indicators`, `report`, `plan` |
+| `conference` | `assess`, `shortlist`, `checklist`, `partners`, `proposal` |
+| `translate` | `protect`, `restore`, `terms`, `pull`, `push`, `check`, `bilingual` |
 | `claims` | `check` |
 | `report` | `build` |
 
@@ -55,6 +70,14 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `report build` | `schemas/report.schema.json`; start from `templates/report/report-spec.json`. A paragraph with a numeric result is refused unless the number is in the claim ledger or the paragraph is marked `ILLUSTRATIVE` |
 | `journal assess` | `{"journal": "", "issn": "", "checks": [{"id": "", "answer": "yes", "source": "https://…", "checked_on": "YYYY-MM-DD"}]}` |
 | `viz render` | `schemas/viz.schema.json` |
+| `ethics check`, `ethics draft` | `schemas/ethics-plan.schema.json` |
+| `rdm quality`; `rdm metadata`, `rdm fair`, `rdm release`; `rdm plan` | `schemas/data-dictionary`, `dataset-metadata`, `dmp` (`.schema.json`) |
+| `survey` commands | `schemas/questionnaire.schema.json` |
+| `patent plan`, `patent compare`, `patent disclosure` | `schemas/invention.schema.json` |
+| `sim` commands | `schemas/simulation.schema.json` |
+| `career`, `impact`, `conference` commands | `schemas/career`, `impact`, `conference` (`.schema.json`) |
+
+Output of one skill is input for the next: scores from `survey score` go into `stats run`; exports read by `biblio` also serve `conference partners` and `impact indicators`; `patent records` goes into `graph build`; `rdm release` reads the ethics record and the dataset versions of `repro`.
 
 `workflow plan … --save DIR` stores a plan; `workflow status` and `workflow complete` need a stored plan. Add `--human` or `--no-human` to settle whether the ethics step applies.
 

@@ -165,3 +165,7 @@ Pseudonymised transcripts, versioned codebook, coded passages, memos, relations 
 - Counts from a purposive sample do not describe a population. "Most of the twelve participants" is acceptable; percentages of a wider group are not.
 - Distress, harm or illegal acts disclosed in a transcript fall under the ethics protocol. Tell the researcher and stop there.
 - Design and sampling: `04-methodology-designer`. Writing: `06-academic-writing`. Synthesis of published qualitative studies: `14-systematic-review`.
+
+## Hand over
+
+Consent and safe quotation: `21-research-ethics-compliance`. Storing recordings: `22-research-data-management`. Interviews in another language: `34-academic-translation`.

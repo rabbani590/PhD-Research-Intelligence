@@ -10,7 +10,7 @@ Help the researcher keep data understandable, correct, safe and, where allowed, 
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the usual standards and repositories of the field.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml` for the usual standards and repositories of the field. `phd.py discipline setting <id> --skill 22` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 4. If the file may hold personal data, ask before you print any rows. Profiles and counts are enough for nearly every step.
 

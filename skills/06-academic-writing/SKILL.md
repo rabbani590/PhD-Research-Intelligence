@@ -109,3 +109,7 @@ The requested text or marked-up edit, a change summary, a list of open items, an
 - Whole-thesis structure and consistency: `09-thesis-development`. Journal choice, cover letters and reviewer replies: `10-journal-publication`. Reference formatting: `07-citation-manager`.
 - Decline to rewrite text to avoid plagiarism or AI detection, to write assessed work where rules forbid it, or to produce peer reviews of confidential manuscripts. Offer honest help instead.
 - Grant text: never invent partners, letters, budgets or preliminary results.
+
+## Hand over
+
+Translation: `34-academic-translation`. Letters, CVs and statements: `31-academic-career-intelligence`. Impact statements: `32-research-impact-assessment`.

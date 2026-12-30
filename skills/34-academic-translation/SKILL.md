@@ -10,7 +10,7 @@ Translate so that a specialist reading the result learns the same as from the so
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name term sources and conventions of the field.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name term sources and conventions of the field. `phd.py discipline setting <id> --skill 34` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 Languages with checks: English `en`, Hindi `hi`, Telugu `te`, Arabic `ar`, French `fr`, German `de`, Spanish `es`, Chinese `zh`, Japanese `ja`. Other languages can be translated, and then the checks do not cover them.

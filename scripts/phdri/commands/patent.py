@@ -32,6 +32,7 @@ def register(group, cmd, A):
     cmd(g, "plan", "Search strings for patent databases", lambda a: m().search_plan(js(a.file)), f)
     cmd(g, "search", "Search US applications at the USPTO (needs USPTO_API_KEY)", search, A("query"), A("--limit", type=int, default=25))
     cmd(g, "landscape", "Applicants, classes, countries and years in search exports", lambda a: m().landscape(a.files, a.out, a.today), A("files", nargs="+"), A("--out"), A("--today", metavar="DATE"))
+    cmd(g, "records", "Patents as records for graph build", lambda a: m().for_graph(a.files, a.out), A("files", nargs="+"), out)
     cmd(g, "families", "Group documents of one family", families, f)
     cmd(g, "claims", "Split a claim set into independent and dependent claims", lambda a: m().claims(text(a.file)), f)
     cmd(g, "compare", "Put invention features beside claim elements", lambda a: m().compare(js(a.file), {__import__("pathlib").Path(c).name: text(c) for c in a.claims}), f, A("--claims", nargs="+", required=True))

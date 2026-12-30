@@ -110,3 +110,7 @@ Link the paper to their question: what it supports, what it leaves open, whether
 - Formatting or verifying the reference: `07-citation-manager`.
 - Copyright: quote briefly. Do not reproduce a whole paper or republish its figures.
 - Confidential manuscripts under peer review: many journals forbid uploading them to AI tools. Ask the user to check before continuing.
+
+## Hand over
+
+A full review of a manuscript with reports: `24-academic-peer-review`. Code that comes with a paper: `26-research-software-engineering`.

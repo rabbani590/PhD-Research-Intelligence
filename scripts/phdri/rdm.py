@@ -329,6 +329,11 @@ def release(rec: dict, folder=None, base=None, today=None) -> dict:
         e = ethics.status(folder, today)
         if not e["may_collect_data"]:
             stop.append(f"Ethics record: {e['state'].replace('_', ' ')}.")
+    if folder and (Path(folder) / ".phd-research" / "repro.json").exists():
+        from . import repro
+
+        known = {d["sha256"] for d in repro._load(folder)["datasets"]}
+        warn += [f"'{f['file']}' is not a dataset version in the reproducibility record. Check that it is the version behind the results." for f in seen if f["sha256"] not in known]
     return clean({"title": rec["title"], "may_be_shared": not stop, "blocked_by": stop, "also_check": warn, "files": seen, "checked_at": now(), "note": "The record decides, and a person must confirm it. Nothing was sent anywhere. " + RULES})
 
 

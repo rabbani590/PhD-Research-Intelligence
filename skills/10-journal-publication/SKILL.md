@@ -108,3 +108,7 @@ For a rejection, separate reasons of fit from reasons of substance. Fix the subs
 - Do not suggest reviewers with a conflict of interest.
 - To challenge the manuscript before submission, use Defence Mode in `11-viva-preparation`. Do not call it peer review in the cover letter.
 - Reference checks are skill 07. Manuscript text is skill 06. Figures are skill 08.
+
+## Hand over
+
+A rehearsed review before submission: `24-academic-peer-review`. Conferences: `33-conference-collaboration`. The CV entry afterwards: `31-academic-career-intelligence`.

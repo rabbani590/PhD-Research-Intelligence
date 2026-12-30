@@ -236,3 +236,40 @@ def interview(rec: dict, out, kind="postdoc", job=None) -> dict:
         L += [f"## {q}", "", *([f"Entries to use: {'; '.join(f)}", ""] if f else []), blank("your answer: situation, what you did, result, what you learned"), ""]
     L += ["## Your questions to them", "", blank("three questions about the group, support and conditions"), ""]
     return {**write(L, out), "questions": len(Q), "note": "Practise aloud with a person. Answers have to stay within the record."}
+
+
+def start(person: dict, out, refs=None, project=None) -> dict:
+    """A first record from reference files and the project memory. What the files do not show is left for the person to decide."""
+    import json
+
+    from .citations import load_references, normalise_doi
+    from .common import check_path, write_atomic
+
+    p = check_path(out, must_exist=False)
+    if p.exists():
+        raise PhdriError("file_exists", f"'{p.name}' exists.", "Choose a new name. An existing record is never overwritten.")
+    rec, ask = {"person": person, "publications": []}, []
+    types = {"article", "book", "chapter", "conference", "thesis", "webpage"}
+    me = norm_text(person.get("family", ""))
+    for f in refs or []:
+        for r in load_references(f):
+            au = [{k: a[k] for k in ("family", "given") if a.get(k)} for a in r.get("authors") or [] if a.get("family")]
+            if me not in [norm_text(a["family"]) for a in au]:
+                ask.append(f"'{r.get('title')}' does not name {person.get('family')} as author. It was left out.")
+                continue
+            if not normalise_doi(r.get("doi")):
+                ask.append(f"'{r.get('title')}' has no DOI. Add it by hand with its true status.")
+                continue
+            if any(similarity(r["title"], x["title"]) > .95 for x in rec["publications"]):
+                continue
+            rec["publications"].append({"id": f"P{len(rec['publications']) + 1}", "title": r["title"], "status": "published", "authors": au, "year": r.get("year"), "doi": normalise_doi(r["doi"]), **({"type": r["type"]} if r.get("type") in types else {}),
+                                        **{k: str(r[k]) for k in ("container", "volume", "issue", "pages", "publisher") if r.get(k)}})
+    if project:
+        from .project import show
+
+        for x in (x for x in show(project, "student")["items"] if x["type"] == "publication"):
+            ask.append(f"The project lists the publication '{x.get('title')}' with status '{x.get('status')}'. Add it if it is yours.")
+    validate(rec, "career")
+    write_atomic(p, json.dumps(clean(rec), indent=2, ensure_ascii=False))
+    return {"file": str(p), "publications": len(rec["publications"]), "to_decide": ask, "note": "A DOI was taken as a sign of publication. Preprints have DOIs too: correct their status. Then run career check --online."}
+

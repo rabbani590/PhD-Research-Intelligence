@@ -70,7 +70,7 @@ def test_validation_and_audit(proj):
 
 
 def test_workflows_load_and_link_to_skills():
-    assert {"lifecycle", "systematic-review", "empirical-paper", "thesis-finalisation"} == set(W.load_all())
+    assert {"lifecycle", "systematic-review", "empirical-paper", "thesis-finalisation"} <= set(W.load_all())
 
 
 def test_plan_respects_approach():

@@ -1,0 +1,9 @@
+id: invention-to-paper
+title: Invention before publication
+description: Keep the patent question open until the researcher has decided.
+steps:
+  - {id: disclose, title: Write the invention disclosure, skill: 25-patent-ip-intelligence, produces: [invention_disclosure]}
+  - {id: search, title: Search patents and papers, skill: 25-patent-ip-intelligence, requires: [invention_disclosure], produces: [prior_art_record]}
+  - {id: decide, title: Decide with the technology transfer office, skill: 25-patent-ip-intelligence, requires: [prior_art_record], produces: [filing_decision], gate: document}
+  - {id: write, title: Write the paper, skill: 06-academic-writing, requires: [filing_decision], produces: [manuscript]}
+  - {id: journal, title: Choose and check the journal, skill: 10-journal-publication, requires: [manuscript], produces: [journal_shortlist], gate: researcher}

@@ -1,0 +1,15 @@
+id: survey-study
+title: Survey study
+description: From construct to scored answers.
+steps:
+  - {id: ethics, title: Obtain ethics approval or exemption, skill: 21-research-ethics-compliance, produces: [ethics_evidence], gate: document, applies_when: {human_or_animal: true}}
+  - {id: construct, title: Define constructs and take or write items, skill: 23-survey-questionnaire-designer, produces: [questionnaire]}
+  - {id: expert_check, title: Rate content validity with experts, skill: 23-survey-questionnaire-designer, requires: [questionnaire], produces: [validity_ratings], optional: true}
+  - {id: sample_size, title: Plan sample and invitations, skill: 04-methodology-designer, requires: [questionnaire], produces: [sampling_plan]}
+  - {id: pilot, title: Pilot and revise, skill: 23-survey-questionnaire-designer, requires: [questionnaire, ethics_evidence], produces: [pilot_report]}
+  - {id: confirm, title: Researcher approves the final questionnaire, skill: 23-survey-questionnaire-designer, requires: [pilot_report], produces: [final_questionnaire], gate: researcher}
+  - {id: field, title: Collect and describe the data, skill: 22-research-data-management, requires: [final_questionnaire, ethics_evidence], produces: [dataset, data_dictionary]}
+  - {id: score, title: Score the constructs, skill: 23-survey-questionnaire-designer, requires: [dataset], produces: [scored_data]}
+  - {id: analyse, title: Analyse, skill: 05-statistical-analysis, requires: [scored_data], produces: [analysis_record]}
+  - {id: write, title: Write the paper, skill: 06-academic-writing, requires: [analysis_record], produces: [manuscript]}
+  - {id: share, title: Decide on sharing, skill: 22-research-data-management, requires: [dataset], produces: [release_decision], gate: researcher, optional: true}

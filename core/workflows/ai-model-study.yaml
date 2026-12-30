@@ -1,0 +1,14 @@
+id: ai-model-study
+title: Machine-learning model study
+description: From leakage check to an evaluation report.
+steps:
+  - {id: purpose, title: "State use, users and the cost of errors", skill: 30-ai-model-evaluation, produces: [evaluation_plan], gate: researcher}
+  - {id: ethics, title: Obtain ethics approval or exemption, skill: 21-research-ethics-compliance, requires: [evaluation_plan], produces: [ethics_evidence], gate: document, applies_when: {human_or_animal: true}}
+  - {id: data, title: Describe the data, skill: 22-research-data-management, requires: [evaluation_plan], produces: [data_dictionary]}
+  - {id: leakage, title: Check for leakage and set the test data apart, skill: 30-ai-model-evaluation, requires: [data_dictionary], produces: [split_record]}
+  - {id: compare, title: Compare models in cross-validation, skill: 30-ai-model-evaluation, requires: [split_record], produces: [cv_record]}
+  - {id: test, title: Score one chosen model once, skill: 30-ai-model-evaluation, requires: [cv_record], produces: [test_record]}
+  - {id: groups, title: Compare groups and explain errors, skill: 30-ai-model-evaluation, requires: [test_record], produces: [group_record]}
+  - {id: code, title: Test and package the code, skill: 26-research-software-engineering, requires: [test_record], produces: [test_report]}
+  - {id: report, title: Write the evaluation report, skill: 30-ai-model-evaluation, requires: [group_record], produces: [evaluation_report]}
+  - {id: write, title: Write the paper, skill: 06-academic-writing, requires: [evaluation_report], produces: [manuscript]}

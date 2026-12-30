@@ -81,6 +81,9 @@ def load(files: list, thesaurus=None) -> dict:
             extra = []
             if p.suffix.lower() in (".txt", ".ciw") and re.match(r"\s*(?:FN|PT) \S", text):
                 extra = _extras_wos(text)
+            elif p.suffix.lower() == ".ris" or re.search(r"(?m)^TY  ?-", text[:3000]):  # Scopus and Lens put the count into a note
+                extra = [{"cited_by": int(m[1]) if (m := re.search(r"(?i)^N1  ?-.*?cited by[^\S\n]*:[^\S\n]*(\d+)", one, re.M)) else None, "affiliations": [x.strip() for x in re.findall(r"(?m)^AD  ?- *(.+)", one)]}
+                         for one in re.split(r"(?m)^(?=TY  ?-)", text)[1:]]
             elif p.suffix.lower() in (".csv", ".tsv"):
                 pick = lambda r, *k: next((r[x] for x in r if x and x.strip().lower() in k and r[x]), "")
                 extra = [{"cited_by": int(v) if (v := pick(r, "cited by", "times cited, all databases", "times cited, wos core").strip()).isdigit() else None, "affiliations": [x.strip() for x in pick(r, "affiliations", "addresses").split(";") if x.strip()], "references": [x.strip() for x in pick(r, "references", "cited references").split(";") if x.strip()]}

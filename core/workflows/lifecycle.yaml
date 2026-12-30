@@ -6,14 +6,18 @@ steps:
   - {id: review, title: Review the literature, skill: 02-literature-review, requires: [topic_brief], produces: [literature_matrix, gap_analysis]}
   - {id: confirm_questions, title: Researcher confirms questions against the gap, skill: 01-topic-discovery, requires: [gap_analysis], produces: [confirmed_questions], gate: researcher}
   - {id: method, title: Design the methodology, skill: 04-methodology-designer, requires: [confirmed_questions], produces: [method_protocol]}
-  - {id: ethics, title: Obtain ethics approval or exemption, skill: 04-methodology-designer, requires: [method_protocol], produces: [ethics_evidence], gate: document, applies_when: {human_or_animal: true}}
-  - {id: collect, title: Collect data or sources, skill: 12-supervisor-assistant, requires: [method_protocol], produces: [dataset_or_corpus]}
+  - {id: ethics, title: Obtain ethics approval or exemption, skill: 21-research-ethics-compliance, requires: [method_protocol], produces: [ethics_evidence], gate: document, applies_when: {human_or_animal: true}}
+  - {id: data_plan, title: Write the data management plan, skill: 22-research-data-management, requires: [method_protocol], produces: [data_plan], optional: true}
+  - {id: collect, title: Collect data or sources, skill: 22-research-data-management, requires: [method_protocol, ethics_evidence], produces: [dataset_or_corpus]}
   - {id: analyse_quant, title: Statistical or computational analysis, skill: 05-statistical-analysis, requires: [dataset_or_corpus], produces: [analysis_record], applies_when: {approach: [quantitative, mixed, computational, experimental]}}
-  - {id: analyse_qual, title: Qualitative or interpretive analysis, skill: 04-methodology-designer, requires: [dataset_or_corpus], produces: [analysis_record], applies_when: {approach: [qualitative, mixed, interpretive]}}
+  - {id: analyse_qual, title: Qualitative or interpretive analysis, skill: 16-qualitative-analysis, requires: [dataset_or_corpus], produces: [analysis_record], applies_when: {approach: [qualitative, mixed, interpretive]}}
   - {id: develop_theory, title: Develop and check the argument or proof, skill: 04-methodology-designer, requires: [confirmed_questions], produces: [analysis_record], applies_when: {approach: [theoretical]}}
   - {id: figures, title: Prepare figures, skill: 08-research-visualization, requires: [analysis_record], produces: [figures], optional: true}
   - {id: write, title: Write the thesis, skill: 09-thesis-development, requires: [analysis_record], produces: [thesis_draft]}
   - {id: references, title: Verify references, skill: 07-citation-manager, requires: [thesis_draft], produces: [reference_audit]}
   - {id: publish, title: Publish papers, skill: 10-journal-publication, requires: [analysis_record], produces: [manuscript], optional: true}
+  - {id: rehearse_review, title: Rehearse the review of a chapter or paper, skill: 24-academic-peer-review, requires: [thesis_draft], produces: [review_reports], optional: true}
   - {id: submit, title: Researcher approves the thesis for submission, skill: 09-thesis-development, requires: [thesis_draft, reference_audit], produces: [final_thesis], gate: researcher}
   - {id: viva, title: Prepare for the viva, skill: 11-viva-preparation, requires: [final_thesis], produces: [viva_pack]}
+  - {id: share_data, title: Decide on sharing the data, skill: 22-research-data-management, requires: [analysis_record], produces: [release_decision], gate: researcher, optional: true}
+  - {id: after, title: Record impact and prepare applications, skill: 31-academic-career-intelligence, requires: [final_thesis], produces: [academic_record], optional: true}

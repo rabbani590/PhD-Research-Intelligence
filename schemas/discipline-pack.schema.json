@@ -3,7 +3,7 @@
   "title": "Discipline knowledge pack",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "subfields", "default_approaches", "terminology", "methodologies", "analytical_methods", "evaluation_criteria", "do_not_impose", "ethics", "quality_checklist", "citation_styles", "databases"],
+  "required": ["id", "name", "subfields", "default_approaches", "terminology", "methodologies", "analytical_methods", "evaluation_criteria", "do_not_impose", "ethics", "quality_checklist", "citation_styles", "databases", "skill_settings"],
   "$defs": {
     "text": {"type": "string", "minLength": 2},
     "texts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
@@ -44,6 +44,13 @@
     "ethics": {"$ref": "#/$defs/texts"},
     "quality_checklist": {"type": "array", "minItems": 12, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
     "citation_styles": {"$ref": "#/$defs/texts"},
-    "databases": {"$ref": "#/$defs/texts"}
+    "databases": {"$ref": "#/$defs/texts"},
+    "skill_settings": {
+      "description": "How skills 21 to 34 are set for this field. fit: how usual the work is here, not how good.",
+      "type": "object", "additionalProperties": false,
+      "required": ["21-research-ethics-compliance", "22-research-data-management", "23-survey-questionnaire-designer", "24-academic-peer-review", "25-patent-ip-intelligence", "26-research-software-engineering", "27-simulation-modelling", "28-bibliometric-analysis", "29-gis-geospatial", "30-ai-model-evaluation", "31-academic-career-intelligence", "32-research-impact-assessment", "33-conference-collaboration", "34-academic-translation"],
+      "patternProperties": {"^[0-9]{2}-[a-z-]+$": {"type": "object", "additionalProperties": false, "required": ["fit", "use", "watch"],
+        "properties": {"fit": {"enum": ["core", "common", "occasional", "rare"]}, "use": {"$ref": "#/$defs/texts"}, "watch": {"$ref": "#/$defs/text"}}}}
+    }
   }
 }

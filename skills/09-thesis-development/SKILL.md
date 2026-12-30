@@ -99,3 +99,7 @@ Complete `templates/submission-checklist.md`. Verify references with skill 07.
 - Do not rewrite an objective to match the results without disclosing it. If the research changed direction, explain the change in the thesis.
 - For article-based theses, check copyright and co-author statements for each paper.
 - Sentence-level writing is skill 06, figures 08, references 07, defence and Defence Mode before submission 11, supervisor comments 12.
+
+## Hand over
+
+A thesis in another language: `34-academic-translation`. Rehearsing the examination of a chapter: `24-academic-peer-review`.

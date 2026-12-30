@@ -1,0 +1,11 @@
+id: spatial-study
+title: Spatial study
+description: From checked coordinates to a map that protects places.
+steps:
+  - {id: data, title: Check files and reference systems, skill: 29-gis-geospatial, produces: [spatial_check]}
+  - {id: protect, title: Protect sensitive places, skill: 29-gis-geospatial, requires: [spatial_check], produces: [protected_data], optional: true}
+  - {id: explore, title: Test spatial dependence, skill: 29-gis-geospatial, requires: [spatial_check], produces: [dependence_record]}
+  - {id: model, title: Model with spatial validation, skill: 05-statistical-analysis, requires: [dependence_record], produces: [analysis_record]}
+  - {id: map, title: Draw the maps, skill: 29-gis-geospatial, requires: [analysis_record], produces: [figures]}
+  - {id: write, title: Write the paper, skill: 06-academic-writing, requires: [analysis_record, figures], produces: [manuscript]}
+  - {id: share, title: Decide on sharing, skill: 22-research-data-management, requires: [spatial_check], produces: [release_decision], gate: researcher, optional: true}

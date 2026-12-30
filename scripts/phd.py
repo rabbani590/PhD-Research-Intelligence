@@ -250,6 +250,7 @@ def build_parser() -> Parser:
     g = group("discipline", "Discipline packs")
     cmd(g, "list", "List packs", lambda a: call("phdri.disciplines", "list_packs")())
     cmd(g, "show", "Show a pack", lambda a: call("phdri.disciplines", "show")(a.id), A("id"))
+    cmd(g, "setting", "Settings of one skill (21 to 34) for a field", lambda a: call("phdri.disciplines", "setting")(a.id, a.skill), A("id"), A("--skill", required=True, help="number or name"))
     cmd(g, "fit", "Check a method against a discipline and approach", lambda a: call("phdri.disciplines", "fit")(a.discipline, a.approach, a.method), A("--discipline", required=True), A("--approach", required=True), A("--method", required=True))
 
     g = group("claims", "Claim ledger")

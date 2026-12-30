@@ -10,7 +10,7 @@ Help the researcher show what their work has changed, for whom, and how this is 
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name usual users, kinds of evidence and schemes of the field.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name usual users, kinds of evidence and schemes of the field. `phd.py discipline setting <id> --skill 32` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 ## Four kinds of evidence
@@ -51,7 +51,7 @@ The tool gives each effect the strongest state that its evidence allows: demonst
 
 ### 4. Indicators with context
 
-Citations come from `28-bibliometric-analysis` or a database, with field, years, database and date. They show reach among scholars and not quality or benefit. Do not add up different indicators to one score.
+Citations come from `28-bibliometric-analysis` or a database, with field, years, database and date. `phd.py impact indicators mine.ris --database Scopus --source https://www.scopus.com --exported-on 2026-01-10 --field "soil science"` counts them from an export. They show reach among scholars and not quality or benefit. Do not add up different indicators to one score.
 
 ### 5. Plan what is missing
 

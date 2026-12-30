@@ -203,3 +203,98 @@ databases:
   - Engineering Village (Compendex)
   - ASCE Library
   - ScienceDirect
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: occasional
+    use:
+      - "Tests with users, operators or patients: consent and safety"
+      - "Field trials on public ground: permits and insurance"
+      - "Dual-use and export control for some technologies"
+    watch: "A machine test that records workers' performance involves people."
+  22-research-data-management:
+    fit: common
+    use:
+      - "Test records with calibration certificates"
+      - "Open formats beside CAD and instrument files"
+      - "Zenodo, 4TU.ResearchData, IEEE DataPort"
+    watch: "Partner contracts may forbid sharing. Check them before promising open data."
+  23-survey-questionnaire-designer:
+    fit: occasional
+    use:
+      - "Usability, acceptance and maintenance practice surveys"
+      - "Expert judgement with a structured method such as Delphi"
+    watch: "Stated preferences do not replace measured performance."
+  24-academic-peer-review:
+    fit: common
+    use:
+      - "Check load cases, boundary conditions, uncertainty budget and validation"
+      - "Units and significant figures"
+      - "Standards cited by number and year"
+    watch: "Do not ask for significance tests where an uncertainty analysis answers the question."
+  25-patent-ip-intelligence:
+    fit: core
+    use:
+      - "CPC classes B, C, F, G and H for the technology"
+      - "Standards, theses and product manuals as prior art"
+      - "Invention disclosure before any talk or paper"
+    watch: "A paper, poster or thesis can destroy novelty in many countries. Ask the technology transfer office first."
+  26-research-software-engineering:
+    fit: common
+    use:
+      - "MATLAB, Python, C and C++"
+      - "Real-time and embedded code: timing measured on the target"
+      - "Version control for models and controller settings"
+    watch: "A controller tested only in simulation is not tested on the machine."
+  27-simulation-modelling:
+    fit: core
+    use:
+      - "Finite element, finite volume, multibody and system dynamics models"
+      - "Grid convergence index and energy or mass balance"
+      - "Validation against measurements with their uncertainty"
+    watch: "Verification asks if equations are solved right, validation if they are the right equations. Report both."
+  28-bibliometric-analysis:
+    fit: occasional
+    use:
+      - "IEEE Xplore, Engineering Village, Scopus"
+      - "Conference papers and standards beside journals"
+    watch: "Industrial progress often appears in patents and standards, not papers."
+  29-gis-geospatial:
+    fit: occasional
+    use:
+      - "Digital elevation, soil, wind and network data"
+      - "GDAL, QGIS, projected systems in metres"
+      - "Survey accuracy with the instrument class"
+    watch: "Heights need a named vertical datum. Mixing datums gives errors of metres."
+  30-ai-model-evaluation:
+    fit: common
+    use:
+      - "Fault detection with rare events: precision and recall"
+      - "Splits by machine, specimen or run"
+      - "Behaviour outside the training range"
+    watch: "Windows cut from one test run are not independent samples."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Prototypes, patents, standards work and industry reports as outputs"
+      - "Professional registration where it applies"
+      - "Industry posts ask for project results"
+    watch: "Confidential industrial work needs a description that the partner has agreed."
+  32-research-impact-assessment:
+    fit: core
+    use:
+      - "Uptake by firms, standards, energy or material saved, safety"
+      - "Evidence: measurements before and after, licences, letters from users"
+    watch: "A prototype or readiness level is not use. A saving needs a value before."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "IEEE, ASME and other society conferences with full papers"
+      - "Trade fairs and working groups for partners"
+    watch: "Copyright forms and extended journal versions have rules on overlap. Check both."
+  34-academic-translation:
+    fit: occasional
+    use:
+      - "IEC Electropedia and ISO Online Browsing Platform for terms"
+      - "Keep symbols, units and standard numbers"
+    watch: "Decimal signs and unit spacing change between languages. A wrong one changes a design value."

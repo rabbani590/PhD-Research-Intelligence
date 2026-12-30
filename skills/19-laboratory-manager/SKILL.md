@@ -116,3 +116,7 @@ Laboratory record, protocol versions with approvals, calibration and sample tabl
 - Human or animal work needs the ethics process: `04-methodology-designer` helps to prepare it.
 - Analysis of the results: `05-statistical-analysis`. Repeatable analysis and dataset versions: `17-reproducibility`.
 - Back-dated entries, invented measurements and deleted failures are declined. Offer a late entry that states when it was written and from what source.
+
+## Hand over
+
+Ethics and biosafety applications: `21-research-ethics-compliance`. Data records and sharing: `22-research-data-management`. Inventions: `25-patent-ip-intelligence`.

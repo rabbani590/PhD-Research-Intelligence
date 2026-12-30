@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .common import PhdriError, check_path, clean, need, norm_text, now, read_json, validate, write_atomic, write_table
 
-TYPES = ("paper", "finding", "gap", "author", "institution", "journal", "topic", "method", "dataset")
+TYPES = ("paper", "finding", "gap", "author", "institution", "journal", "topic", "method", "dataset", "patent")
 LINKS = {  # record fields -> (node type, edge type)
     "topic": ("topic", "about"), "topics": ("topic", "about"), "keywords": ("topic", "about"),
     "method": ("method", "uses_method"), "methods": ("method", "uses_method"), "design": ("method", "uses_method"), "designs": ("method", "uses_method"),
@@ -74,6 +74,13 @@ class Builder:
     def paper(self, r):
         from .citations import normalise_doi
 
+        if r.get("kind") == "patent":
+            i = self.node("patent", norm_text(str(r["id"])), r.get("title") or r["id"], record_id=str(r["id"]), year=_year(r.get("year")), url=r.get("url"))
+            self.alias.setdefault(("id", str(r["id"])), i)
+            for who in _listed(r.get("applicants")):
+                self.edge(i, self.node("institution", norm_text(str(who)), who), "held_by", r["id"], "metadata")
+            return i
+
         doi, title = normalise_doi(r.get("doi") or r.get("DOI")), str(r.get("title") or r.get("Title") or "").strip()
         rid, year = r.get("id"), _year(r.get("year"))
         t = norm_text(title)
@@ -131,7 +138,7 @@ class Builder:
         for k, v in enumerate(_listed(r.get("findings") if r.get("findings") else r.get("results")), 1):
             v = v if isinstance(v, dict) else {"text": str(v)}
             if v.get("text"):
-                f = self.node("finding", f"{i[6:]}#{v.get('id') or k}", v["text"], outcome=v.get("outcome"), direction=v.get("direction"), year=self.nodes[i].get("year"))
+                f = self.node("finding", f"{i.split(':', 1)[1]}#{v.get('id') or k}", v["text"], outcome=v.get("outcome"), direction=v.get("direction"), year=self.nodes[i].get("year"))
                 if v.get("id"):
                     self.alias.setdefault(("id", str(v["id"])), f)
                 self.edge(i, f, "reports", src, origin, page=v.get("page"))

@@ -10,7 +10,7 @@ Show the author what careful reviewers could ask before real ones do. The result
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`: `evaluation_criteria`, `do_not_impose` and `skill_settings`.
+2. Read `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`: `evaluation_criteria`, `do_not_impose` and `skill_settings`. `phd.py discipline setting <id> --skill 24` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 ## Which mode?

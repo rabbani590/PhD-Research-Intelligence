@@ -10,7 +10,7 @@ Help the researcher arrive at the ethics committee with a complete and honest ap
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read the `ethics` and `skill_settings` parts of `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`.
+2. Read the `ethics` and `skill_settings` parts of `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. `phd.py discipline setting <id> --skill 21` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 
 ## Inputs

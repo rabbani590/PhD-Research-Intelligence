@@ -200,3 +200,99 @@ databases:
   - SciFinder
   - Reaxys
   - GeoRef
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: rare
+    use:
+      - "Hazardous, radioactive or explosive material: safety approval"
+      - "Dual-use and export control"
+      - "Fieldwork permits and shared telescope or beamline rules"
+    watch: "Most studies need no ethics committee. Safety approval is a different duty."
+  22-research-data-management:
+    fit: common
+    use:
+      - "FITS, HDF5, CIF and NetCDF as formats"
+      - "CCDC, HEPData, NOMAD, PANGAEA and Zenodo"
+      - "Raw data, calibration and reduction scripts together"
+    watch: "Large raw data may stay at the facility. Give the experiment number and the access rule."
+  23-survey-questionnaire-designer:
+    fit: rare
+    use:
+      - "Physics or chemistry education studies"
+      - "Concept inventories in their published form"
+    watch: "Opinion surveys do not answer physical questions."
+  24-academic-peer-review:
+    fit: common
+    use:
+      - "Check uncertainty budgets, calibration, units and competing models"
+      - "Characterisation data for new compounds"
+      - "Data and code available to reviewers"
+    watch: "Do not ask for a hypothesis test where a measured value with uncertainty is the result."
+  25-patent-ip-intelligence:
+    fit: common
+    use:
+      - "CPC classes C01 to C08, C30B, H01 and G01"
+      - "Markush claims and structure search in SciFinder or Reaxys"
+      - "Notebook pages with dates as evidence"
+    watch: "Text search misses structures. Report that limit."
+  26-research-software-engineering:
+    fit: common
+    use:
+      - "Fortran, C++, Python and Julia"
+      - "Regression tests against known solutions"
+      - "Random seeds, precision and library versions"
+    watch: "Parallel runs may differ in the last digits. State the accepted tolerance."
+  27-simulation-modelling:
+    fit: core
+    use:
+      - "Molecular dynamics, density functional, Monte Carlo and continuum models"
+      - "Convergence in grid, basis, time step and system size"
+      - "Conserved quantities as checks"
+    watch: "Agreement with one curve after fitting is not validation. Test on data not used for fitting."
+  28-bibliometric-analysis:
+    fit: occasional
+    use:
+      - "NASA ADS, INSPIRE-HEP, CAS and arXiv"
+      - "Fractional counts for very large author lists"
+    watch: "Papers with hundreds of authors distort author networks. Set a limit and report it."
+  29-gis-geospatial:
+    fit: occasional
+    use:
+      - "Geophysics, climate and remote sensing grids"
+      - "NetCDF with CF conventions"
+      - "Kriging with a variogram checked"
+    watch: "Averages over latitude grids need area weights."
+  30-ai-model-evaluation:
+    fit: common
+    use:
+      - "Learned potentials and surrogate models tested on other compositions or conditions"
+      - "Errors in physical units"
+      - "Physical limits and symmetries checked"
+    watch: "Random splits of similar structures overstate accuracy. Hold out whole families."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Beam time, instruments built, software and data as outputs"
+      - "Role in large collaborations"
+      - "AIP, IOP, ACS and similar job pages"
+    watch: "Name your own part in papers of large collaborations."
+  32-research-impact-assessment:
+    fit: common
+    use:
+      - "Instruments, materials, standards and data used by others"
+      - "Evidence: facility records, licences, users"
+    watch: "Basic results may have no use yet. Say so and do not invent one."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "Society meetings with short abstracts"
+      - "Workshops at facilities"
+      - "Partners through beam-time proposals"
+    watch: "Early disclosure of a new material can end patent rights."
+  34-academic-translation:
+    fit: occasional
+    use:
+      - "IUPAC names and national nomenclature rules"
+      - "SI brochure for units and symbols"
+    watch: "Chemical names change by language while formulas do not. Keep both."

@@ -114,3 +114,7 @@ Fill `templates/research-brief.md`: topic shortlist, problem statement, objectiv
 - Detailed design, sampling or sample size: `04-methodology-designer`.
 - Writing the proposal: `06-academic-writing`.
 - Do not promise that a topic will be accepted, funded or published.
+
+## Hand over
+
+A map of a field from many records: `28-bibliometric-analysis`. Whether an idea is already in patents: `25-patent-ip-intelligence`.

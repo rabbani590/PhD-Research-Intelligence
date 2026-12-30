@@ -208,3 +208,98 @@ databases:
   - ACL Anthology
   - Scopus
   - Web of Science
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: occasional
+    use:
+      - "User studies and crowd work: consent, fair pay, right to stop"
+      - "Scraped data: terms of use, licence and personal data"
+      - "Security research: responsible disclosure and permission of the system owner"
+    watch: "Public data about people are still data about people. Ask the committee and do not assume an exemption."
+  22-research-data-management:
+    fit: common
+    use:
+      - "Datasheets for datasets and model cards"
+      - "Zenodo, Hugging Face Datasets, OpenML"
+      - "Croissant metadata for machine-learning data"
+    watch: "A licence on a page does not cover content that others own. Record the origin of every source."
+  23-survey-questionnaire-designer:
+    fit: occasional
+    use:
+      - "System Usability Scale and NASA-TLX in their published wording"
+      - "Developer surveys with screening questions"
+    watch: "Do not change items of a published scale and keep its name or its norms."
+  24-academic-peer-review:
+    fit: core
+    use:
+      - "Check baselines, ablations, variance over seeds and leakage"
+      - "Conference rebuttals have strict length limits"
+      - "Artifact evaluation where the venue offers it"
+    watch: "Better scores alone do not make a contribution, and lack of state of the art does not end one."
+  25-patent-ip-intelligence:
+    fit: occasional
+    use:
+      - "CPC classes G06F, G06N, G06V, H04L"
+      - "Open-source licences and patent clauses"
+      - "arXiv papers and repositories as prior art"
+    watch: "Rules on software as such differ between offices. Ask a patent professional before publishing."
+  26-research-software-engineering:
+    fit: core
+    use:
+      - "Python, C++, Rust, Java, Julia"
+      - "pytest, continuous integration, containers, pinned versions"
+      - "Report hardware, compiler flags and warm-up for timings"
+    watch: "Compare with a baseline that was tuned with equal effort, on the same machine."
+  27-simulation-modelling:
+    fit: common
+    use:
+      - "Discrete-event, network and queueing simulation"
+      - "Synthetic data generators with a stated generating process"
+    watch: "A simulation with your own assumptions tests the code, not the world."
+  28-bibliometric-analysis:
+    fit: common
+    use:
+      - "DBLP and the ACM Digital Library beside OpenAlex"
+      - "Conference papers count as full outputs"
+      - "Preprints and published versions need merging"
+    watch: "Databases that favour journals miss much of the field."
+  29-gis-geospatial:
+    fit: occasional
+    use:
+      - "Remote sensing benchmarks with spatial splits"
+      - "Trajectory data with privacy protection"
+    watch: "Random splits of neighbouring tiles leak. Use spatial blocks."
+  30-ai-model-evaluation:
+    fit: core
+    use:
+      - "Metrics for the task: F1, average precision, IoU, BLEU, calibration error"
+      - "Several seeds and datasets with tests that fit"
+      - "Groups, robustness to shift, cost and energy"
+    watch: "Benchmark data may be in the training data of a pretrained model. Check for contamination."
+  31-academic-career-intelligence:
+    fit: core
+    use:
+      - "Conference papers, artifacts, software and datasets as outputs"
+      - "CRA jobs, association lists and company research pages"
+      - "Research, teaching and diversity statements for faculty"
+    watch: "Name the role in shared code and in papers with many authors."
+  32-research-impact-assessment:
+    fit: common
+    use:
+      - "Users and dependants of software, standards, adoption in products"
+      - "Evidence: dependency records, letters from users, release notes"
+    watch: "Stars and downloads show attention. They do not show use or benefit."
+  33-conference-collaboration:
+    fit: core
+    use:
+      - "Full papers with review and proceedings"
+      - "Core ranking pages and acceptance rates as context only"
+      - "Anonymous review, page limits, artifact deadlines"
+    watch: "Rolling review and dual submission rules differ. Read the call of this year."
+  34-academic-translation:
+    fit: occasional
+    use:
+      - "ISO/IEC vocabulary standards and Microsoft terminology"
+      - "Keep code, identifiers and API names unchanged"
+    watch: "Many English terms are the usual form in other languages. Forced translations confuse readers."

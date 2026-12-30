@@ -1,0 +1,12 @@
+id: simulation-study
+title: Simulation study
+description: From model specification to a validated and repeatable result.
+steps:
+  - {id: specify, title: Write the model specification, skill: 27-simulation-modelling, produces: [model_specification], gate: researcher}
+  - {id: verify, title: Check solver and grid error, skill: 27-simulation-modelling, requires: [model_specification], produces: [verification_record]}
+  - {id: calibrate, title: "Fit parameters, with data held out", skill: 27-simulation-modelling, requires: [verification_record], produces: [calibration_record], optional: true}
+  - {id: validate, title: Compare with independent measurements, skill: 27-simulation-modelling, requires: [verification_record], produces: [validation_record]}
+  - {id: sensitivity, title: Sensitivity and uncertainty, skill: 27-simulation-modelling, requires: [validation_record], produces: [sensitivity_record]}
+  - {id: code, title: Test and package the code, skill: 26-research-software-engineering, requires: [model_specification], produces: [test_report]}
+  - {id: repeat, title: Record runs and repeat them, skill: 17-reproducibility, requires: [sensitivity_record, test_report], produces: [repeat_record]}
+  - {id: write, title: Write the paper, skill: 06-academic-writing, requires: [sensitivity_record], produces: [manuscript]}

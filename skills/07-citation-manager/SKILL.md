@@ -102,3 +102,7 @@ Present proposed removals, merges and corrections as a table. Change the list on
 - Do not add citations to works nobody on the project has read.
 - Do not add or remove citations to raise anyone's citation count.
 - Hand over to skill 03 to read a source, 09 for thesis-wide consistency, 10 for a journal's reference rules.
+
+## Hand over
+
+Citation counts and networks: `28-bibliometric-analysis`. Reference lists in translated texts: `34-academic-translation`.

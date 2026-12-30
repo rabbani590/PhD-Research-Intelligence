@@ -10,7 +10,7 @@ Help the researcher handle data that have a place, so that positions, distances 
 ## Before you start
 
 1. Read `${CLAUDE_PLUGIN_ROOT}/core/principles.md` and `${CLAUDE_PLUGIN_ROOT}/core/academic-integrity.md`.
-2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name usual data, reference systems and sensitive places.
+2. Read `skill_settings` in `${CLAUDE_PLUGIN_ROOT}/disciplines/<id>/pack.yaml`. The settings name usual data, reference systems and sensitive places. `phd.py discipline setting <id> --skill 29` prints them.
 3. `phd.py` below means `python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py"`.
 4. Reprojection and geometry checks need the Python packages `pyproj` and `shapely`; multi-band images need `rasterio`. If one is missing, the command says so.
 

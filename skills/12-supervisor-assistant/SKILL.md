@@ -157,3 +157,7 @@ Erasing cannot be undone. Offer an export first, and run it only on the student'
 - If a private note matters to the supervisor, tell the student so. They decide whether to share it.
 - Serious conflict, misconduct or safety matters go to the graduate office, not to this record.
 - Thesis checks are skill 09; methods 04; viva 11.
+
+## Hand over
+
+Careers and applications of students: `31-academic-career-intelligence`. Approvals and their end dates: `21-research-ethics-compliance`.

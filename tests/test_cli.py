@@ -48,7 +48,7 @@ def test_project_and_workflow(cli, tmp_path):
     assert cli("project", "init", tmp_path, "--title", "T")["ok"]
     assert cli("project", "add", tmp_path, "--role", "student", "--type", "milestone", "--data", '{"title":"Ch 1"}')["result"]["id"] == "M1"
     assert cli("project", "update", tmp_path, "--role", "student", "--id", "M1", "--data", '{"status":"approved"}')["error"]["code"] == "permission_denied"
-    assert len(cli("workflow", "list")["result"]) == 4
+    assert len(cli("workflow", "list")["result"]) == 11
     assert cli("workflow", "plan", "empirical-paper", "--approach", "quantitative", "--save", tmp_path)["ok"]
     f = tmp_path / "p.json"
     f.write_text("{}")

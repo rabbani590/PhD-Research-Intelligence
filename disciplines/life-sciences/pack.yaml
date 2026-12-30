@@ -200,3 +200,99 @@ databases:
   - bioRxiv
   - BIOSIS Previews
   - NCBI data resources
+
+skill_settings:
+  21-research-ethics-compliance:
+    fit: common
+    use:
+      - "Animal work: licence, three Rs, ARRIVE 2.0"
+      - "Genetic modification and pathogens: biosafety approval"
+      - "Collecting permits and Nagoya Protocol agreements"
+    watch: "Approval must exist before the first animal, sample or field trip."
+  22-research-data-management:
+    fit: core
+    use:
+      - "GenBank or ENA, SRA, GEO, PRIDE, PDB, Dryad, GBIF"
+      - "MIAME, MINSEQE and Darwin Core as standards"
+      - "Accession numbers before submission"
+    watch: "Human genetic data go to controlled access such as EGA or dbGaP, not to open repositories."
+  23-survey-questionnaire-designer:
+    fit: rare
+    use:
+      - "Farmer, fisher or citizen science surveys"
+      - "Observer forms with a detection effort field"
+    watch: "Reports by observers depend on effort. Record it."
+  24-academic-peer-review:
+    fit: common
+    use:
+      - "Check the experimental unit, replicates, controls and blinding"
+      - "ARRIVE, MIQE and community standards"
+      - "Images: original blots and scales"
+    watch: "Do not ask for more animals only to reach a conventional p-value."
+  25-patent-ip-intelligence:
+    fit: common
+    use:
+      - "CPC classes C12N, C07K, A01H"
+      - "Sequence listings and deposits of biological material"
+      - "Natural products: origin and benefit sharing"
+    watch: "Rules on genes, plants and animals differ strongly between countries."
+  26-research-software-engineering:
+    fit: common
+    use:
+      - "R with Bioconductor, Python with scanpy or Biopython"
+      - "Snakemake or Nextflow pipelines"
+      - "Reference genome and annotation versions"
+    watch: "A pipeline that runs with other default settings may give other genes. Record all settings."
+  27-simulation-modelling:
+    fit: common
+    use:
+      - "Population, epidemic, reaction and metabolic models"
+      - "Identifiability of parameters"
+      - "SBML for exchange"
+    watch: "A good fit with parameters that cannot be identified gives no mechanism."
+  28-bibliometric-analysis:
+    fit: occasional
+    use:
+      - "PubMed with MeSH terms beside Scopus or OpenAlex"
+      - "Preprints on bioRxiv"
+    watch: "Citation rates differ widely between subfields, such as cell biology and taxonomy."
+  29-gis-geospatial:
+    fit: common
+    use:
+      - "Species occurrence from GBIF with coordinate cleaning"
+      - "Land cover, climate and elevation layers"
+      - "Spatial blocks for distribution models"
+    watch: "Blur places of threatened species before sharing. Occurrence data follow roads and observers."
+  30-ai-model-evaluation:
+    fit: common
+    use:
+      - "Splits by individual, plate, batch or species"
+      - "Precision and recall for rare classes"
+      - "Tests on data of another laboratory"
+    watch: "Images of one animal in training and test make results look better than they are."
+  31-academic-career-intelligence:
+    fit: common
+    use:
+      - "Papers with first and last author positions"
+      - "Datasets, strains, protocols and software"
+      - "Nature Careers, EURAXESS and society pages"
+    watch: "Name your part in papers with many authors, for example with CRediT roles."
+  32-research-impact-assessment:
+    fit: common
+    use:
+      - "Conservation measures, variety release, diagnostic use, policy citations"
+      - "Evidence: agency documents, area or counts before and after"
+    watch: "Citations and media show reach. An ecological benefit needs monitoring data."
+  33-conference-collaboration:
+    fit: common
+    use:
+      - "Short abstracts, posters and talks"
+      - "Gordon, Keystone, EMBO and society meetings"
+      - "Preprint policy of the journal"
+    watch: "Showing unpublished sequences or compounds can end patent rights."
+  34-academic-translation:
+    fit: occasional
+    use:
+      - "Latin species names, gene symbols and strain names stay unchanged"
+      - "NCBI Taxonomy and MeSH translations"
+    watch: "Italic gene and species names carry meaning. Check that formatting is kept."
