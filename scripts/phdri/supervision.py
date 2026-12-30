@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from .common import PhdriError, check_path, clean, now, read_json, sha256, validate, write_atomic
-from .defence import _flat, _parts, _read, _same, proof
+from .defence import _flat, _parts, _read, _same, proof, spot
 from .writer import blank, cell, table, write
 
 FILE = "supervision.json"
@@ -98,7 +98,7 @@ def add(folder, data) -> dict:
         if bad:
             refused.append({"title": s["text"][:80], "why": bad})
         else:
-            good.append({k: q[k] for k in ("text", "quote", "page") if k in q} | {"round": n})
+            good.append({k: q[k] for k in ("text", "quote", "page", "section") if k in q} | {"round": n})
     pages = sorted({p for p in data["pages_read"] if p <= len(raw)})
     d["findings"] += kept
     d["strengths"] = [s for s in d.get("strengths", []) if s["round"] != n or s["quote"] not in [g["quote"] for g in good]] + good
@@ -202,7 +202,7 @@ def report(folder, out) -> dict:
     def points(fs, none):
         L = []
         for f in fs:
-            L += [f"### {f['id']}. {cell(f['title'])}" + (" (draft)" if f["state"] == "draft" else ""), "", f"{f['severity'].capitalize()}. {AREAS[f['area']]}" + (f", page {f['page']}" if f.get("page") else "") + ".", "",
+            L += [f"### {f['id']}. {cell(f['title'])}" + (" (draft)" if f["state"] == "draft" else ""), "", f"{f['severity'].capitalize()}. {AREAS[f['area']]}" + (f", {spot(f)}" if spot(f) else "") + ".", "",
                   *([f"> {cell(f['quote'])}"] if f["basis"] == "quote" else [f"Not found in the text. Words looked for: {', '.join(map(cell, f['looked_for']))}."]), "", cell(f["why"]), ""]
         return L or [none, ""]
 
@@ -211,7 +211,7 @@ def report(folder, out) -> dict:
     L += [("**DRAFT. " + f"{len(draft)} of {len(d['findings'])} points have not been decided by the supervisor.** " if draft else "") + NOTE, "", "## 1. Executive summary", "",
           f"Version {s['round']}, {s['pages']} pages. Open points: " + ", ".join(f"{len(s['open'][k])} {k}" for k in SEVERITY) + f". State by the rule in part 10: **{s['readiness'].replace('_', ' ')}**. {s['because']}", ""]
     L += table([{"area": AREAS[a], "judgement": JUDGE[s["areas"][a]["judgement"]] if a in s["areas"] else "Not judged", "reason": s["areas"].get(a, {}).get("reason")} for a in AREAS], ["area", "judgement", "reason"])
-    L += ["## 2. Research strengths", ""] + ([f"- {cell(x['text'])} (page {x.get('page', 'not known')}: \"{cell(x['quote'])}\")" for x in d["strengths"] if x["round"] == s["round"]] or ["None recorded."]) + [""]
+    L += ["## 2. Research strengths", ""] + ([f"- {cell(x['text'])} ({spot(x) or 'place not known'}: \"{cell(x['quote'])}\")" for x in d["strengths"] if x["round"] == s["round"]] or ["None recorded."]) + [""]
     method, gaps, cites = ("methodology", "sampling", "statistics"), ("gap", "literature", "findings"), ("citations",)
     top = [f for f in live if f["severity"] == "critical"]
     rest = lambda fs: [f for f in fs if f["severity"] != "critical"]

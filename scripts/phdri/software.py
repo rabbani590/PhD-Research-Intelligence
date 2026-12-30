@@ -177,7 +177,7 @@ def inspect(path) -> dict:
                 rows.append({"file": rel, "line": plain[:re.search(_SEEDS[lang][0], plain).start()].count("\n") + 1, "kind": "unseeded", "weight": "medium", "why": "Random numbers without a seed.", "fix": "Set and record a seed."})
         if lang in ("Python", "R"):
             s = scan_seeds([f])["files"][0]
-            if s["state"] in ("no seed", "seed set after first use"):
+            if s["state"] in ("no seed", "seed set after first use", "a generator without a seed"):
                 rows.append({"file": rel, "line": s["random_lines"][0], "kind": "unseeded", "weight": "medium", "why": f"Random numbers: {s['state']}.", "fix": "Set and record a seed before the first use."})
     got, dep = _declared(base)
     std = set(sys.stdlib_module_names)

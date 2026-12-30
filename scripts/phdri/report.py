@@ -6,8 +6,27 @@ import re
 from . import __version__
 from .common import PhdriError, check_path, now, sha256, validate, write_atomic
 from .integrity import check_claims, overclaim_flags
+from .writer import _runs
 
 _NUMBER = re.compile(r"\bp\s*[<=>]\s*0?\.\d+|\b\d+(?:\.\d+)?\s?%|\b(?:n|N|r|t|F|d|OR|HR|RR|M|SD|χ2|R2)\s*=\s*-?\d|\b\d+\.\d+\b")
+
+
+_PLACE = r"(?:sections?|sect?s?\.|chapters?|chaps?\.|§§?|figures?|figs?\.?|tables?|tabs?\.|appendix|appendices|equations?|eqs?\.?|parts?|steps?)"
+_UNIT = r"(?!\s*(?:%|percent|per\s?cent|points?|million|billion|thousand|times|fold|[km]?g|[kmc]?m|m?s|hours?|days?|weeks?|months?|years?|mJ|m?V|m?A)\b|\s?%)"
+_SECTION = re.compile(rf"(?:\b|(?=§)){_PLACE}\s*[A-Z]?\d+(?:\.\d+)+(?:(?:\s*,\s*|\s*,?\s+(?:and|or|to)\s+|\s*[–-]\s*|\s*&\s*)(?=[A-Z]?\d+(?:\.\d+)+(?:\s*,|\s+(?:and|or|to)\s+\d|\s*[–-]|\s+[a-z]|[.;:)]|$))[A-Z]?\d+(?:\.\d+)+{_UNIT})*", re.I)
+_HEADING = re.compile(rf"^\s*\d+(?:\.\d+)+\.?{_UNIT}\s+[A-Z][^.!?=%]*$", re.I)
+
+
+def number(text: str):
+    """The first numeric result in a text. Numbers of sections, chapters, figures and tables are places and not results."""
+    if len(text.split()) <= 12 and re.match(r"\s*[\d.]+\s+[A-Z]", text) and _HEADING.match(text):
+        text = re.sub(r"^\s*[\d.]+", "", text)
+    return _NUMBER.search(_SECTION.sub(" ", text))
+
+
+def _caption(text: str) -> str:
+    """A caption without the number that a user typed, because the report numbers it."""
+    return re.sub(r"^\s*(?:table|tab\.|figure|fig\.?)\s*[A-Z]?\d+(?:[.-]\d+)*\s*(?:[.:–—-]\s*|(?-i:(?=[A-Z])))", "", text, flags=re.I) or text
 
 
 def _locator(c):
@@ -41,7 +60,7 @@ def build(spec: dict, out) -> dict:
     for s in spec["sections"]:
         for par in s.get("paragraphs", []):
             warnings += [{"section": s["heading"], "problem": f["kind"], "excerpt": f["excerpt"], "fix": f["fix"]} for f in overclaim_flags(par)]
-            m = _NUMBER.search(par)
+            m = number(par)
             if m and "ILLUSTRATIVE" not in par:
                 loose.append(f"{s['heading']}: '{m[0]}'")
     if loose:
@@ -71,13 +90,13 @@ def _md(spec, claims, figs, prov, dst):
         if s.get("table"):
             n_t += 1
             t, esc = s["table"], lambda v: ("" if v is None else str(v)).replace("|", "\\|").replace("\n", " ")
-            L += [f"Table {n_t}. {t.get('caption', s['heading'])}", "", "| " + " | ".join(map(esc, t["columns"])) + " |", "|" + "---|" * len(t["columns"])]
+            L += [f"Table {n_t}. {_caption(t.get('caption', s['heading']))}", "", "| " + " | ".join(map(esc, t["columns"])) + " |", "|" + "---|" * len(t["columns"])]
             L += ["| " + " | ".join(map(esc, r)) + " |" for r in t["rows"]] + [""]
         if s.get("figure"):
             n_f += 1
             f = figs[s["figure"]]
             link = f.relative_to(dst.parent).as_posix() if dst.parent in f.parents else f.as_posix()
-            cap = s.get("figure_caption", s["heading"])
+            cap = _caption(s.get("figure_caption", s["heading"]))
             L += [f"![{cap}](<{link}>)", "", f"Figure {n_f}. {cap}", ""]
     if spec.get("references"):
         L += ["## References", ""] + [x for r in spec["references"] for x in (r, "")]
@@ -99,14 +118,15 @@ def _docx(spec, claims, figs, prov, dst):
     for s in spec["sections"]:
         d.add_heading(s["heading"], 1)
         for p in s.get("paragraphs", []):
-            d.add_paragraph(p)
+            _runs(d.add_paragraph(), p)
         for i in s.get("claims", []):
-            p = d.add_paragraph(claims[i]["text"], style="List Bullet")
+            p = d.add_paragraph(style="List Bullet")
+            _runs(p, claims[i]["text"])
             p.add_run(f" [{i}: {_locator(claims[i])}]").italic = True
         if s.get("table"):
             n_t += 1
             t = s["table"]
-            d.add_paragraph(f"Table {n_t}. {t.get('caption', s['heading'])}", style="Caption")
+            d.add_paragraph(f"Table {n_t}. {_caption(t.get('caption', s['heading']))}", style="Caption")
             g = d.add_table(1, len(t["columns"]), style="Table Grid")
             for c, h in zip(g.rows[0].cells, t["columns"]):
                 c.paragraphs[0].add_run(h).bold = True
@@ -119,11 +139,11 @@ def _docx(spec, claims, figs, prov, dst):
             if f.suffix.lower() not in (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp"):
                 raise PhdriError("bad_format", f"Word reports cannot embed '{f.suffix}' figures.", "Use the PNG version.")
             d.add_picture(str(f), width=docx.shared.Cm(15))
-            d.add_paragraph(f"Figure {n_f}. {s.get('figure_caption', s['heading'])}", style="Caption")
+            d.add_paragraph(f"Figure {n_f}. {_caption(s.get('figure_caption', s['heading']))}", style="Caption")
     if spec.get("references"):
         d.add_heading("References", 1)
         for r in spec["references"]:
-            d.add_paragraph(r)
+            _runs(d.add_paragraph(), r)
     d.add_heading("Provenance", 1)
     for p in prov:
         d.add_paragraph(p, style="List Bullet")

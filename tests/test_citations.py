@@ -150,3 +150,13 @@ def test_heading_does_not_join_the_next_author():
     refs = [{"id": "s", "type": "article", "title": "T", "authors": [{"family": "Smith", "given": "J"}], "year": 2019}]
     r = c.check_citations("# Introduction\nSmith (2019) argued this.\n\n2 Methods\nSmith (2019) did that.", refs)
     assert r["consistent"], r
+
+
+def test_an_arxiv_number_is_looked_up(monkeypatch):
+    asked = []
+    monkeypatch.setattr(c, "verify_doi", lambda d, *a: asked.append(d) or {"doi": d, "status": "verified", "checked": True, "reason": ""})
+    refs = [{"id": "a", "type": "article", "title": "T", "url": "https://arxiv.org/abs/2101.00001v2"}, {"id": "b", "type": "article", "title": "T", "container": "arXiv preprint arXiv:1901.12345"},
+            {"id": "c", "type": "article", "title": "T", "url": "https://arxiv.org/abs/cs/0112017"}, {"id": "d", "type": "article", "title": "T", "url": "https://example.org/2101.00001"}]
+    r = c.verify_references(refs)
+    assert asked == ["10.48550/arxiv.2101.00001", "10.48550/arxiv.1901.12345", "10.48550/arxiv.cs/0112017"]
+    assert "arXiv number" in r["items"][0]["looked_up_by"] and r["items"][3]["status"] == "unverified"

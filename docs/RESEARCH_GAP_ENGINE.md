@@ -23,7 +23,7 @@ The input format is `schemas/gap-evidence.schema.json`.
 | Kind | Found from |
 |---|---|
 | Methodological | Limits that at least two papers report about themselves; a method you listed as important that at most one study uses; one method used by 70% or more of at least five studies |
-| Population, geographic, theoretical, data, application | The same three signs, for that dimension |
+| Population, setting (place, or simulation and real device), theoretical, data, application | The same three signs, for that dimension |
 | Contradiction | Two or more studies that report different directions for the same relationship |
 
 For a contradiction, the engine lists how the two sides differ in method, population, setting, theory, data and sample size. These are places to look, not explanations. "Effect against no clear effect" is marked separately, because a result that is not significant does not show that there is no effect.

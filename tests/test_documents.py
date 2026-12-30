@@ -243,3 +243,14 @@ def test_no_abstract_is_reported_and_not_filled(tmp_path):
 def test_line_end_hyphens():
     t = documents._tidy("resis\ufffetance in self\ufffereport and self-report")
     assert t == "resistance in self-report and self-report"
+
+
+@pytest.mark.parametrize("head,inner", [("# Abstract", ""), ("## Abstract", ""), ("**Abstract**", ""), ("# Abstract", "\n## Background\n\nOne building was used.\n")])
+@pytest.mark.parametrize("nexthead", ["# Methods", "# 1 Materials and Methods", "# Study site"])
+def test_a_markdown_abstract_ends_at_the_next_heading(tmp_path, head, inner, nexthead):
+    f = tmp_path / "p.md"
+    f.write_text(f"# On-device detection\n\nAna Rao, 2024\n\n{head}\n\nWe tested 48 sensor nodes in one building.\n{inner}\n{nexthead}\n\nThe nodes ran for thirty days under a steady load, and every update was logged by a separate computer in the next room.\n\n# Results\n\nRecall fell by 12 points (p = .01).\n", encoding="utf-8")
+    r = papers.analyse(f)
+    assert r["abstract"].startswith("We tested 48") and "thirty days" not in r["abstract"] and "Recall fell" not in r["abstract"] and "#" not in r["abstract"]
+    assert ("One building was used." in r["abstract"]) == bool(inner)
+    assert not any("# Results" in x["text"] for x in r["results"])

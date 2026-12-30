@@ -275,7 +275,7 @@ def run(folder, argv, inputs=(), outputs=(), seed=None, timeout=3600, note=None)
         warn.append("No script file was found in the command, so the code itself was not recorded.")
     for f in code:
         s = scan_seeds([_full(folder, f["path"])])["files"][0]
-        if s["state"] == "no seed":
+        if s["state"] in ("no seed", "a generator without a seed"):
             warn.append(f"'{f['path']}' uses random numbers and sets no seed.")
     git = _git(folder)
     if git and git["uncommitted_changes"]:
@@ -453,9 +453,12 @@ def verify(folder) -> dict:
     return {"files": len(rows), "unchanged": len(rows) - len(off), "problems": off, "all_unchanged": not off, "note": "Compared with the latest record of each file. Unchanged files are not proof that the analysis can be repeated."}
 
 
+UNSEEDED = ("no seed", "seed set after first use", "a generator without a seed")
 _PY = (r"\b(?:np|numpy)\.random\.(?!seed|default_rng|RandomState|Generator|SeedSequence)\w+|\brandom\.(?:random|randint|choices?|shuffle|sample|uniform|gauss|normalvariate|randrange)\s*\(|\btorch\.(?:rand|randn|randint|randperm)\s*\("
        r"|\btf\.random\.\w+|\bdefault_rng\(\s*\)|\.sample\(\s*(?:n|frac)\s*=|\b(?:train_test_split|KFold|StratifiedKFold|ShuffleSplit|RandomForest\w+|GradientBoosting\w+|KMeans|MLP\w+|TSNE|UMAP)\s*\(")
 _PYSEED = r"\b(?:np|numpy)\.random\.seed\s*\(|\brandom\.seed\s*\(|\bdefault_rng\(\s*[^)\s]|\bRandomState\(\s*[^)\s]|manual_seed\s*\(|tf\.random\.set_seed|\bset_seed\s*\(|random_state\s*=\s*(?!None)\w+|seed_everything|PHDRI_SEED"
+_GEN = r"(\w+(?:\.\w+)?)\s*(?::[^=\n]+)?=\s*(?:\w+\.)*(?:default_rng\s*\(|RandomState\s*\(|(?<=random\.)Random\s*\(|(?<=random\.)Generator\s*\(|Generator\s*\((?=\s*(?:\w+\.)*(?:PCG64|MT19937|Philox|SFC64)))(.*)"
+_GENUSE = r"(?<![\w.])(?:{})\.(?:random|integers|normal|standard_normal|uniform|binomial|poisson|choices?|permut\w+|shuffle|exponential|gamma|beta|lognormal|multivariate_normal|multinomial|geometric|laplace|gumbel|weibull|rand|randn|randint|sample|gauss|\w*_?normal|t|f|chisquare|triangular|vonmises|bytes|spawn|random_sample)\s*\("
 _R = r"\b(?:sample|sample\.int|rnorm|runif|rbinom|rpois|rexp|rgamma|rbeta|rt|rchisq|boot|kmeans|randomForest|createDataPartition|sample_n|sample_frac|slice_sample|mice|brm|stan)\s*\("
 _RSEED = r"\bset\.seed\s*\(|\bseed\s*=\s*\d"
 
@@ -463,6 +466,15 @@ _RSEED = r"\bset\.seed\s*\(|\bseed\s*=\s*\d"
 def _strip(code):
     code = re.sub(r"(?m)^\s*[%!].*$", "", code)
     return "\n".join(re.sub(r"\s*#.*$", "", l) if not re.search(r"['\"].*#.*['\"]", l) else l for l in code.split("\n"))
+
+
+def _generators(lines) -> tuple[list, list, list]:
+    """Generators kept in a variable: lines that draw from one, lines that make one with a seed, and lines that make one without."""
+    made = [(i, m[1], m[2].strip()) for i, l in enumerate(lines, 1) if (m := re.search(_GEN, l))]
+    names = {n for _, n, _ in made} | {"rng"}
+    rx = _GENUSE.format("|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)))
+    free = lambda a: bool(re.match(r"(?:seed\s*=\s*)?(?:None\s*)?\)|(?:\w+\.)*(?:PCG64|MT19937|Philox|SFC64)\w*\(\s*\)", a))
+    return [i for i, l in enumerate(lines, 1) if re.search(rx, l)], [i for i, _, a in made if not free(a)], [i for i, _, a in made if free(a)]
 
 
 def scan_seeds(paths) -> dict:
@@ -489,8 +501,16 @@ def scan_seeds(paths) -> dict:
         rx, sx = (_R, _RSEED) if isr else (_PY + "|" + _R, _PYSEED + "|" + _RSEED) if ext == ".qmd" else (_PY, _PYSEED)
         rand, seed = [i for i, l in enumerate(L, 1) if re.search(rx, l)], [i for i, l in enumerate(L, 1) if re.search(sx, l)]
         state = "no random use found" if not rand else "no seed" if not seed else "seed set after first use" if min(seed) > min(rand) and "random_state" not in L[min(seed) - 1] else "seed found"
+        if not isr:
+            use, seeded, unseeded = _generators(L)
+            seed = [i for i in seed if i not in unseeded]
+            if unseeded:
+                state = "no seed" if not seed else "a generator without a seed"
+            elif use and state == "no random use found":
+                state = "seed found" if seeded else "generator made elsewhere"
+            rand, seed = sorted({*rand, *use, *unseeded}), sorted({*seed, *seeded})
         out.append({"file": f.name, "state": state, "random_lines": rand[:20], "seed_lines": seed[:20]})
-    return {"files": out, "need_attention": [x["file"] for x in out if x["state"] in ("no seed", "seed set after first use")],
+    return {"files": out, "need_attention": [x["file"] for x in out if x["state"] in UNSEEDED],
             "note": "Pattern scan. It cannot see random numbers used inside other packages, and a seed does not fix parallel or GPU order."}
 
 
@@ -524,7 +544,7 @@ def notebook(path) -> dict:
     if re.search(r"['\"](?:[A-Za-z]:[\\/]|/(?:home|Users|mnt)/)", src):
         issues.append("The code uses a path that exists on one computer only.")
     seeds = scan_seeds([path])["files"][0]
-    if seeds["state"] in ("no seed", "seed set after first use"):
+    if seeds["state"] in UNSEEDED:
         issues.append(f"Random numbers: {seeds['state']}.")
     return {"notebook": Path(path).name, "code_cells": len(code), "run_in_order": bool(ran) and ran == list(range(1, len(code) + 1)), "issues": issues, "random_seed": seeds["state"], "ready_to_repeat": not issues,
             "note": "Read from the saved file; nothing was executed. Restart the kernel and run all cells to confirm."}

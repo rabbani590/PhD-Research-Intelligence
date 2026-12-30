@@ -92,7 +92,7 @@ def _read(folder, files, n, kind="defence") -> tuple[dict, list]:
     for f in thesis.check(files)["findings"]:
         if f["check"] in kind:
             leads[kind[f["check"]]].append({"page": None, "at": f["location"], "text": f["message"], "why": f["check"]})
-    return {"round": n, "at": now(), "files": src, "pages": len(parts), "manuscript": f"round-{n}/manuscript.txt", "leads": leads, "injection_flags": flags}, parts
+    return {"round": n, "at": now(), "files": src, "pages": len(parts), "printed_pages": all(p["page"] for p in parts), "manuscript": f"round-{n}/manuscript.txt", "leads": leads, "injection_flags": flags}, parts
 
 
 def _parts(folder, d) -> list[str]:
@@ -112,7 +112,24 @@ def start(folder, files, title=None, kind="defence", extra=None) -> dict:
     _save(folder, {"title": title or Path(files[0]).stem, "kind": kind, "created": now(), "rounds": [r], "reviews": [], "findings": []})
     return clean({"folder": str(check_path(folder)), "manuscript": str(check_path(Path(folder) / r["manuscript"])), "pages": r["pages"], "reviewers": SETS[kind], "leads": r["leads"], "injection_flags": r["injection_flags"],
                   "next": f"Give manuscript.txt and one reviewer's leads to each of the four reviewers, separately. Save each reply with: {'defence' if kind == 'defence' else 'peer'} add",
-                  "note": "Leads come from pattern checks. A reviewer must confirm each in the text before using it."})
+                  **({} if r["printed_pages"] else {"places": "This file has no fixed pages. The numbers in manuscript.txt are parts of the text. Give the heading of a section when you name a place."}), "note": "Leads come from pattern checks. A reviewer must confirm each in the text before using it."})
+
+
+def _section(raw, q) -> str | None:
+    """The heading above quoted words. Word and text files have no fixed pages, so the heading is the safe way to find a place."""
+    head = None
+    for text in raw:
+        for block in re.split(r"(?m)^(?=#{1,6} )", text):
+            m = re.match(r"#{1,6} +(.+)", block)
+            head = m[1].strip() if m else head
+            if q in _flat(block):
+                return head
+    return None
+
+
+def spot(f) -> str:
+    """How a report names the place of a finding."""
+    return f"section '{f['section']}'" if f.get("section") else f"page {f['page']}" if f.get("page") else ""
 
 
 def proof(f, raw) -> tuple[dict, str | None]:
@@ -128,6 +145,8 @@ def proof(f, raw) -> tuple[dict, str | None]:
             bad = "These words are not in the manuscript."
         elif at and f.get("page") not in at:
             f["page"] = at[0]
+        if not bad and (h := _section(raw, q)):
+            f["section"] = h
     else:
         hits = {w: [i for i, t in enumerate(raw, 1) if re.search(rf"(?<!\w){re.escape(w.casefold())}", re.sub(r"\s+", " ", t.casefold()))] for w in f["looked_for"]}
         hits = {w: v[:8] for w, v in hits.items() if v}
@@ -157,7 +176,7 @@ def add(folder, data) -> dict:
     d["findings"] += kept
     d["reviews"].append({"reviewer": who, "round": n, "at": now(), "separate_context": bool(data.get("separate_context")), "pages_read": read, "saved": len(kept), "refused": refused})
     _save(folder, d)
-    return clean({"reviewer": who, "round": n, "saved": [{"id": f["id"], "severity": f["severity"], "title": f["title"], "page": f.get("page"), "same_text_as": f["same_text_as"]} for f in kept], "refused": refused,
+    return clean({"reviewer": who, "round": n, "saved": [{"id": f["id"], "severity": f["severity"], "title": f["title"], "page": f.get("page"), "section": f.get("section"), "same_text_as": f["same_text_as"]} for f in kept], "refused": refused,
                   "pages_not_read": [i for i in range(1, len(raw) + 1) if i not in read], "still_to_review": [r for r in _set(d) if not any(x["round"] == n and x["reviewer"] == r for x in d["reviews"])]})
 
 
@@ -256,7 +275,7 @@ def status(folder) -> dict:
         "pages_read_by_nobody": [i for i in range(1, pages + 1) if now_ and not any(i in r["pages_read"] for r in now_)],
         "all_refused": sorted({r["reviewer"] for r in now_ if r["refused"] and not r["saved"]}),
         "refused": {"count": proposed - len(fs), "of": proposed}, "last_activity": max([x["at"] for x in d["reviews"] + d["rounds"]] + [a["at"] for f in fs for a in f["answers"] + f["verdicts"]]),
-        "items": [{"id": f["id"], "reviewer": f["reviewer"], "severity": f["severity"], "state": f["state"], "title": f["title"], "page": f.get("page"), "question": f["question"], "to_resolve": f["to_resolve"]} for f in sorted(fs, key=lambda f: (f["state"] == "resolved", SEVERITY.index(f["severity"])))],
+        "items": [{"id": f["id"], "reviewer": f["reviewer"], "severity": f["severity"], "state": f["state"], "title": f["title"], "page": f.get("page"), "section": f.get("section"), "question": f["question"], "to_resolve": f["to_resolve"]} for f in sorted(fs, key=lambda f: (f["state"] == "resolved", SEVERITY.index(f["severity"])))],
         "note": NOTE})
 
 
@@ -271,7 +290,7 @@ def report(folder, out) -> dict:
     e = lambda t: re.sub(r"\s+", " ", str(t)).replace("|", "\\|").replace("<", "&lt;")
     u = s["unresolved"]
     L = [f"# Defence report: {e(d['title'])}", "", NOTE, "", "## Where it stands", "",
-         f"Version read: round {s['round']}, {s['pages']} pages. Challenges: {s['challenges']}, on {s['different_passages']} different points. Resolved: {s['by_state']['resolved']}. Unresolved: {len(u['critical'])} critical, {len(u['major'])} major, {len(u['minor'])} minor.", ""]
+         f"Version read: round {s['round']}, {s['pages']} {'pages' if d['rounds'][-1].get('printed_pages', True) else 'parts of the text (the file has no fixed pages)'}. Challenges: {s['challenges']}, on {s['different_passages']} different points. Resolved: {s['by_state']['resolved']}. Unresolved: {len(u['critical'])} critical, {len(u['major'])} major, {len(u['minor'])} minor.", ""]
     if s["not_reviewed_yet"]:
         L += [f"Not reviewed: {', '.join(s['not_reviewed_yet'])}.", ""]
     if s["all_refused"]:
@@ -290,7 +309,7 @@ def report(folder, out) -> dict:
         if xs:
             L += [f"## {head}", ""]
         for f in xs:
-            L += [f"### {f['id']}. {e(f['title'])}", "", f"{f['severity'].capitalize()}, {f['reviewer']}" + (f", page {f['page']}" if f.get("page") else "") + (f", same text as {f['same_text_as']}" if f["same_text_as"] else "") + f", round {f['round']}.", "",
+            L += [f"### {f['id']}. {e(f['title'])}", "", f"{f['severity'].capitalize()}, {f['reviewer']}" + (f", {spot(f)}" if spot(f) else "") + (f", same text as {f['same_text_as']}" if f["same_text_as"] else "") + f", round {f['round']}.", "",
                   *([f"> {e(f['quote'])}", ""] if f["basis"] == "quote" else [f"Not found in the text. Words looked for: {', '.join(map(e, f['looked_for']))}.", ""]),
                   f"Why it matters: {e(f['why'])}", "", f"Question to answer: {e(f['question'])}", "", f"What would resolve it: {e(f['to_resolve'])}", ""]
             for x in sorted(f["answers"] + f["verdicts"], key=lambda x: x["at"]):

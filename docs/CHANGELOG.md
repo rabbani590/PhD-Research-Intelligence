@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+- An abstract in a Markdown or Word file ends at the next heading.
+- References with an arXiv number and no DOI are looked up by the DOI that arXiv gives (`10.48550/arXiv.<number>`).
+- `report build` and `present` no longer take the numbers of sections, chapters, figures and tables for results. Results are still refused without a source.
+- A claim from a data file is asked for its test or computation, and not for a page.
+- A number that the user typed in a caption is not doubled, and italics written as `*words*` reach Word.
+- `claims check` reports an interpretation that judges conditions (such as A1 to A4) which its evidence does not mention.
+- `thesis check` counts results chapters that are named after their subject, and reports hypotheses that get a verdict but are never stated.
+- `repro seeds` sees generators that are kept in a variable, with and without a seed.
+- Defence Mode, peer review and supervisor review name the section for Word and text files, which have no fixed pages.
+- Gaps about the setting have the kind `setting` (before: `geographic`; old records still work), and the suggested search looks for work outside the dominant setting.
+- `stats notebook` holds no path of the computer that made it.
+
 ## [3.1.1] - 2026-12-30
 
 Repairs found by a simulated study that a user ran with version 3.1.0.

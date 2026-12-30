@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from .common import PhdriError, check_path, clean, need, read_json, validate
-from .report import _NUMBER
+from .report import number
 
 INK, SOFT, PALE, WHITE = "191919", "5A5A5A", "F1F4F8", "FFFFFF"
 ACCENT, FONT, WPM = "#1b64be", "Calibri", 130
@@ -218,7 +218,7 @@ def _prepare(spec):
         if (t := s.get("table")) and any(len(r) != len(t["columns"]) for r in t["rows"]):
             raise PhdriError("invalid_input", f"'{name}': every table row needs {len(t['columns'])} values.")
         words = " ".join([name, s.get("text", ""), *s.get("bullets", []), *(b for k in ("left", "right") if k in s for b in [s[k]["heading"], *s[k]["bullets"]])])
-        if (m := _NUMBER.search(words)) and not s.get("source") and "ILLUSTRATIVE" not in words:
+        if (m := number(words)) and not s.get("source") and "ILLUSTRATIVE" not in words:
             problems.append(f"{i} '{name[:40]}' ({m[0]})")
     if problems:
         raise PhdriError("unsourced_number", "Numeric results without a source: " + "; ".join(problems[:8]), "Add 'source' to the slide or section, or write ILLUSTRATIVE in its text.")
@@ -596,7 +596,7 @@ def review(path, minutes: float | None = None) -> dict:
             add(n, "too_many_words", f"{words} words. People read or listen, not both.")
         if faint:
             add(n, "low_contrast", f"'{faint[0][1]}' has a contrast of {min(faint)[0]}; {len(faint)} place(s).")
-        if (m := _NUMBER.search(whole)) and not refs and not _CITED.search(whole):
+        if (m := number(whole)) and not refs and not _CITED.search(whole):
             add(n, "unsourced_number", f"'{m[0]}' has no source on the slide.")
         if pics and not _CITED.search(whole):
             add(n, "uncited_figure", "A picture has no source or 'own data' note on the slide.")

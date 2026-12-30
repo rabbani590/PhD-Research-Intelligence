@@ -8,6 +8,9 @@ from .common import PhdriError, check_path, need, sha256, write_atomic
 BLANK = re.compile(r"\[TO COMPLETE[^\]]*\]")
 
 
+ITALIC = re.compile(r"(?<![\w*])\*(?=[^\s*])([^*\n]*[^\s*])\*(?![\w*])")  # *words*, and not 2 * 3 or * p < .05
+
+
 def blank(what: str) -> str:
     """A gap that only the researcher can fill."""
     return f"[TO COMPLETE: {what}]"
@@ -46,12 +49,13 @@ def write(lines: list[str] | str, out) -> dict:
 
 def _runs(par, text):
     for i, bit in enumerate(re.split(r"\*\*(.+?)\*\*", text.replace("\\|", "|"))):
-        for j, piece in enumerate(re.split(f"({BLANK.pattern})", bit)):
-            if piece:
-                r = par.add_run(piece)
-                r.bold = i % 2 == 1 or None
-                if j % 2:
-                    r.font.highlight_color = 7  # yellow, so that no gap is overlooked
+        for k, part in enumerate(ITALIC.split(bit)):
+            for j, piece in enumerate(re.split(f"({BLANK.pattern})", part)):
+                if piece:
+                    r = par.add_run(piece)
+                    r.bold, r.italic = i % 2 == 1 or None, k % 2 == 1 or None
+                    if j % 2:
+                        r.font.highlight_color = 7  # yellow, so that no gap is overlooked
 
 
 def _docx(text, dst):

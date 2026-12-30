@@ -137,7 +137,7 @@ phd.py gap report gaps.json --out gap-report.md
 phd.py gap compare gaps-before.json gaps.json
 ```
 
-Kinds proposed: methodological, population, geographic, theoretical, data, application and contradiction. Each gap has an `id`, the papers for and against, publication years, the grade (`unsupported`, `weak`, `moderate`, `strong`) and what holds the grade back.
+Kinds proposed: methodological, population, setting, theoretical, data, application and contradiction. Each gap has an `id`, the papers for and against, publication years, the grade (`unsupported`, `weak`, `moderate`, `strong`) and what holds the grade back.
 
 4. For each gap worth keeping, run a search aimed at it and add it to `targeted_searches` with the gap's `id` and what it found. Analyse again. A gap that rests only on absence cannot rise above `weak` without this step.
 5. Ask of each one: does it matter, why might it exist, and could a different word find the missing study? Drop gaps that fail.

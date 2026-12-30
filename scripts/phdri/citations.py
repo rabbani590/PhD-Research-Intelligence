@@ -109,10 +109,22 @@ def verify_doi(doi, title=None, year=None, author=None, container=None) -> dict:
             "note": "No retraction flag does not prove that a work stands; check the publisher's page or Retraction Watch. Verification does not show that the source supports the sentence citing it."}
 
 
+_ARXIV = re.compile(r"arxiv(?:\.org/(?:abs|pdf)/|\s*:\s*|\s+)((?:\d{4}\.\d{4,5})|(?:[a-z-]+(?:\.[A-Z]{2})?/\d{7}))(?:v\d+)?", re.I)
+
+
+def arxiv_doi(ref: dict) -> str | None:
+    """The DOI that arXiv gives to every paper, from an arXiv number in the address, journal or number of a reference."""
+    m = next((m for k in ("url", "container", "volume", "issue", "pages", "publisher") if (m := _ARXIV.search(str(ref.get(k) or "")))), None)
+    return f"10.48550/arxiv.{m[1].lower()}" if m else None
+
+
 def verify_references(refs: list[dict]) -> dict:
     items, stop = [], None
     for i, r in enumerate(refs):
         label = r.get("id") or r.get("title") or f"reference {i + 1}"
+        arx = None if r.get("doi") else arxiv_doi(r)
+        if arx:
+            r = {**r, "doi": arx, "container": None}
         if not r.get("doi"):
             hint = {"book": "Check a library catalogue or the ISBN.", "chapter": "Check a library catalogue or the ISBN.", "thesis": "Check the university repository.", "webpage": "Open the page and record the access date."}
             items.append({"id": label, "status": "unverified", "checked": False, "reason": "No DOI. This is normal for many books, theses, archives and older works.", "hint": hint.get(r["type"], "Search the title in Crossref or a library catalogue.")})
@@ -121,7 +133,7 @@ def verify_references(refs: list[dict]) -> dict:
             items.append({"id": label, "doi": r["doi"], "status": "unverified", "checked": False, "reason": stop})
             continue
         res = verify_doi(r["doi"], r.get("title"), r.get("year"), (r.get("authors") or [None])[0], r.get("container"))
-        items.append({"id": label, **res})
+        items.append({"id": label, **res, **({"looked_up_by": "arXiv number. If a journal has published the paper since, cite that version."} if arx else {})})
         if not res["checked"] and "PHDRI_OFFLINE" in res["reason"]:
             stop = res["reason"]
     count = {}
@@ -268,7 +280,7 @@ def _from_bib(kind: str, key: str, f: dict) -> dict:
     t = _BIB.get(kind, "webpage" if f.get("url") and not f.get("journal") else "article")
     g = lambda *ks: next((delatex(f[k]) for k in ks if f.get(k, "").strip()), None)
     y = _year_text(g("year", "date"))
-    arx = f.get("eprint") if f.get("archiveprefix", "").lower() == "arxiv" else None
+    arx = f.get("eprint") if "arxiv" in (f.get("archiveprefix", "") + f.get("eprinttype", "")).lower() else None
     return record(id=key, type=t, title=g("title"), authors=[parse_name(a) for a in _split_and(f.get("author", "")) if a.lower() != "others"],
                   editors=[parse_name(a) for a in _split_and(f.get("editor", "")) if a.lower() != "others"], year=y, container=g("journal", "journaltitle", "booktitle", "howpublished" if t == "webpage" else "booktitle"),
                   volume=g("volume"), issue=g("number", "issue"), pages=g("pages"), publisher=g("publisher"), place=g("address", "location"), doi=normalise_doi(f.get("doi")),

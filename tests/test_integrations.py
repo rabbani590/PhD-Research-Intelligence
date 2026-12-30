@@ -209,7 +209,8 @@ def csv(tmp_path):
     return f
 
 
-def test_notebook(csv, tmp_path):
+def test_notebook(csv, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # Jupyter runs a notebook in its own folder
     out = tmp_path / "a.ipynb"
     jupyter.write_notebook(csv, [{"test": "t_independent", "params": {"outcome": "y", "group": "g"}}], out)
     nb = json.loads(out.read_text())
@@ -218,6 +219,7 @@ def test_notebook(csv, tmp_path):
     for c in nb["cells"]:
         if c["cell_type"] == "code":
             exec("".join(c["source"]), env)
+    assert str(csv) not in out.read_text(encoding="utf-8") and str(Path.home()) not in out.read_text(encoding="utf-8")
 
 
 @pytest.mark.skipif(not shutil.which("Rscript"), reason="R is not installed")

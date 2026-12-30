@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+from pathlib import Path
 
 from phdri import ROOT
 from phdri.common import PhdriError, check_path, sha256, write_atomic
@@ -22,8 +24,14 @@ def write_notebook(dataset, analyses: list[dict], out, title: str = "Analysis") 
         cells.append(c if kind == "markdown" else {**c, "execution_count": None, "outputs": []})
 
     digest = sha256(p)
+    try:
+        data = Path(os.path.relpath(p, dst.parent)).as_posix()
+    except ValueError:  # another drive on Windows
+        data = str(p)
+    home = Path.home().resolve()
+    here = f"Path.home() / {ROOT.relative_to(home).as_posix()!r}" if home in ROOT.parents else f"Path({str(ROOT)!r})"
     add("markdown", f"# {title}\n\nDataset: `{p.name}`  \nSHA-256: `{digest}`\n\nRun the cells in order. No results are stored in this file until you do.")
-    add("code", f"import hashlib, json, sys\nsys.path.insert(0, {str(ROOT / 'scripts')!r})\nfrom phdri import datasets, stats\n\nDATA = {str(p)!r}\n"
+    add("code", f"import hashlib, json, os, sys\nfrom pathlib import Path\n\n# On another computer, set PHDRI_HOME to the folder of the plugin.\nPLUGIN = Path(os.environ['PHDRI_HOME']) if os.environ.get('PHDRI_HOME') else {here}\nsys.path.insert(0, str(PLUGIN / 'scripts'))\nfrom phdri import datasets, stats\n\nDATA = {data!r}  # seen from the folder of this notebook\n"
                 f"assert hashlib.sha256(open(DATA, 'rb').read()).hexdigest() == {digest!r}, 'The dataset has changed'\nshow = lambda r: print(json.dumps(r, indent=2, ensure_ascii=False))")
     add("code", "show(datasets.profile(DATA))")
     for a in analyses:

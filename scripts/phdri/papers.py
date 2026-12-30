@@ -61,7 +61,7 @@ def split_sentences(text: str) -> list[str]:
     return [s.replace("\u0001", " ").strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z(\[“\"])", text) if s.strip()]
 
 
-_ABS = re.compile(r"^\W{0,3}(?:a\s?b\s?s\s?t\s?r\s?a\s?c\s?t|summary)\b(?:\s*(?:[:.|—–-]|$)\s*|\s+(?=[A-Z]))(?P<rest>.*)$", re.I)
+_ABS = re.compile(r"^\W{0,3}(?:a\s?b\s?s\s?t\s?r\s?a\s?c\s?t|summary)\b\*{0,2}(?:\s*(?:[:.|—–-]|$)\s*|\s+(?=[A-Z]))(?P<rest>.*)$", re.I)
 _LABEL = r"background(?: and (?:purpose|objectives?|aims?))?|objectives?|aims?|purpose|importance|context|introduction|rationale|significance"
 _PART = re.compile(rf"^(?:{_LABEL})(?:\s*[:.]\s*|\s+)(?=[\"A-Z0-9]).{{25,}}|^(?:BACKGROUND|OBJECTIVES?|AIMS?|PURPOSE|IMPORTANCE)$", re.I)
 _ABS_END = re.compile(r"^\W{0,3}(?:key ?(?:words?|points|messages|findings)|index terms|abbreviations?|ccs concepts|graphical abstract|citation|how to cite|correspondence|\*? ?corresponding|received|accepted|published|"
@@ -89,8 +89,15 @@ def _abstract(doc: dict) -> list[tuple[int, str]]:
         head = next((i for i, l in enumerate(page1) if re.match(r"^(?:\d\.?\s*)?introduction\b", l, re.I)), None)
         if start is None or not page1[start][:1].isupper() or (head is not None and head < start):
             return []
+    mark = re.match(r"\s*(#+)", first[start][1]) if labelled else None
+    depth, ended = len(mark[1]) if mark else 1, False
     out, size, closing, width = [], 0, False, max((len(l) for _, l in lines[start:start + 6]), default=0)
     for n, (page, l) in enumerate(lines[start:]):
+        if n and (h := re.match(r"(#+)\s+(.*)", l)):  # a Markdown or Word heading ends the abstract, unless it is a part of it
+            if len(h[1]) <= depth or not re.match(rf"(?:{_LABEL}|methods?|results?|conclusions?|findings|setting|design|participants)\b", h[2], re.I):
+                ended = True
+                break
+            l = h[2]
         if size > 150 and _ABS_END.match(l) or size > 5000:
             break
         if not labelled and size > 150 and re.match(r"^introduction\b", l, re.I):
@@ -101,7 +108,7 @@ def _abstract(doc: dict) -> list[tuple[int, str]]:
         closing = closing or bool(re.match(r"^(?:conclusions?|interpretation|significance)\b", l, re.I))
         if l.endswith(".") and (unmarked and size > 400 and len(l) < .85 * width or closing and not labelled and len(l) < .95 * width):
             break
-    return out if size > 150 and size <= 5000 else []
+    return out if (size > 150 or labelled and ended and size > 20) and size <= 5000 else []
 
 
 def sections(doc: dict) -> dict:

@@ -42,6 +42,22 @@ def overclaim_flags(text: str) -> list[dict]:
     return out
 
 
+_DATA = re.compile(r"\.(?:csv|tsv|xlsx?|ods|json|parquet|feather|sav|dta|rds|rdata|mat|h5|npy|sql|db|sqlite)$", re.I)
+
+
+def _not_covered(claim: dict, by_id: dict) -> list[str]:
+    """Conditions such as A1 to A4 that an interpretation judges, but that none of its evidence mentions. Only series of two or more are compared, so that F1 or CO2 is left alone."""
+    rx = r"\b([A-Z]{1,3})(\d{1,2})\b"
+    named = [m for m in re.findall(rx, claim["text"]) if m[0] not in ("H", "RQ", "RO", "SQ")]
+    series = {p for p, _ in named if len({n for q, n in named if q == p}) > 1}
+    linked = [by_id[i] for i in claim.get("based_on") or [] if i in by_id]
+    behind = " ".join([c["text"] + " " + " ".join(map(str, (c.get("source") or {}).values())) for c in linked])
+    have = set(re.findall(rx, behind))
+    for p, a, b in re.findall(r"\b([A-Z]{1,3})(\d{1,2})\s*(?:to|-|–)\s*\1?(\d{1,2})\b", behind):
+        have |= {(p, str(n)) for n in range(int(a), int(b) + 1)}
+    return [p + n for p, n in dict.fromkeys(named) if p in series and (p, n) not in have] if linked else []
+
+
 def check_claims(ledger: dict) -> dict:
     """Validate a claim ledger: locators, links between claims, and wording."""
     validate(ledger, "claim-ledger")
@@ -53,6 +69,9 @@ def check_claims(ledger: dict) -> dict:
             has_source = any(src.get(k) for k in ("doi", "document", "url", "dataset_sha256", "archive"))
             if not has_source:
                 problems.append({"id": c["id"], "problem": "evidence without a source"})
+            elif _DATA.search(str(src.get("document") or "").strip()):
+                if not src.get("test"):
+                    problems.append({"id": c["id"], "problem": "document source is a data file, without the test or computation"})
             elif src.get("document") and not (src.get("page") or src.get("section")):
                 problems.append({"id": c["id"], "problem": "document source without page or section"})
             elif src.get("dataset_sha256") and not src.get("test"):
@@ -62,6 +81,8 @@ def check_claims(ledger: dict) -> dict:
             if not linked:
                 problems.append({"id": c["id"], "problem": "interpretation not linked to evidence"})
             problems += [{"id": c["id"], "problem": f"refers to missing claim {r}"} for r in linked if r not in ids]
+            if gone := _not_covered(c, {x["id"]: x for x in ledger["claims"]}):
+                problems.append({"id": c["id"], "problem": f"judges {', '.join(gone)}, but the linked evidence does not mention {'it' if len(gone) == 1 else 'them'}", "fix": "Link the result for each one, or limit the sentence."})
         problems += [{"id": c["id"], "problem": f["kind"], "excerpt": f["excerpt"], "fix": f["fix"]} for f in overclaim_flags(c["text"])]
     return {"passed": not problems, "claims": len(ids), "problems": problems,
             "note": "A pass means claims are traceable, not that they are true."}

@@ -116,3 +116,34 @@ def test_report_refuses_unsourced(tmp_path):
     with pytest.raises(PhdriError) as e:
         report.build(s, tmp_path / "x.md")
     assert e.value.code == "unsourced_number" and not (tmp_path / "x.md").exists()
+
+
+SPINE = """# 1 Introduction
+
+RQ1: Does the filter keep recall under drift?
+
+{h}
+
+# 2 Methods
+
+RQ1 is studied by experiment. H1 is tested with a paired test.
+
+# 3 Detection under drift (RQ1)
+
+{v}
+
+# 4 Conclusion
+
+RQ1 was answered. H1 was supported.
+"""
+
+
+@pytest.mark.parametrize("stated,verdict,missing", [
+    ("", "H1 is supported in two of three settings.", True), ("", "| H1 | supported |", True), ("", "We found no support for H1. The results differ between settings in many ways.", True),
+    ("H1: The filter keeps recall within two points of the baseline.", "H1 is supported.", False), ("We expect that the filter keeps recall within two points of the baseline (H1).", "H1 is supported.", False),
+    ("H1 predicts that recall stays within two points of the baseline.", "H1 is supported.", False)])
+def test_hypotheses_need_a_statement_and_named_results_chapters_count(tmp_path, stated, verdict, missing):
+    (tmp_path / "t.md").write_text(SPINE.format(h=stated, v=verdict), encoding="utf-8")
+    said = [f["message"] for f in thesis.check([tmp_path / "t.md"])["findings"] if f["check"] == "alignment"]
+    assert any("H1 is named, but" in m for m in said) == missing
+    assert not any("results" in m and "not mentioned" in m for m in said), said

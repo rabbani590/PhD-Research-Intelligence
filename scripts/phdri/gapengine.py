@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .common import PhdriError, check_path, clean, norm_text, now, validate, write_atomic
 
-DIMENSIONS = {"method": "methodological", "population": "population", "setting": "geographic", "theory": "theoretical", "data": "data", "application": "application"}
+DIMENSIONS = {"method": "methodological", "population": "population", "setting": "setting", "theory": "theoretical", "data": "data", "application": "application"}
 GRADES = ("unsupported", "weak", "moderate", "strong")
 _WEAK = {  # limitations that papers report about themselves -> kind of gap, name, and what would answer it
     "small samples": ("methodological", r"small(?:er)? (?:\w+ )?sample|sample (?:size )?(?:was|is|were) (?:\w+ )?(?:small|limited)|limited (?:sample|number of participants)|underpowered|low statistical power", "a larger, planned sample"),
@@ -21,7 +21,7 @@ _WEAK = {  # limitations that papers report about themselves -> kind of gap, nam
     "absence of a comparison group": ("methodological", r"(?:no|without a?|lack(?:ed|s|ing)?(?: of)? an?) (?:control|comparison) (?:group|arm|condition)", "a comparison group"),
     "short follow-up": ("methodological", r"short(?:er)? (?:follow-?up|duration|time ?frame)|long-?term (?:effect|outcome|follow)", "longer follow-up"),
     "narrow participants": ("population", r"generali[sz](?:e|ed|ing|able|ability)|homogen\w+ (?:sample|population)|convenience sampl|(?:only|mainly|mostly|predominantly) (?:\w+ )?(?:women|men|female|male|students|undergraduates|white)|other populations?|diverse (?:sample|population|participants)", "participants who were left out so far"),
-    "single settings": ("geographic", r"(?:single|one|1) (?:cent(?:re|er)|site|hospital|school|university|country|region|city|institution|company|organi[sz]ation)|other (?:countries|regions|contexts|settings|cultures)|cross-cultural", "other places or several sites"),
+    "single settings": ("setting", r"(?:single|one|1) (?:cent(?:re|er)|site|hospital|school|university|country|region|city|institution|company|organi[sz]ation)|other (?:countries|regions|contexts|settings|cultures)|cross-cultural", "other places or several sites"),
     "undeveloped theory": ("theoretical", r"theor(?:y|etical)[^.]{0,60}(?:lack|need|underdeveloped|limited|further)|(?:lack|need|further|limited)[^.]{0,60}theor(?:y|etical)|mechanisms? (?:\w+ ){0,3}(?:unclear|unknown|not understood|remain)", "a test or development of the explanation"),
     "limited data": ("data", r"(?:data ?sets?|corpus|corpora|benchmark|data)[^.]{0,50}(?:limited|unavailable|scarce|lack|outdated|imbalanced?|not available)|(?:lack|scarcity|absence) of (?:\w+ ){0,3}(?:data|corpus|corpora|benchmarks?)", "new, open or better documented data"),
     "untested in practice": ("application", r"real-?world|in practice|clinical practice|practical (?:implementation|deployment|application)|deploy(?:ed|ment)", "a trial of the approach where it would be used"),
@@ -237,13 +237,18 @@ def _grade(gap, cov, targeted) -> dict:
 
 
 def _ask(kind, label, data):
+    """A search that could show the gap to be filled. For work that leans on one thing, look for the work that does not."""
+    but = label.startswith("reliance on ")
+    label = label.removeprefix("reliance on ")
     topic = data.get("question") or "[your topic terms]"
-    return f"({topic.rstrip('?')}) AND (\"{label}\")"
+    return f"({topic.rstrip('?')}) {'NOT' if but else 'AND'} (\"{label}\")"
 
 
 def analyse(data: dict, today: str | None = None, dominant: float = .7) -> dict:
     """Propose gaps of seven kinds and grade the evidence for each."""
     data = _load(data)
+    for t in data.get("targeted_searches", []):  # "geographic" until version 3.1.1
+        t["gap"] = re.sub(r"^geographic:", "setting:", t["gap"])
     today = today or dt.date.today().isoformat()
     studies, cov, gaps = data["studies"], _coverage(data, today), []
 

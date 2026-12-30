@@ -132,17 +132,49 @@ def _numbering(lines, add):
     return {k: len(v) for k, v in caps.items()}
 
 
+_VERDICT = r"(?:is |was |are |were )?(?:not |partly |partially |fully |only |clearly )*(?:supported|rejected|confirmed|accepted|refuted|retained|upheld|answered|tested)"
+
+
+def _states(key: str, text: str) -> bool:
+    """Does this line say what a hypothesis claims, and not only name it or give its result?"""
+    n = rf"(?:H|Hypothesis)\s*-?{re.escape(key[1:])}"
+    t = re.sub(r"[*_`]", "", text).strip()
+    said = rf"\b{n}\)?\s*(?:\([^)]*\)\s*)?(?::|\b(?:states?|predicts?|holds|proposes?|posits?|claims?|assumes?|expects?|says)\b)\s*(?!{_VERDICT})(?:\S+\s+){{3,}}\S+"
+    begins = rf"^(?:[-•|]\s*|\d+[.)]\s*)?{n}\s*(?:[.|–—-])\s*(?!{_VERDICT})(?:\S+\s+){{3,}}\S+"
+    before = rf"\b(?:expect|hypothesi[sz]e|predict|propose|assume)\w*\b.{{15,}}\b{n}\b"
+    return any(re.search(rx, t, re.I) for rx in (said, begins, before))
+
+
+def _alignment_roles(lines) -> list:
+    """The part each line belongs to. Results chapters often carry the name of their subject ("4 Detection under drift (RQ1)"): a chapter without a usual name between methods and discussion counts as results."""
+    out, body, past = [], False, False
+    for l in lines:
+        t = l["title"]
+        if t is not None:
+            top = l["is_chapter"] or bool(re.match(r"^\s*#\s", l["text"]) and (re.match(r"\d+\.?\s", t) or _IDS.search(t)))
+            known = _role(re.sub(r"^\d+(?:\.\d+)*\.?\s*", "", t))
+            if known:
+                body, past = False, past or known == "methods"
+                if known in ("discussion", "conclusion", "references"):
+                    past = False
+            elif top:
+                body = past and not re.match(r"appendi", t, re.I)
+        out.append("results" if body else l["role"])
+    return out
+
+
 def _alignment(lines, add):
     alias = {"objective": "RO", "research objective": "RO", "hypothesis": "H", "research question": "RQ"}
     seen, first = defaultdict(set), {}
-    for l in lines:
+    where = _alignment_roles(lines)
+    for l, role in zip(lines, where):
         for m in _IDS.finditer(l["text"]):
             if m[1] == "h":
                 continue
             key = f"{alias.get(m[1].lower(), m[1].upper())}{m[2].lower()}"
-            seen[key].add(l["role"] or "other")
+            seen[key].add(role or "other")
             first.setdefault(key, l["loc"])
-    roles = {l["role"] for l in lines}
+    roles = set(where)
     table = []
     for key in sorted(seen, key=lambda k: (re.sub(r"\d.*", "", k), int(re.search(r"\d+", k)[0]), k)):
         row = {"id": key, **{r: r in seen[key] or (r == "results" and "discussion" in seen[key]) for r in ("methods", "results", "conclusion")}}
@@ -150,6 +182,8 @@ def _alignment(lines, add):
         gone = [r for r in ("methods", "results", "conclusion") if r in roles and not row[r]]
         if gone:
             add("warning", "alignment", f"{key} is not mentioned in: {', '.join(gone)}.", first[key])
+        if re.match(r"H\d", key) and not any(_states(key, l["text"]) for l in lines):
+            add("warning", "alignment", f"{key} is named, but no sentence was found that states it. Say what it claims before giving its result.", first[key])
     if not table:
         add("info", "alignment", "No numbered objectives, questions or hypotheses were found (such as RQ1), so alignment was not traced.", None)
     return table

@@ -171,3 +171,77 @@ def test_coverage_splits_sentences_at_claim_marks(tmp_path):
     (tmp_path / "r.md").write_text("The first group scored 10 points higher (p = .01). [C1: data.csv, page 3] The second group lost 45% of its members. [C2: data.csv]", encoding="utf-8")
     c = ev.coverage(tmp_path / "e", [tmp_path / "r.md"])
     assert c["checkable_sentences"] == 2 and not any("[C" in x["sentence"] for x in c["sentences"])
+
+
+def test_italics_reach_word_and_stars_that_mean_something_else_stay(tmp_path):
+    import docx
+
+    from phdri import report as rep, writer
+
+    rep.build({"title": "T", "sections": [{"heading": "One", "paragraphs": ["Plain."]}], "references": ["Rao, A. (2021). A title. *Journal of Tests*, *4*(2)."]}, tmp_path / "a.docx")
+    p = next(p for p in docx.Document(str(tmp_path / "a.docx")).paragraphs if p.text.startswith("Rao"))
+    assert p.text == "Rao, A. (2021). A title. Journal of Tests, 4(2)." and [r.text for r in p.runs if r.italic] == ["Journal of Tests", "4"]
+    writer.write("Two * three * four, and * p < .05, ** p < .01.\n", tmp_path / "b.docx")
+    assert "Two * three * four, and * p < .05, " in docx.Document(str(tmp_path / "b.docx")).paragraphs[0].text
+
+
+@pytest.mark.parametrize("text,evidence,gone", [
+    ("H1 is supported for A2, A3 and A4, but not for A1", "Recall rose by 4 points in A2", ["A1", "A3", "A4"]), ("It holds for A1 and A2", "Both rose in A1 to A3", []), ("The F1 score rose", "Recall rose", []),
+    ("H1 and H2 are supported", "Recall rose", [])])
+def test_an_interpretation_may_not_judge_what_its_evidence_leaves_out(text, evidence, gone):
+    from phdri.integrity import check_claims
+
+    r = check_claims({"claims": [{"id": "1", "type": "evidence", "text": evidence, "source": {"doi": "10.1000/x"}}, {"id": "2", "type": "interpretation", "text": text, "based_on": ["1"]}]})
+    said = " ".join(p["problem"] for p in r["problems"] if p["id"] == "2")
+    assert r["passed"] == (not gone) and all(g in said for g in gone)
+
+
+def _build(tmp_path, *paragraphs, **section):
+    from phdri import report as rep
+
+    out = tmp_path / "r.md"
+    out.unlink(missing_ok=True)
+    rep.build({"title": "T", "sections": [{"heading": "One", "paragraphs": list(paragraphs), **section}]}, out)
+    return out.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("text", ["2.1 Sampling and sites", "Section 2.1 describes the sites.", "See Sections 2.1, 2.2 and 3.4 for details.", "As shown in Chapter 4.2 and in Figure 3.1.", "Appendix B.2 and \u00a7 2.1 hold the rest.", "3.2.1 Coding of answers"])
+def test_section_numbers_are_not_results(tmp_path, text):
+    assert text in _build(tmp_path, text)
+
+
+@pytest.mark.parametrize("text", ["The mean was 2.1.", "2.1 points separated the groups.", "Section 2.1 reports a mean of 4.5 points.", "In Section 3, 2.1 points were lost.", "Scores rose by 2.1 in Section 4.", "Table 2.1 shows that 45% left.", "2.1 Mean rise in all of the groups, which is a large effect.",
+                                  "The section scored 2.1 on average.", "2.1 Points were lost by group B"])
+def test_real_results_are_still_refused(tmp_path, text):
+    with pytest.raises(PhdriError) as e:
+        _build(tmp_path, text)
+    assert e.value.code == "unsourced_number"
+
+
+@pytest.mark.parametrize("given,shown", [("Table 1. Mean scores", "Table 1. Mean scores"), ("Table 4.2: Mean scores", "Table 1. Mean scores"), ("Mean scores", "Table 1. Mean scores"), ("Table of means", "Table 1. Table of means"), ("Tab. 3 Mean scores", "Table 1. Mean scores")])
+def test_a_typed_caption_number_is_not_doubled(tmp_path, given, shown):
+    text = _build(tmp_path, table={"caption": given, "columns": ["a"], "rows": [["x"]]})
+    assert shown in text.split("\n")
+
+
+def test_a_typed_figure_number_is_not_doubled(tmp_path):
+    import docx
+    from PIL import Image
+
+    from phdri import report as rep
+
+    Image.new("RGB", (9, 9)).save(tmp_path / "f.png")
+    spec = {"title": "T", "sections": [{"heading": "One", "figure": str(tmp_path / "f.png"), "figure_caption": "Figure 1. Recall by week", "table": {"caption": "Table 7. Means", "columns": ["a"], "rows": [["x"]]}}]}
+    rep.build(spec, tmp_path / "r.docx")
+    said = [p.text for p in docx.Document(str(tmp_path / "r.docx")).paragraphs if p.style.name == "Caption"]
+    assert said == ["Table 1. Means", "Figure 1. Recall by week"]
+    assert "Figure 1. Recall by week" in _build(tmp_path, **{k: v for k, v in spec["sections"][0].items() if k != "heading"}).split("\n")
+
+
+def test_a_claim_from_a_data_file_needs_a_test_and_not_a_page():
+    from phdri.integrity import check_claims
+
+    ask = lambda src: [p["problem"] for p in check_claims({"claims": [{"id": "1", "type": "evidence", "text": "Recall rose", "source": src}]})["problems"]]
+    assert ask({"document": "data/main.csv", "test": "Wilcoxon signed-rank"}) == [] == ask({"document": "main.XLSX", "test": "mean of 30 seeds"})
+    assert "test or computation" in ask({"document": "data/main.csv"})[0] and "page" not in ask({"document": "data/main.csv"})[0]
+    assert "without page or section" in ask({"document": "paper.pdf"})[0] and "without page or section" in ask({"document": "paper.pdf", "test": "t-test"})[0]

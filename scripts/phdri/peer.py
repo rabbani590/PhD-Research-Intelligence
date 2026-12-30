@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 
 from .common import PhdriError, clean
-from .defence import PEERS, SEVERITY, _load, status
+from .defence import PEERS, SEVERITY, _load, spot, status
 from .writer import cell, table, write
 
 ROLES = {"methodology": "Reviewer 1: methodology and ethics", "literature": "Reviewer 2: literature, citations and originality", "statistics": "Reviewer 3: statistics and results", "presentation": "Reviewer 4: writing, figures and publication quality"}
@@ -96,7 +96,7 @@ def assess(folder) -> dict:
     for f in d["findings"]:
         if f["state"] != "resolved":
             groups.setdefault(f["same_text_as"] or f["id"], []).append(f)
-    points = [{"ids": [f["id"] for f in g], "raised_by": sorted({f["reviewer"] for f in g}), "severity": min((f["severity"] for f in g), key=SEVERITY.index), "title": g[0]["title"], "page": g[0].get("page"), "to_resolve": [f["to_resolve"] for f in g]} for g in groups.values()]
+    points = [{"ids": [f["id"] for f in g], "raised_by": sorted({f["reviewer"] for f in g}), "severity": min((f["severity"] for f in g), key=SEVERITY.index), "title": g[0]["title"], "page": g[0].get("page"), "place": spot(g[0]), "to_resolve": [f["to_resolve"] for f in g]} for g in groups.values()]
     points.sort(key=lambda p: (SEVERITY.index(p["severity"]), -len(p["raised_by"])))
     return clean({"title": d["title"], "readiness": level, "because": why, "rule": "Any open critical point: not ready. Any open major point: major revision first. Only minor points: minor changes first. Every reviewer must have reported and every page must have been read.",
                   "open_points": points, "raised_by_several": [p["ids"] for p in points if len(p["raised_by"]) > 1], "reviewed_apart": s["reviewed_apart"], "refused": s["refused"], "decision_of_a_journal": None, "note": NOTE})
@@ -110,7 +110,7 @@ def report(folder, out) -> dict:
     if a["refused"]["count"]:
         L += [f"{a['refused']['count']} of {a['refused']['of']} proposed points were refused because the text did not bear them out.", ""]
     if a["open_points"]:
-        L += table([{**p, "ids": ", ".join(p["ids"]), "raised_by": ", ".join(p["raised_by"])} for p in a["open_points"]], {"ids": "Point", "severity": "Weight", "title": "Subject", "page": "Page", "raised_by": "Raised by"})
+        L += table([{**p, "ids": ", ".join(p["ids"]), "raised_by": ", ".join(p["raised_by"])} for p in a["open_points"]], {"ids": "Point", "severity": "Weight", "title": "Subject", "place": "Place", "raised_by": "Raised by"})
     for who in PEERS:
         L += [f"## {ROLES[who]}", ""]
         r = [x for x in d["reviews"] if x["reviewer"] == who]
@@ -121,11 +121,11 @@ def report(folder, out) -> dict:
         fs = sorted((f for f in d["findings"] if f["reviewer"] == who), key=lambda f: SEVERITY.index(f["severity"]))
         L += [] if fs else ["No points raised.", ""]
         for f in fs:
-            L += [f"### {f['id']}. {cell(f['title'])}", "", f"Weight: {f['severity']}. State: {f['state']}." + (f" Page {f['page']}." if f.get("page") else ""), "", *([f"> {cell(f['quote'])}", ""] if f["basis"] == "quote" else [f"Not found in the text: {', '.join(map(cell, f['looked_for']))}.", ""]), cell(f["why"]), "", f"Request: {cell(f['to_resolve'])}", ""]
+            L += [f"### {f['id']}. {cell(f['title'])}", "", f"Weight: {f['severity']}. State: {f['state']}." + (f" Place: {spot(f)}." if spot(f) else ""), "", *([f"> {cell(f['quote'])}", ""] if f["basis"] == "quote" else [f"Not found in the text: {', '.join(map(cell, f['looked_for']))}.", ""]), cell(f["why"]), "", f"Request: {cell(f['to_resolve'])}", ""]
     for head, kinds in (("Major revision checklist", ("critical", "major")), ("Minor revision checklist", ("minor",))):
         L += [f"## {head}", ""]
         xs = [f for v in kinds for f in d["findings"] if f["severity"] == v]
-        L += [f"- [{'x' if f['state'] == 'resolved' else ' '}] {f['id']}" + (f", page {f['page']}" if f.get("page") else "") + f": {cell(f['to_resolve'])}" for f in xs] or ["Nothing in this group."]
+        L += [f"- [{'x' if f['state'] == 'resolved' else ' '}] {f['id']}" + (f", {spot(f)}" if spot(f) else "") + f": {cell(f['to_resolve'])}" for f in xs] or ["Nothing in this group."]
         L.append("")
     r = write(L, out)
     return {"file": r["file"], "readiness": a["readiness"], "open_points": len(a["open_points"]), "note": NOTE}

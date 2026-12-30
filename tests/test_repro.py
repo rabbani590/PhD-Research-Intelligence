@@ -113,7 +113,7 @@ def test_environment(proj):
 
 
 @pytest.mark.parametrize("name,text,state", [
-    ("a.py", "import numpy as np\nx = np.random.normal()\n", "no seed"), ("b.py", "rng = np.random.default_rng(4)\nx = rng.normal()\n", "no random use found"),
+    ("a.py", "import numpy as np\nx = np.random.normal()\n", "no seed"), ("b.py", "rng = np.random.default_rng(4)\nx = rng.normal()\n", "seed found"),
     ("c.py", "np.random.seed(1)\nx = np.random.normal()\n", "seed found"), ("d.py", "x = np.random.normal()\nnp.random.seed(1)\n", "seed set after first use"),
     ("e.py", "rng = np.random.default_rng()\n", "no seed"), ("f.py", "a = train_test_split(\n    X, y,\n    random_state=3)\n", "seed found"), ("g.py", "# np.random.normal()\nx = 1\n", "no random use found"),
     ("h.R", "x <- rnorm(5)\n", "no seed"), ("i.R", "set.seed(1)\nx <- sample(1:9)\n", "seed found"), ("j.py", "train_test_split(X, random_state=None)\n", "no seed")])
@@ -147,3 +147,15 @@ def test_r_script(proj):
     r = repro.run(proj, ["Rscript", "m.R"], [], ["r.csv"], seed=2)
     assert r["status"] == "succeeded", r["stderr_end"]
     assert repro.check(proj, r["id"])["verdict"] == "matched_exactly"
+
+
+@pytest.mark.parametrize("code,state", [
+    ("def f(rng):\n    return rng.binomial(1, .5)\n\nrng = np.random.default_rng(seed)\nf(rng)\n", "seed found"),
+    ("gen = np.random.default_rng()\nx = gen.normal()\n", "no seed"),
+    ("a = np.random.default_rng(1)\nb = np.random.default_rng()\nx = b.normal()\n", "a generator without a seed"),
+    ("r = random.Random(3)\nx = r.choice(y)\n", "seed found"), ("def f(rng):\n    return rng.normal()\n", "generator made elsewhere"),
+    ("g = np.random.Generator(np.random.PCG64())\n", "no seed"), ("G = Generator()\nx = G.normal()\n", "no random use found"), ("r = np.random.default_rng(None)\nr.random()\n", "no seed")])
+def test_generators_kept_in_a_variable(tmp_path, code, state):
+    (tmp_path / "s.py").write_text(code, encoding="utf-8")
+    r = repro.scan_seeds([tmp_path / "s.py"])
+    assert r["files"][0]["state"] == state and bool(r["need_attention"]) == (state in repro.UNSEEDED)

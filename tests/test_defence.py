@@ -116,3 +116,15 @@ def test_a_reviewer_whose_challenges_were_all_refused_is_named(rec):
     assert D.status(d)["all_refused"] == ["conclusions"]
     D.report(d, tmp / "r.md")
     assert "Every challenge was refused: conclusions" in (tmp / "r.md").read_text(encoding="utf-8")
+
+
+def test_a_word_file_is_quoted_by_section_and_not_by_a_page_it_does_not_have(tmp_path):
+    from phdri.writer import write
+
+    write("## Methods\n\nWe measured forty two nodes once.\n\n## Results\n\nThe filter always wins in every single building.\n", tmp_path / "p.docx")
+    D.start(tmp_path / "d", [tmp_path / "p.docx"])
+    r = D.add(tmp_path / "d", {"reviewer": "conclusions", "pages_read": [1], "findings": [quote("The filter always wins in every single building.")]})
+    assert r["saved"][0]["section"] == "Results"
+    D.report(tmp_path / "d", tmp_path / "r.md")
+    text = (tmp_path / "r.md").read_text(encoding="utf-8")
+    assert "section 'Results'" in text and "no fixed pages" in text and ", page 1" not in text

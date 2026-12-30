@@ -150,3 +150,12 @@ def test_score_shows_its_reasons_and_changes_over_time():
     assert G.compare(new, G.analyse(data, today="2026-02-03"))["lowered"][0]["now"] == "unsupported"
     with pytest.raises(PhdriError):
         G.compare({}, new)
+
+
+def test_setting_gaps_are_not_called_geographic_and_old_ids_still_count():
+    s = [{"id": f"S{i}", "title": f"T{i}", "setting": ["simulation"], "checked_by": "A. Rao"} for i in range(6)]
+    data = {"question": "poisoning", "studies": s, "targeted_searches": [{"gap": "geographic:reliance-on-simulation", "database": "Scopus", "query": "x", "date": "2026-12-01", "relevant": []}]}
+    r = G.analyse(data, "2026-12-30")
+    g = next(g for g in r["gaps"] if g["id"] == "setting:reliance-on-simulation")
+    assert g["kind"] == "setting" and g["confidence"]["parts"]["targeted_searches"] == 1
+    assert "reliance" not in g["check_with"] and 'NOT ("simulation")' in g["check_with"]
