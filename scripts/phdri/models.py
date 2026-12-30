@@ -7,10 +7,11 @@ from __future__ import annotations
 import inspect
 import math
 import warnings
+from types import SimpleNamespace
 
 from .common import PhdriError, clean, need
 from .datasets import load_data, provenance
-from .stats import _cols, _design, _np, _numeric, _shapiro, apa_p
+from .stats import _cols, _design, _exp, _np, _numeric, _shapiro, apa_p, dependent
 
 MODELS = {
     "mixed": "outcome, predictors[], group, slopes[] (optional), reml (default true)",
@@ -188,17 +189,21 @@ def cox(df, time, event, predictors, alpha=.05):
     d = _surv(df, time, event, *predictors).sort_values(time)
     r, f, label = _design(d[[time, *predictors]], time, predictors)
     X = patsy.dmatrix(f.split("~")[1], r, return_type="dataframe").drop(columns="Intercept")
-    if np.linalg.matrix_rank(X.to_numpy()) < X.shape[1]:
+    if dependent(X):
         raise PhdriError("collinear", "Some predictors are exact combinations of others.", "Remove redundant predictors.")
+    unit = X.std(ddof=1).to_numpy()
+    if (unit == 0).any():
+        raise PhdriError("no_variation", "A predictor does not vary.")
+    X = X / unit
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")  # the size of the estimates is checked below
             m = sm.PHReg(d[time].to_numpy(float), X, status=d[event].to_numpy(), ties="efron").fit(disp=0)
     except (np.linalg.LinAlgError, ValueError) as exc:
         raise PhdriError("no_convergence", "The model could not be fitted.", "A predictor may separate events from non-events.") from exc
-    if not np.isfinite(m.bse).all() or np.abs(m.params).max() > 15:
+    if not np.isfinite(m.bse).all() or np.abs(m.params).max() > 8:  # per standard deviation
         raise PhdriError("separation", "A predictor separates events from non-events, so its hazard ratio is not finite.", "Use penalised Cox regression in R (coxphf), or merge levels.")
-    ci, ev = m.conf_int(alpha), int(d[event].sum())
+    ci, ev, b, se = m.conf_int(alpha) / unit[:, None], int(d[event].sum()), m.params / unit, m.bse / unit
     sch, checks = np.asarray(m.schoenfeld_residuals), []
     rank = st.rankdata(d[time].to_numpy())
     for i, n in enumerate(X.columns):
@@ -208,7 +213,7 @@ def cox(df, time, event, predictors, alpha=.05):
             checks.append({"test": "Schoenfeld residuals against ranked time", "term": label(n), "rho": c.statistic, "p": c.pvalue})
     bad = [c["term"] for c in checks if c["p"] < .05]
     epp = ev / X.shape[1]
-    return {"test": "Cox proportional hazards regression (Efron ties)", "coefficients": [_coef(label(n), m.params[i], m.bse[i], m.tvalues[i], m.pvalues[i], ci[i], hazard_ratio=math.exp(m.params[i]), hr_ci=[math.exp(ci[i][0]), math.exp(ci[i][1])]) for i, n in enumerate(X.columns)],
+    return {"test": "Cox proportional hazards regression (Efron ties)", "coefficients": [_coef(label(n), b[i], se[i], m.tvalues[i], m.pvalues[i], ci[i], hazard_ratio=_exp(b[i]), hr_ci=[_exp(v) for v in ci[i]]) for i, n in enumerate(X.columns)],
             "log_partial_likelihood": float(m.llf), "n": len(d), "events": ev, "events_per_parameter": epp, "assumptions": checks,
             "advice": ([f"The effect of {', '.join(bad)} seems to change over time, so one hazard ratio does not describe it."] if bad else []) + (["Fewer than 10 events per parameter: estimates may be unstable."] if epp < 10 else []) +
                       ["A hazard ratio is not a risk ratio.", "The proportionality check is approximate. R's cox.zph gives the standard test."]}
@@ -217,8 +222,17 @@ def cox(df, time, event, predictors, alpha=.05):
 # ---- Paths
 
 def _ols(np, y, X):
-    b, *_ = np.linalg.lstsq(X, y, rcond=None)
-    return b
+    s = np.abs(X).max(0)
+    s[s == 0] = 1  # a rare category can be missing in one bootstrap sample
+    b, *_ = np.linalg.lstsq(X / s, y, rcond=None)
+    return (b.T / s).T
+
+
+def _lm(sm, y, X):
+    """Least squares on columns of one size, given back in the original units."""
+    s = abs(X).max(0)
+    m = sm.OLS(y, X / s).fit()
+    return SimpleNamespace(params=m.params / s, bse=m.bse / s, tvalues=m.tvalues, pvalues=m.pvalues, conf_int=lambda a: m.conf_int(a) / s[:, None], cov_params=lambda: m.cov_params() / s[:, None] / s, resid=m.resid, rsquared=m.rsquared, df_resid=m.df_resid)
 
 
 def mediation(df, x, mediators, y, covariates=(), boot=5000, seed=0, alpha=.05):
@@ -242,7 +256,7 @@ def mediation(df, x, mediators, y, covariates=(), boot=5000, seed=0, alpha=.05):
     C = A[:, k + 2:]
     one = np.ones((n, 1))
     X1, X2, M, Y = np.hstack([one, A[:, :1], C]), np.hstack([one, A[:, :1 + k], C]), A[:, 1:k + 1], A[:, k + 1]
-    if np.linalg.matrix_rank(X2) < X2.shape[1]:
+    if dependent(X2):
         raise PhdriError("collinear", "Some variables are exact combinations of others.")
 
     def est(i):
@@ -256,7 +270,7 @@ def mediation(df, x, mediators, y, covariates=(), boot=5000, seed=0, alpha=.05):
     ci = lambda i: [lo[i], hi[i]]
 
     def path(out, X, j, nm):
-        m = sm.OLS(out, X).fit()
+        m = _lm(sm, out, X)
         return _coef(nm, m.params[j], m.bse[j], m.tvalues[j], m.pvalues[j], m.conf_int(alpha)[j])
 
     return {"test": "Mediation (ordinary regressions, percentile bootstrap)", "paths": [path(M[:, i], X1, 1, f"{x} to {q}") for i, q in enumerate(mediators)] + [path(Y, X2, 2 + i, f"{q} to {y}, given {x}") for i, q in enumerate(mediators)] +
@@ -289,9 +303,9 @@ def moderation(df, x, moderator, y, covariates=(), alpha=.05):
     X = np.column_stack([np.ones(len(d)), xc, w, xc * w, *(d[c].to_numpy(float) for c in covariates)])
     if len(d) <= X.shape[1] + 1:
         raise PhdriError("too_few_cases", "There are not enough cases for this model.")
-    if np.linalg.matrix_rank(X) < X.shape[1]:
+    if dependent(X):
         raise PhdriError("collinear", "Some terms are exact combinations of others.")
-    m, m0 = sm.OLS(d[y].to_numpy(float), X).fit(), sm.OLS(d[y].to_numpy(float), np.delete(X, 3, 1)).fit()
+    m, m0 = _lm(sm, d[y].to_numpy(float), X), _lm(sm, d[y].to_numpy(float), np.delete(X, 3, 1))
     V, b, t = m.cov_params(), m.params, st.t.ppf(1 - alpha / 2, m.df_resid)
     names = ["Intercept", f"{x} (centred)", moderator + ("" if two else " (centred)"), f"{x} x {moderator}", *covariates]
     slopes = []

@@ -9,19 +9,29 @@ from .stats import _cols, _design, _groups, _np, _numeric, _pair, _varied
 WIDTHS = (0.5, math.sqrt(.5), 1.0, math.sqrt(2))
 
 
-def bf10(t: float, n: float, df: float, scale: float = math.sqrt(.5)) -> float:
-    """JZS Bayes factor for a t statistic (Rouder and others, 2009). n is the effective sample size."""
-    quad, np = need("scipy.integrate", "scipy").quad, need("numpy")
+def log_bf10(t: float, n: float, df: float, scale: float = math.sqrt(.5)) -> float:
+    """Natural logarithm of the JZS Bayes factor for a t statistic (Rouder and others, 2009). n is the effective sample size."""
+    np, sp = need("numpy"), need("scipy.special", "scipy")
+    u = np.linspace(-12, 90, 40001)  # logarithm of g; the integrand is smooth and vanishes at both ends
+    a = 1 + n * np.exp(u) * scale ** 2
     c = (df + 1) / 2
-    null = -c * math.log1p(t * t / df)
+    f = -.5 * np.log(a) - c * np.log1p(t * t / (a * df)) - .5 * math.log(2 * math.pi) - .5 * u - .5 * np.exp(-u) + c * math.log1p(t * t / df)
+    return float(sp.logsumexp(f) + math.log(u[1] - u[0]))
 
-    def f(g):
-        if g <= 0:
-            return 0.0
-        a = 1 + n * g * scale ** 2
-        return math.exp(-.5 * math.log(a) - c * math.log1p(t * t / (a * df)) - .5 * math.log(2 * math.pi) - 1.5 * math.log(g) - 1 / (2 * g) - null)
 
-    return float(quad(f, 0, 1, limit=200)[0] + quad(f, 1, np.inf, limit=200)[0])
+def bf10(t: float, n: float, df: float, scale: float = math.sqrt(.5)) -> float:
+    return math.exp(min(log_bf10(t, n, df, scale), 690))
+
+
+def _t_likelihood(np, st, t, df, ncp):
+    """Density of a noncentral t for many noncentralities, also far out, where the general routine does not end."""
+    z = np.linspace(-9, 9, 721)
+    f = lambda s: st.chi.pdf(s * math.sqrt(df), df)
+    if t * t > 2 * df:  # s = (z + ncp) / t, with a normal z
+        s = (z[None, :] + ncp[:, None]) / t
+        return (st.norm.pdf(z)[None, :] * np.where(s > 0, s * f(np.abs(s)), 0)).sum(1)
+    s = np.linspace(max(1e-9, 1 - 9 / math.sqrt(2 * df)), 1 + 9 / math.sqrt(2 * df), 1501)
+    return (st.norm.pdf(t * s[None, :] - ncp[:, None]) * (s * f(s))[None, :]).sum(1)
 
 
 def _read(b):
@@ -52,14 +62,16 @@ def bayes_t(df, outcome=None, group=None, x=None, y=None, scale=math.sqrt(.5), a
         t, nn, what = obs * math.sqrt(eff), n1 + n2, f"{ka} minus {kb}"
     else:
         raise PhdriError("invalid_input", "Give outcome and group, or x and y for pairs.")
-    grid = np.linspace(obs - 8 / math.sqrt(eff), obs + 8 / math.sqrt(eff), 4001)
-    lik = st.nct.pdf(t, v, grid * math.sqrt(eff))
-    post = np.nan_to_num(lik) * st.cauchy.pdf(grid, 0, scale)
+    if not math.isfinite(t) or abs(obs) > 1e6:
+        raise PhdriError("no_variation", "The values hardly vary inside the groups, so this test cannot be computed.")
+    wide = 10 * math.sqrt(1 / eff + obs * obs / (2 * v))  # the uncertainty of the spread counts for large effects
+    grid = np.linspace(obs - wide, obs + wide, 4001)
+    post = _t_likelihood(np, st, t, v, grid * math.sqrt(eff)) * st.cauchy.pdf(grid, 0, scale)
     cdf = np.cumsum(post)
     cdf /= cdf[-1]
     at = lambda p: float(np.interp(p, cdf, grid))
     b = bf10(t, eff, v, scale)
-    return {"test": "Bayesian t-test (JZS prior)", "comparison": what, "bayes_factor_10": b, "reading": _read(b), "prior": f"standardised effect ~ Cauchy(0, {scale:.4g})", "statistic": {"t": t}, "df": v,
+    return {"test": "Bayesian t-test (JZS prior)", "comparison": what, "bayes_factor_10": b, "log10_bayes_factor": log_bf10(t, eff, v, scale) / math.log(10), "reading": _read(b), "prior": f"standardised effect ~ Cauchy(0, {scale:.4g})", "statistic": {"t": t}, "df": v,
             "effect_size": {"posterior_median": at(.5), "credible_interval": [at(alpha / 2), at(1 - alpha / 2)], "observed": obs}, "probability_effect_above_zero": 1 - float(np.interp(0, grid, cdf)),
             "prior_sensitivity": [{"scale": round(s, 4), "bayes_factor_10": bf10(t, eff, v, s)} for s in WIDTHS], "n": nn, "assumptions": [],
             "advice": ["Fix the prior before seeing the data, and report the result for other widths.", "A Bayes factor compares two models. It is not the probability that one of them is true.", "Labels such as 'moderate' are conventions, not thresholds for a decision."]}

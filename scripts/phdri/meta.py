@@ -284,8 +284,10 @@ def analyse(path=None, rows=None, measure="GEN", model="random", method="REML", 
                 cols.append([float(r[m]) for r in rows])
             except (KeyError, TypeError, ValueError) as exc:
                 raise PhdriError("not_numeric", f"Moderator '{m}' must be a number for every study.", "Use subgroup for categories.") from exc
+        from .stats import dependent
+
         X = np.column_stack([np.ones(k), *cols])
-        if k <= X.shape[1] + 1 or np.linalg.matrix_rank(X) < X.shape[1]:
+        if k <= X.shape[1] + 1 or dependent(X):
             raise PhdriError("too_few_studies", "There are too few studies, or the moderators repeat each other.")
         m = pool(y, v, X=X, names=["Intercept", *moderators], **kw)
         t0, t1 = main["heterogeneity"]["tau2"], m["heterogeneity"]["tau2"]

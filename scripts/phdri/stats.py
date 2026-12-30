@@ -26,7 +26,13 @@ def _cols(df, *names):
     bad = [n for n in names if n not in df.columns]
     if bad:
         raise PhdriError("unknown_column", f"No such column(s): {bad}", f"Columns: {list(df.columns)}")
-    return df[names].dropna()
+    d = df[names].dropna()
+    endless = [n for n in names if need("pandas").api.types.is_float_dtype(d[n]) and need("numpy").isinf(d[n]).any()]
+    if endless:
+        raise PhdriError("not_finite", f"Endless values (inf) in {endless}.", "They often come from a division by zero. Correct them, or mark them as missing.")
+    if len(set(names)) < len(names):
+        raise PhdriError("invalid_input", "The same column is named twice.")
+    return d
 
 
 def _numeric(df, *names):
@@ -70,6 +76,31 @@ def _varied(*arrays):
         raise PhdriError("no_variation", "The values do not vary, so this test cannot be computed.")
 
 
+def _exact_or_close(v):
+    """Values without the last digits, so that 0.3 - 0.2 and 0.2 - 0.1 count as equal."""
+    np, *_ = _np()
+    top = np.abs(v).max() if len(v) else 0
+    return np.round(v, 10 - math.ceil(math.log10(top))) if top > 0 else v
+
+
+def _spread(*vals):
+    """Brown-Forsythe test. None when the distances from the medians do not vary, as in groups of two."""
+    np, _, st = _np()
+    z = [_exact_or_close(np.abs(v - np.median(v))) for v in vals]
+    if all(np.ptp(x) == 0 for x in z):
+        return {"test": "Brown-Forsythe", "p": None, "note": "not computed (too few or too equal values)"}
+    r = st.levene(*vals, center="median")
+    return {"test": "Brown-Forsythe", "F": r.statistic, "p": r.pvalue}
+
+
+def _rank_sum(a, b):
+    """Exact p without ties and below 50 cases in each group, otherwise normal with continuity correction, as in R."""
+    np, _, st = _np()
+    tied = len(np.unique(np.concatenate([a, b]))) < len(a) + len(b)
+    how = "exact" if not tied and max(len(a), len(b)) < 50 else "asymptotic"
+    return st.mannwhitneyu(a, b, alternative="two-sided", method=how), "exact" if how == "exact" else "normal approximation with continuity correction" + (", corrected for ties" if tied else "")
+
+
 def _normal_note(checks):
     return "Normality looks doubtful in at least one group; with small samples compare with a rank-based test, planned as a sensitivity analysis." \
         if any((c.get("p") or 1) < .05 for c in checks) else None
@@ -104,11 +135,11 @@ def t_independent(df, outcome, group, alpha=.05, equal_var=False):
     se = math.sqrt((na + nb) / (na * nb) + gval ** 2 / (2 * (na + nb)))
     z = st.norm.ppf(1 - alpha / 2)
     chk = [{"group": k, **_shapiro(v)} for k, v in g.items()]
-    lev = st.levene(a, b, center="median")
+    lev = _spread(a, b)
     return {"test": "Student t-test" if equal_var else "Welch t-test", "comparison": f"{ka} minus {kb}", "statistic": {"t": r.statistic}, "df": r.df, "p": r.pvalue,
             "estimate": {"mean_difference": a.mean() - b.mean(), "ci": [ci.low, ci.high]},
             "effect_size": {"hedges_g": gval, "ci": [gval - z * se, gval + z * se]}, "descriptives": _desc(g), "n": na + nb,
-            "assumptions": chk + [{"test": "Brown-Forsythe", "p": lev.pvalue}], "advice": [_normal_note(chk)]}
+            "assumptions": chk + [lev], "advice": [_normal_note(chk)]}
 
 
 def _pair(df, x, y):
@@ -123,7 +154,8 @@ def t_paired(df, x, y, alpha=.05):
     np, _, st = _np()
     a, b = _pair(df, x, y)
     diff = a - b
-    _varied(diff)
+    if np.ptp(diff) <= 1e-10 * max(np.abs(a).max(), np.abs(b).max()):
+        raise PhdriError("no_variation", "All pairs differ by the same amount, so this test cannot be computed.")
     r = st.ttest_rel(a, b)
     ci = r.confidence_interval(1 - alpha)
     chk = {"on": "differences", **_shapiro(diff)}
@@ -141,11 +173,11 @@ def anova_oneway(df, outcome, group, alpha=.05):
     k, n = len(g), len(allv)
     ssb = sum(len(v) * (v.mean() - allv.mean()) ** 2 for v in vals)
     ssw = sum(((v - v.mean()) ** 2).sum() for v in vals)
-    if ssw == 0:
+    if ssw <= 1e-20 * (ssb + ssw):
         raise PhdriError("no_variation", "There is no variation inside the groups.")
     F = (ssb / (k - 1)) / (ssw / (n - k))
     p = st.f.sf(F, k - 1, n - k)
-    lev = st.levene(*vals, center="median")
+    lev = _spread(*vals)
     # Welch's ANOVA, robust to unequal variances
     welch = None
     if all(v.var(ddof=1) > 0 for v in vals):
@@ -163,11 +195,11 @@ def anova_oneway(df, outcome, group, alpha=.05):
             for i in range(k) for j in range(i + 1, k)]
     chk = {"on": "residuals", **_shapiro(np.concatenate([v - v.mean() for v in vals]))}
     adv = [_normal_note([chk])]
-    if lev.pvalue < .05:
+    if (1 if lev["p"] is None else lev["p"]) < .05:
         adv.append("Variances differ; report the Welch result. Tukey intervals assume equal variances.")
     return {"test": "One-way ANOVA", "statistic": {"F": F}, "df": [k - 1, n - k], "p": p, "welch": welch,
             "effect_size": {"eta_squared": ssb / (ssb + ssw), "omega_squared": max(0, (ssb - (k - 1) * ssw / (n - k)) / (ssb + ssw + ssw / (n - k)))},
-            "descriptives": _desc(g), "post_hoc_tukey": post, "n": n, "assumptions": [chk, {"test": "Brown-Forsythe", "p": lev.pvalue}], "advice": adv}
+            "descriptives": _desc(g), "post_hoc_tukey": post, "n": n, "assumptions": [chk, lev], "advice": adv}
 
 
 def _design(d, outcome, predictors, interactions=False):
@@ -200,6 +232,7 @@ def anova_factorial(df, outcome, factors, alpha=.05):
         raise PhdriError("empty_cells", "Some factor combinations have no data.", "Merge levels or fit a model without the interaction.")
     if counts.min() < 2:
         raise PhdriError("too_few_cases", "Each factor combination needs at least two cases.")
+    _varied(d[outcome].to_numpy(float))
     r, f, label = _design(d, outcome, factors, True)
     m = smf.ols(f, r).fit()
     t = sm.stats.anova_lm(m, typ=3)
@@ -248,12 +281,13 @@ def fisher(df, x, y, alpha=.05):
 
 
 def mann_whitney(df, outcome, group, alpha=.05):
-    _, _, st = _np()
+    np, _, st = _np()
     g = _groups(df, outcome, group, exact=2)
     (ka, a), (kb, b) = g.items()
-    r = st.mannwhitneyu(a, b, alternative="two-sided")
+    _varied(np.concatenate([a, b]))
+    r, how = _rank_sum(a, b)
     cl = r.statistic / (len(a) * len(b))
-    return {"test": "Mann-Whitney U", "comparison": f"{ka} vs {kb}", "statistic": {"U": r.statistic}, "p": r.pvalue,
+    return {"test": "Mann-Whitney U", "comparison": f"{ka} vs {kb}", "statistic": {"U": r.statistic}, "p": r.pvalue, "p_method": how,
             "effect_size": {"rank_biserial": 2 * cl - 1, "probability_of_superiority": cl}, "descriptives": _desc(g), "n": len(a) + len(b), "assumptions": [],
             "advice": ["Tests whether one group tends to have larger values. It compares medians only when the distributions have the same shape."]}
 
@@ -261,13 +295,15 @@ def mann_whitney(df, outcome, group, alpha=.05):
 def wilcoxon(df, x, y, alpha=.05):
     np, _, st = _np()
     a, b = _pair(df, x, y)
-    d = (a - b)[(a - b) != 0]
-    if not len(d):
+    diff = _exact_or_close(a - b)
+    d = diff[diff != 0]
+    if not len(d) or np.abs(d).max() <= 1e-12 * max(np.abs(a).max(), np.abs(b).max()):
         raise PhdriError("no_variation", "All pairs are equal.")
-    r = st.wilcoxon(d)
+    exact = len(np.unique(np.abs(d))) == len(d) == len(a) and len(d) < 50
+    r = st.wilcoxon(d, method="exact") if exact else st.wilcoxon(d, correction=True, method="approx")
     ranks = st.rankdata(np.abs(d))
     pos, neg = ranks[d > 0].sum(), ranks[d < 0].sum()
-    return {"test": "Wilcoxon signed-rank", "comparison": f"{x} minus {y}", "statistic": {"W": r.statistic}, "p": r.pvalue,
+    return {"test": "Wilcoxon signed-rank", "comparison": f"{x} minus {y}", "statistic": {"W": r.statistic}, "p": r.pvalue, "p_method": "exact" if exact else "normal approximation with continuity correction, corrected for ties",
             "effect_size": {"matched_rank_biserial": (pos - neg) / (pos + neg)}, "median_difference": np.median(a - b), "n": len(a), "zero_differences": len(a) - len(d), "assumptions": [], "advice": []}
 
 
@@ -286,7 +322,7 @@ def kruskal(df, outcome, group, alpha=.05):
     r = st.kruskal(*g.values())
     names, n = list(g), sum(map(len, g.values()))
     pairs = [(i, j) for i in range(len(names)) for j in range(i + 1, len(names))]
-    ps = [st.mannwhitneyu(g[names[i]], g[names[j]]).pvalue for i, j in pairs]
+    ps = [_rank_sum(g[names[i]], g[names[j]])[0].pvalue for i, j in pairs]
     return {"test": "Kruskal-Wallis H", "statistic": {"H": r.statistic}, "df": len(g) - 1, "p": r.pvalue, "effect_size": {"epsilon_squared": r.statistic / (n - 1)},
             "descriptives": _desc(g), "pairwise_mann_whitney": [{"comparison": f"{names[i]} vs {names[j]}", "p": p, "p_holm": h} for (i, j), p, h in zip(pairs, ps, _holm(ps))],
             "n": n, "assumptions": [], "advice": []}
@@ -300,8 +336,20 @@ def friedman(df, columns, alpha=.05):
     _numeric(d, *columns)
     if len(d) < 3:
         raise PhdriError("too_few_cases", "At least three complete rows are needed.")
+    if d.nunique(axis=1).max() == 1:
+        raise PhdriError("no_variation", "Every row has the same value in all columns, so this test cannot be computed.")
     r = st.friedmanchisquare(*[d[c] for c in columns])
     return {"test": "Friedman", "statistic": {"chi2": r.statistic}, "df": len(columns) - 1, "p": r.pvalue, "effect_size": {"kendalls_w": r.statistic / (len(d) * (len(columns) - 1))}, "n": len(d), "assumptions": [], "advice": []}
+
+
+def _spearman_exact(a, b) -> float:
+    """Share of all orders with a rank correlation at least as strong. The t distribution is poor below ten cases."""
+    from itertools import permutations
+
+    np, _, st = _np()
+    x, y = st.rankdata(a) - (len(a) + 1) / 2, st.rankdata(b) - (len(b) + 1) / 2
+    every = x[np.array(list(permutations(range(len(a)))), dtype=np.int8)] @ y
+    return float((np.abs(every) >= abs(x @ y) - 1e-9).mean())
 
 
 def _corr(df, x, y, alpha, method):
@@ -310,13 +358,15 @@ def _corr(df, x, y, alpha, method):
     if np.ptp(a) == 0 or np.ptp(b) == 0:
         raise PhdriError("no_variation", "One variable does not vary.")
     r = st.pearsonr(a, b) if method == "pearson" else st.spearmanr(a, b)
-    n, ci = len(a), None
+    n, ci, p, how = len(a), None, r.pvalue, "t distribution"
+    if method == "spearman" and n < 10 and abs(r.statistic) <= 1:
+        p, how = _spearman_exact(a, b), "exact, all orders counted"
     if n > 3 and abs(r.statistic) < 1:
         # Fisher z; for Spearman use the Bonett-Wright standard error
         se = math.sqrt(1 / (n - 3)) if method == "pearson" else math.sqrt((1 + r.statistic ** 2 / 2) / (n - 3))
         h = st.norm.ppf(1 - alpha / 2) * se
         ci = [math.tanh(math.atanh(r.statistic) - h), math.tanh(math.atanh(r.statistic) + h)]
-    return {"test": f"{method.title()} correlation", "statistic": {"r" if method == "pearson" else "rho": r.statistic}, "df": n - 2, "p": r.pvalue, "ci": ci, "n": n, "assumptions": [],
+    return {"test": f"{method.title()} correlation", "statistic": {"r" if method == "pearson" else "rho": r.statistic}, "df": n - 2, "p": p, "p_method": how, "ci": ci, "n": n, "assumptions": [],
             "advice": ["Plot the data first: " + ("Pearson measures straight-line association and is sensitive to outliers." if method == "pearson" else "Spearman measures monotonic association."),
                        "Correlation does not establish causation."]}
 
@@ -327,6 +377,25 @@ def pearson(df, x, y, alpha=.05):
 
 def spearman(df, x, y, alpha=.05):
     return _corr(df, x, y, alpha, "spearman")
+
+
+def _unit_scale(r, predictors, d):
+    """Divide numeric predictors by their spread, so that dollars and proportions in one model cost no precision. Returns {name in the model: divisor}."""
+    pd = need("pandas")
+    out = {}
+    for i, c in enumerate(predictors, 1):
+        if pd.api.types.is_numeric_dtype(d[c]) and not pd.api.types.is_bool_dtype(d[c]) and (sd := float(d[c].std())) > 0 and math.isfinite(sd):
+            r[f"v{i}"] = r[f"v{i}"] / sd
+            out[f"v{i}"] = sd
+    return out
+
+
+def dependent(X) -> bool:
+    """Whether a column is a combination of others. Columns are brought to one length first, because units alone can hide or feign it."""
+    np = need("numpy")
+    X = np.asarray(X, float)
+    size = np.sqrt((X ** 2).sum(0))
+    return bool((size == 0).any() or np.linalg.matrix_rank(X / size) < X.shape[1])
 
 
 def _vif(X):
@@ -344,17 +413,22 @@ def linear_regression(df, outcome, predictors, alpha=.05, robust=False):
         raise PhdriError("invalid_input", "Give at least one predictor.")
     d = _cols(df, outcome, *predictors)
     _numeric(d, outcome)
+    if len(d):
+        _varied(d[outcome].to_numpy(float))
     r, f, label = _design(d, outcome, predictors)
+    unit = _unit_scale(r, predictors, d)
     ols = smf.ols(f, r).fit()
     if ols.df_resid < 1:
         raise PhdriError("too_few_cases", "There are not enough cases for this many predictors.")
-    if np.linalg.matrix_rank(ols.model.exog) < ols.model.exog.shape[1]:
-        raise PhdriError("collinear", "Some predictors are exact combinations of others.", "Remove redundant predictors.")
+    if dependent(ols.model.exog):
+        raise PhdriError("collinear", "Some predictors do not vary or are exact combinations of others.", "Remove redundant predictors.")
+    if ols.ssr <= 1e-20 * ols.centered_tss:
+        raise PhdriError("perfect_fit", "The predictors reproduce the outcome exactly, so standard errors and p-values have no meaning.", "Check whether the outcome was calculated from a predictor.")
     m = ols.get_robustcov_results("HC3", use_t=True) if robust else ols
     ci, names = np.asarray(m.conf_int(alpha)), ols.model.exog_names
     vifs = _vif(ols.model.exog)
-    coef = [{"term": label(n), "b": float(np.asarray(m.params)[i]), "se": float(np.asarray(m.bse)[i]), "t": float(np.asarray(m.tvalues)[i]), "p": float(np.asarray(m.pvalues)[i]),
-             "ci": ci[i].tolist(), "vif": None if n == "Intercept" else float(vifs[i])} for i, n in enumerate(names)]
+    coef = [{"term": label(n), "b": float(np.asarray(m.params)[i]) / unit.get(n, 1), "se": float(np.asarray(m.bse)[i]) / unit.get(n, 1), "t": float(np.asarray(m.tvalues)[i]), "p": float(np.asarray(m.pvalues)[i]),
+             "ci": (ci[i] / unit.get(n, 1)).tolist(), "vif": None if n == "Intercept" else float(vifs[i])} for i, n in enumerate(names)]
     bp = het_breuschpagan(ols.resid, ols.model.exog)[1]
     cooks = ols.get_influence().cooks_distance[0]
     adv = ["Coefficients describe association unless the design supports a causal reading."]
@@ -370,10 +444,15 @@ def linear_regression(df, outcome, predictors, alpha=.05, robust=False):
                             {"test": "Influential cases (Cook's distance > 4/n)", "count": int((cooks > 4 / len(d)).sum())}], "advice": adv}
 
 
+def _exp(v):
+    """None when an odds ratio is beyond any number, as for a predictor in very small units."""
+    return math.exp(v) if v < 700 else None
+
+
 def logistic_regression(df, outcome, predictors, alpha=.05):
     np, pd, st = _np()
     smf = need("statsmodels.formula.api", "statsmodels")
-    from statsmodels.tools.sm_exceptions import PerfectSeparationError, PerfectSeparationWarning
+    from statsmodels.tools.sm_exceptions import ConvergenceWarning, PerfectSeparationError, PerfectSeparationWarning
     import warnings
 
     d = _cols(df, outcome, *predictors).copy()
@@ -382,9 +461,14 @@ def logistic_regression(df, outcome, predictors, alpha=.05):
         raise PhdriError("wrong_groups", f"'{outcome}' must have exactly two values; found {len(levels)}.")
     d[outcome] = (d[outcome] == levels[1]).astype(int)
     r, f, label = _design(d, outcome, predictors)
+    unit = _unit_scale(r, predictors, d)
+    X = need("patsy").dmatrix(f.split("~")[1], r)
+    if dependent(X):
+        raise PhdriError("collinear", "Some predictors do not vary or are exact combinations of others.", "Remove redundant predictors.")
     sep = PhdriError("separation", "A predictor separates the outcome perfectly, so estimates are not finite.", "Use penalised (Firth) logistic regression in R (logistf), or simplify the model.")
     with warnings.catch_warnings():
         warnings.simplefilter("error", PerfectSeparationWarning)
+        warnings.simplefilter("ignore", ConvergenceWarning)  # convergence is checked below
         try:
             m = smf.logit(f, r).fit(disp=0, maxiter=200)
         except (PerfectSeparationError, PerfectSeparationWarning, np.linalg.LinAlgError) as exc:
@@ -392,10 +476,11 @@ def logistic_regression(df, outcome, predictors, alpha=.05):
     if not m.mle_retvals["converged"] or np.abs(m.bse).max() > 1e3:
         raise sep
     ci = np.asarray(m.conf_int(alpha))
+    u = [unit.get(n, 1) for n in m.model.exog_names]
     ev = int(min(d[outcome].sum(), len(d) - d[outcome].sum()))
     n_par = len(m.params) - 1
     return {"test": "Logistic regression", "modelled_outcome": f"{outcome} = {levels[1]}",
-            "coefficients": [{"term": label(n), "b": m.params.iloc[i], "se": m.bse.iloc[i], "z": m.tvalues.iloc[i], "p": m.pvalues.iloc[i], "odds_ratio": math.exp(m.params.iloc[i]), "or_ci": np.exp(ci[i]).tolist()} for i, n in enumerate(m.model.exog_names)],
+            "coefficients": [{"term": label(n), "b": m.params.iloc[i] / u[i], "se": m.bse.iloc[i] / u[i], "z": m.tvalues.iloc[i], "p": m.pvalues.iloc[i], "odds_ratio": _exp(m.params.iloc[i] / u[i]), "or_ci": [_exp(v / u[i]) for v in ci[i]]} for i, n in enumerate(m.model.exog_names)],
             "pseudo_r_squared_mcfadden": m.prsquared, "model": {"chi2": m.llr, "df": m.df_model, "p": m.llr_pvalue}, "n": len(d), "events_per_parameter": ev / max(1, n_par), "assumptions": [],
             "advice": (["Fewer than 10 events per parameter: estimates may be unstable. Consider penalised regression."] if ev / max(1, n_par) < 10 else []) + ["Odds ratios are not risk ratios."]}
 
@@ -410,9 +495,11 @@ def shapiro(df, outcome, alpha=.05):
 def levene(df, outcome, group, alpha=.05):
     _, _, st = _np()
     g = _groups(df, outcome, group)
-    r = st.levene(*g.values(), center="median")
+    r = _spread(*g.values())
+    if r["p"] is None:
+        raise PhdriError("no_variation", "The distances from the group medians do not vary, so this test cannot be computed.", "It needs at least three different values in a group.")
     n = sum(map(len, g.values()))
-    return {"test": "Brown-Forsythe (median-centred Levene)", "statistic": {"F": r.statistic}, "df": [len(g) - 1, n - len(g)], "p": r.pvalue, "n": n, "assumptions": [], "advice": []}
+    return {"test": "Brown-Forsythe (median-centred Levene)", "statistic": {"F": r["F"]}, "df": [len(g) - 1, n - len(g)], "p": r["p"], "n": n, "assumptions": [], "advice": []}
 
 
 def apa_p(p):
@@ -641,7 +728,7 @@ def equivalent_code(test: str, params: dict, dataset: str = "data.csv") -> dict:
         "t_paired": f"t.test(d${q(x)}, d${q(y)}, paired = TRUE)", "anova_oneway": f"m <- aov({q(o)} ~ factor({q(g)}), data = d); summary(m); TukeyHSD(m)\noneway.test({q(o)} ~ factor({q(g)}), data = d)  # Welch",
         "anova_factorial": "options(contrasts = c('contr.sum', 'contr.poly'))\n" + "".join(f"d${q(p)} <- factor(d${q(p)})\n" for p in preds) + f"drop1(lm({form(' * ')}, data = d), . ~ ., test = 'F')  # Type III",
         "chi_square": f"chisq.test(table(d${q(x)}, d${q(y)}), correct = FALSE)", "fisher": f"fisher.test(table(d${q(x)}, d${q(y)}))",
-        "mann_whitney": f"wilcox.test({q(o)} ~ {q(g)}, data = d)", "wilcoxon": f"wilcox.test(d${q(x)}, d${q(y)}, paired = TRUE)",
+        "mann_whitney": f"wilcox.test({q(o)} ~ {q(g)}, data = d)", "wilcoxon": f"wilcox.test(signif(d${q(x)} - d${q(y)}, 10))  # paired; rounding keeps equal differences equal",
         "kruskal": f"kruskal.test({q(o)} ~ factor({q(g)}), data = d)", "friedman": "friedman.test(as.matrix(na.omit(d[, c(" + ", ".join(json.dumps(p) for p in preds) + ")])))",
         "pearson": f"cor.test(d${q(x)}, d${q(y)})", "spearman": f"cor.test(d${q(x)}, d${q(y)}, method = 'spearman')",
         "linear_regression": f"m <- lm({form(' + ')}, data = d); summary(m); confint(m)", "logistic_regression": f"m <- glm(factor({q(o)}) ~ " + " + ".join(q(p) for p in preds) + ", data = d, family = binomial); summary(m); exp(cbind(OR = coef(m), confint.default(m)))",

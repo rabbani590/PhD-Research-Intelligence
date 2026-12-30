@@ -23,6 +23,22 @@ What each method computes, how it was checked, and where it stops. Commands: `ph
 | Planned sample sizes | Published tables, R's `power.prop.test`, formulas by hand | Benchmarks AS07 to AS11 |
 | The 17 basic tests | R and published values | `tests/test_stats.py` |
 
+## Random datasets
+
+`scripts/r_comparison.py` makes datasets with ties, gaps, skew, few cases and very different units, and compares the 17 basic tests and 12 models with R. On 180 datasets (seeds 31, 7 and 99) no value differed beyond the limits written in the script: 0.005% for the basic tests, up to 2% for the iterative models. When this project gave no result, the reason was a rule such as too few cases or separation. `tests/test_r_comparison.py` repeats a small run where R is installed.
+
+This comparison and the one with lme4 found faults in version 3.0. All are repaired and kept as tests:
+
+| Fault in 3.0 | Effect |
+|---|---|
+| Mixed models stopped at a variance of zero | 36 of 60 ordinary datasets refused, 6 with wrong values |
+| Predictors in very large or small units | Logistic and Cox models refused as separated, others as repeated columns |
+| Bayesian t-test with a very large effect | Credible interval cut off; no end for extreme values |
+| Spearman below 10 cases | p from the t distribution, for example .100 where the exact value is .133 |
+| Wilcoxon with decimals | Equal differences ranked as unequal; small change of p |
+| Endless values, constant outcomes, perfect fits | Empty or meaningless results in place of an error |
+| Planned size for a correlation | 1 case too many, up to 1% for very small effects |
+
 ## Real published meta-analyses
 
 `scripts/meta_check.py` analyses the data of 13 published meta-analyses from the R package metadat in 96 ways: seven effect measures, REML and DerSimonian-Laird, with and without Hartung-Knapp. Estimates, intervals, tau², I² and Q agree with metafor to at least six digits. R needs a strict convergence setting for this; with its default, its REML results differ slightly in small samples of studies.
@@ -54,6 +70,9 @@ Agreement on these data does not prove correctness on every dataset. For a thesi
 
 | Method | Choice made here | Not covered |
 |---|---|---|
+| Missing values | Rows with a gap in a column that the test uses are left out, and their number is reported. `data missing` shows the pattern | Multiple imputation |
+| `mann_whitney`, `wilcoxon` | Exact p below 50 cases without ties, otherwise normal with continuity and tie correction, as in R. The result names the method | |
+| `spearman` | Exact p below 10 cases, then the t distribution | |
 | `mixed` | REML; random intercept and slopes for one grouping factor; normal-based p-values | Crossed or nested groups, non-normal outcomes, Satterthwaite degrees of freedom |
 | `kaplan_meier` | Log-log intervals | Left truncation, competing risks |
 | `cox` | Efron ties; proportionality judged by the rank correlation of Schoenfeld residuals with time, which only approximates `cox.zph` | Time-varying predictors, strata, frailty |
