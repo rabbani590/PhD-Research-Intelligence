@@ -1,6 +1,6 @@
 ---
 name: 14-systematic-review
-description: "Systematic or scoping review as a record: imports, duplicates, two screeners, conflicts, extraction, PRISMA counts. Use when records are screened by criteria. Narrative review or gap: 02. Pooling: 15."
+description: "Systematic review as a record: imports, duplicates, two screeners, conflicts, extraction, PRISMA counts. Use when exported records are screened. Starting other reviews, gaps: 02. Pooling: 15."
 ---
 
 # Systematic review automation
@@ -151,7 +151,7 @@ Review record with history, screening sheets, conflict list, agreement figure, e
 
 ## Boundaries
 
-- **Which skill?** Use `02-literature-review` for a narrative review, for search strings alone or for a research gap. Use `15-meta-analysis` only when included studies report comparable numbers.
+- **Which skill?** Use `02-literature-review` for a narrative review, for planning a scoping review, for search strings alone or for a research gap. Come here when exported records have to be screened, also for a scoping review. Use `15-meta-analysis` only when included studies report comparable numbers.
 - Reviewer names are declared, not checked, and anyone who can open `review.json` can read it. Blinding works through the commands, not against a determined reader.
 - The tool does not judge risk of bias. Use the tool named in the discipline pack, and record its result as an extraction field.
 - "PRISMA-style" is the honest description until the full PRISMA checklist has been completed.

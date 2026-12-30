@@ -4,14 +4,14 @@ State of 30 December 2026, branch `improve-skills`. Each `SKILL.md` was read in 
 
 **Changed in every skill:** a shorter description that names the skills to use instead, at most three first questions, one main result, and a section on missing Python, internet or files. **Not changed in any skill:** the worked examples, which were already realistic and labelled ILLUSTRATIVE (only the gap grade in 01 was corrected). Skill 15 uses published data and says so.
 
-**Why the descriptions are short:** Claude Code gives the list of all skills [1% of the context window](https://code.claude.com/docs/en/skills) and drops descriptions beyond it. That is about 8,000 characters at 200,000 tokens. The list needed about 19,077 characters before and 7,963 now, with `00-start-here`. Skills from other plugins share the same space.
+**Why the descriptions are short:** Claude Code gives the list of all skills [1% of the context window](https://code.claude.com/docs/en/skills) and drops descriptions beyond it. That is about 8,000 characters at 200,000 tokens. The list needed about 19,077 characters before and 7,993 now, with `00-start-here`. Skills from other plugins share the same space.
 
 **Evidence:** `tests/test_skill_review.py` checks every point for every skill. **Not shown by these tests:** that Claude chooses the right skill more often. Only `scripts/behaviour_benchmark.py` can measure that.
 
 | Skill | Problem found | Change made | Description, characters | `SKILL.md`, lines |
 |---|---|---|---|---|
 | 01-topic-discovery | Repeated advice on missing tools; example used an old gap grade | Advice moved to one place; grade corrected | 463 to 165 | 124 to 128 |
-| 02-literature-review | 185 lines; gap engine steps and file formats in the main text; two grade scales | Moved to `gap-engine.md` and `search-and-screening.md`; one scale | 481 to 176 | 184 to 162 |
+| 02-literature-review | 185 lines; gap engine steps and file formats in the main text; two grade scales | Moved to `gap-engine.md` and `search-and-screening.md`; one scale | 481 to 215 | 184 to 162 |
 | 03-paper-analysis | No line on missing internet | Added; Phase 2 finds samples that are not people | 465 to 166 | 120 to 130 |
 | 04-methodology-designer | No help without Python; unsuitable method not explained | Added; Phase 2 explains and suggests better methods | 519 to 176 | 115 to 129 |
 | 05-statistical-analysis | 177 lines, two long parameter tables | Tables moved to `commands.md` | 638 to 173 | 176 to 157 |
@@ -23,7 +23,7 @@ State of 30 December 2026, branch `improve-skills`. Each `SKILL.md` was read in 
 | 11-viva-preparation | Description of 688 characters; border to 24 unclear | Shortened; "Which skill?" line | 688 to 173 | 114 to 126 |
 | 12-supervisor-assistant | 179 lines; role was a further question; overlapped with 11 and 24 | Record types moved to `record-types.md`; role is question 1 | 678 to 182 | 178 to 162 |
 | 13-knowledge-graph | Border to 28 unclear; long JSON in the main text | Named; example moved to `graph-model.md` | 547 to 176 | 135 to 134 |
-| 14-systematic-review | 178 lines; every command in the main text | Later commands moved to `commands.md` | 526 to 200 | 177 to 162 |
+| 14-systematic-review | 178 lines; every command in the main text | Later commands moved to `commands.md` | 526 to 191 | 177 to 162 |
 | 15-meta-analysis | Border to 05 only in the text | Now in the description | 511 to 185 | 116 to 122 |
 | 16-qualitative-analysis | 176 lines; consent question came last | Consent is question 1; commands moved to `commands.md` | 550 to 177 | 175 to 158 |
 | 17-reproducibility | Border to 26 only in the text | Now in the description | 589 to 185 | 142 to 148 |

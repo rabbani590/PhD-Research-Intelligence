@@ -1,6 +1,6 @@
 ---
 name: 02-literature-review
-description: "Literature review: search strings, themes, matrix, research gap. Use when literature must be found or synthesised. Screening: 14. Pooling: 15. Field maps: 28. Given papers: 03."
+description: "Plans and writes literature reviews, narrative or scoping: search strings, themes, matrix, gap. Use when a review starts or literature is needed. Screening exports: 14. Pooling: 15. Field maps: 28. Given papers: 03."
 ---
 
 # Literature review intelligence
@@ -151,7 +151,7 @@ Literature review report, literature matrix, search strategy with log, inclusion
 
 ## Boundaries
 
-- **Which skill?** `14-systematic-review` keeps the record when two people screen by criteria. `15-meta-analysis` calculates. `28-bibliometric-analysis` counts records and does not read them. This skill writes the argument.
+- **Which skill?** A scoping review is planned here. `14-systematic-review` keeps the record once exported records are screened. `15-meta-analysis` calculates. `28-bibliometric-analysis` counts records and does not read them. This skill writes the argument.
 - Only a few papers to read or compare: `03-paper-analysis`.
 - Formatting references: `07-citation-manager`. Drawing the flow diagram: `08-research-visualization`.
 - A recorded multi-reviewer review with imports, screening and conflicts: `14-systematic-review`. Pooling results: `15-meta-analysis`.
