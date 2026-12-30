@@ -254,6 +254,7 @@ def status(folder) -> dict:
         "by_reviewer": {r: {"reviewed": r in ever, "this_round": any(x["reviewer"] == r for x in now_), "challenges": sum(f["reviewer"] == r for f in fs), "unresolved": sum(f["reviewer"] == r for f in left)} for r in _set(d)},
         "not_reviewed_yet": [r for r in _set(d) if r not in ever], "reviewed_apart": bool(d["reviews"]) and all(r["separate_context"] for r in d["reviews"]),
         "pages_read_by_nobody": [i for i in range(1, pages + 1) if now_ and not any(i in r["pages_read"] for r in now_)],
+        "all_refused": sorted({r["reviewer"] for r in now_ if r["refused"] and not r["saved"]}),
         "refused": {"count": proposed - len(fs), "of": proposed}, "last_activity": max([x["at"] for x in d["reviews"] + d["rounds"]] + [a["at"] for f in fs for a in f["answers"] + f["verdicts"]]),
         "items": [{"id": f["id"], "reviewer": f["reviewer"], "severity": f["severity"], "state": f["state"], "title": f["title"], "page": f.get("page"), "question": f["question"], "to_resolve": f["to_resolve"]} for f in sorted(fs, key=lambda f: (f["state"] == "resolved", SEVERITY.index(f["severity"])))],
         "note": NOTE})
@@ -264,7 +265,7 @@ def report(folder, out) -> dict:
     d, s = _load(folder), status(folder)
     dst = check_path(out, must_exist=False)
     if dst.suffix.lower() != ".md":
-        raise PhdriError("bad_format", "The defence report is written as .md.")
+        raise PhdriError("bad_format", "The defence report is written as .md.", "Give a file name that ends in .md.")
     if dst.exists():
         raise PhdriError("would_overwrite", f"'{dst.name}' already exists.", "Choose a new file name.")
     e = lambda t: re.sub(r"\s+", " ", str(t)).replace("|", "\\|").replace("<", "&lt;")
@@ -273,6 +274,8 @@ def report(folder, out) -> dict:
          f"Version read: round {s['round']}, {s['pages']} pages. Challenges: {s['challenges']}, on {s['different_passages']} different points. Resolved: {s['by_state']['resolved']}. Unresolved: {len(u['critical'])} critical, {len(u['major'])} major, {len(u['minor'])} minor.", ""]
     if s["not_reviewed_yet"]:
         L += [f"Not reviewed: {', '.join(s['not_reviewed_yet'])}.", ""]
+    if s["all_refused"]:
+        L += [f"Every challenge was refused: {', '.join(s['all_refused'])}. This is not a review without problems.", ""]
     late = [r for r, v in s["by_reviewer"].items() if v["reviewed"] and not v["this_round"]]
     if late:
         L += [f"The latest version was not read again in full by: {', '.join(late)}.", ""]

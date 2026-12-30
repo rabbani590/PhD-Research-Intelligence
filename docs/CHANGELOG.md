@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.1.1] - 2026-12-30
+
+Repairs found by a simulated study that a user ran with version 3.1.0.
+
+**Fixed**
+- `evidence coverage` counted several sentences as one when claim marks such as `[C1: data.csv, page 3]` stood between them.
+- `defence status` and `defence report` name a reviewer whose challenges were all refused, so that an empty result is not read as a good one.
+- The ZIP files for single skills hold fewer than 200 files (before: up to 206). The user reported that the Claude app refuses larger ones; its documentation names no number. Scripts for maintainers were left out.
+- Skills 02 and 07 name the full path of a file outside their folder. A test now checks every path in all skills.
+- `stats power` also accepts `paired` and `independent`, and `defence report` says which file name it needs.
+
 ## [3.1.0] - 2026-12-30
 
 No new skill. All commands, server tools and project files of version 3.0 keep working.

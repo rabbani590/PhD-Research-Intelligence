@@ -2,6 +2,8 @@
 
 30 December 2026. Written by the assistant that wrote the plugin. **It is a self-assessment and not an independent review.**
 
+**Version 3.1.1** of the same day repairs five small faults that a user's simulated study found ([changelog](CHANGELOG.md)). The values below were measured for 3.1.0; 1,344 tests pass now.
+
 ## Measured values
 
 | Item | Value | How it was measured |

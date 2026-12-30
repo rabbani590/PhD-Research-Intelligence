@@ -199,3 +199,9 @@ def test_separator_comes_from_the_header(tmp_path, text, cols):
     f = tmp_path / "d.csv"
     f.write_text(text, encoding="utf-8")
     assert len(datasets.load_data(f).columns) == cols
+
+
+def test_short_names_of_designs_are_understood():
+    import phdri.stats as m
+
+    assert m.power("paired", .5) == m.power("t_paired", .5) and m.power("independent", .5) == m.power("t_independent", .5)

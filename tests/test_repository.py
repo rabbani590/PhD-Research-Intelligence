@@ -144,6 +144,8 @@ def test_standalone_skill_zips(tmp_path):
     import build_skills
 
     files = build_skills.build(tmp_path)
+    import zipfile as _z
+    assert max(len(_z.ZipFile(f).namelist()) for f in files) <= build_skills.MAX_FILES
     assert len(files) == len(SKILLS)
     for z in files:
         with zipfile.ZipFile(z) as a:
@@ -180,3 +182,17 @@ def test_documents_match_the_code():
                          ("Benchmark scenarios", n), ("Behaviour cases for Claude", len([d for d in (ROOT / "evals").iterdir() if (d / "prompt.md").is_file()]))):
         assert re.search(rf"^\| {label} \|.*\| {value} \|$", matrix, re.M), (label, value)
     assert f"{n} executable scenarios" in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_paths_named_in_a_skill_exist_from_its_own_folder():
+    """A file of the plugin outside the skill needs ${CLAUDE_PLUGIN_ROOT}, or Claude looks for it in the wrong place."""
+    missing = []
+    for s in sorted((ROOT / "skills").iterdir()):
+        text = (s / "SKILL.md").read_text(encoding="utf-8")
+        for p in re.findall(r"`((?:templates|references|schemas|core|disciplines|integrations)/[\w./-]+\.\w+)`", text):
+            if not (s / p).is_file():
+                missing.append(f"{s.name}: {p}")
+        for p in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+\.\w+)", text):
+            if not (ROOT / p).is_file():
+                missing.append(f"{s.name}: {p}")
+    assert not missing, missing

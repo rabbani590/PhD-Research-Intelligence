@@ -12,12 +12,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SHARED = ("core", "disciplines", "scripts", "schemas", "templates", "integrations")
 VAR = "${CLAUDE_PLUGIN_ROOT}/"
+MAX_FILES = 200  # a user reported that the Claude app refuses larger skills; the limit is not in its documentation
+MAINTAINER = {"behaviour_benchmark.py", "build_skills.py", "extraction_check.py", "live_check.py", "meta_check.py", "r_comparison.py", "release_check.py", "review_replay.py"}
 
 
 def build(out) -> list[Path]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    shared = [f for d in SHARED for f in sorted((ROOT / d).rglob("*")) if f.is_file() and "__pycache__" not in f.parts]
+    shared = [f for d in SHARED for f in sorted((ROOT / d).rglob("*")) if f.is_file() and "__pycache__" not in f.parts and not (f.parent == ROOT / "scripts" and f.name in MAINTAINER)]
     shared += [ROOT / "requirements.txt", ROOT / "LICENSE"]
     made = []
     for skill in sorted((ROOT / "skills").iterdir()):
@@ -33,6 +35,9 @@ def build(out) -> list[Path]:
             for f in shared:
                 rel = f"{skill.name}/shared/{f.relative_to(ROOT).as_posix()}"
                 z.writestr(rel, f.read_text(encoding="utf-8").replace(VAR, "shared/")) if f.suffix == ".md" else z.write(f, rel)
+        with zipfile.ZipFile(target) as z:
+            if len(z.namelist()) > MAX_FILES:
+                raise SystemExit(f"{target.name} holds {len(z.namelist())} files; the limit is {MAX_FILES}.")
         made.append(target)
     return made
 

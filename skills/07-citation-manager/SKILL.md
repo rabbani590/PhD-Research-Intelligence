@@ -24,7 +24,7 @@ Never complete a missing field from memory. Leave it blank and mark it `[verify]
 | Style **and** the institution's or journal's variant | Formatting |
 | Where the references came from | Judging risk: AI-suggested lists need every item checked |
 
-If the user pastes plain text, convert it into records (`schemas/reference.schema.json`) and show the parsed records before going on. Parsing errors look like citation errors later.
+If the user pastes plain text, convert it into records (`${CLAUDE_PLUGIN_ROOT}/schemas/reference.schema.json`) and show the parsed records before going on. Parsing errors look like citation errors later.
 
 ## Workflow
 

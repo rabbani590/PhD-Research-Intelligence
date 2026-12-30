@@ -614,6 +614,7 @@ def _power_extra(design, effect, alpha, power, x) -> dict:
 def power(design: str, effect: float | None = None, alpha: float = .05, power: float = .8, groups: int = 2, margin: float | None = None,
           proportion: float = .5, population: int | None = None, extra: dict | None = None) -> dict:
     """Sample size before data collection. The effect size must come from the researcher, with a source."""
+    design = {"paired": "t_paired", "independent": "t_independent"}.get(design, design)
     _, _, st = _np()
     pw = need("statsmodels.stats.power", "statsmodels")
     if not 0 < alpha < 1 or not 0 < power < 1:

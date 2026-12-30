@@ -164,3 +164,10 @@ def test_command_line(rec, capsys):
     assert phd.main(["evidence", "judge", str(rec), "--id", "C1", "--outcome", "supports", "--by", "AI", "--reason", "It fits very well indeed"]) == 1
     assert json.loads(capsys.readouterr().out)["error"]["code"] == "person_needed"
     assert phd.main(["evidence", "status", str(rec)]) == 0
+
+
+def test_coverage_splits_sentences_at_claim_marks(tmp_path):
+    ev.start(tmp_path / "e", "Marks")
+    (tmp_path / "r.md").write_text("The first group scored 10 points higher (p = .01). [C1: data.csv, page 3] The second group lost 45% of its members. [C2: data.csv]", encoding="utf-8")
+    c = ev.coverage(tmp_path / "e", [tmp_path / "r.md"])
+    assert c["checkable_sentences"] == 2 and not any("[C" in x["sentence"] for x in c["sentences"])

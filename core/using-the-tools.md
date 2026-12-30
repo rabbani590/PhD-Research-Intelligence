@@ -10,6 +10,8 @@ python "${CLAUDE_PLUGIN_ROOT}/scripts/phd.py" <group> <command> [options]
 
 Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints JSON: `{"ok": true, "result": …}` or `{"ok": false, "error": {"code", "message", "hint"}}`.
 
+Paths on this page such as `schemas/…` and `templates/…` start at the plugin folder, `${CLAUDE_PLUGIN_ROOT}`.
+
 | Group | Commands |
 |---|---|
 | `doc` | `extract`, `figures` |

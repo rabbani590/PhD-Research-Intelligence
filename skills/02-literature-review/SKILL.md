@@ -127,7 +127,7 @@ This drafts a coding sheet: aims, findings, limitations and calls for further wo
 2. For findings, word the relationship the same way in every study in `about`, and set `direction` to `positive`, `negative`, `none` or `mixed`.
 3. Fill `expected` with the values that matter **before** looking at the counts, and `search_log` with every search.
 
-Without PDFs, start from `templates/project/gap-evidence.json`.
+Without PDFs, start from `${CLAUDE_PLUGIN_ROOT}/templates/project/gap-evidence.json`.
 
 ```
 phd.py gap verify evidence.json --papers papers/

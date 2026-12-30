@@ -395,6 +395,10 @@ _CITED = re.compile(r"\((?:[^()]*\b(?:19|20)\d{2}[a-z]?[^()]*)\)|\[\d+(?:\s*[,�
 _STAT = re.compile(r"\bp\s*[<=>]\s*0?\.\d+|\d(?:\.\d+)?\s?%|\b\d+\.\d+\b|\b(?:n|N|r|t|F|d|b|OR|HR|RR|M|SD)\s*=\s*[-−]?\d")
 
 
+# The claim marks that report build writes, such as "[C1: data.csv, page 3]". They stand between a full stop and the next sentence.
+_MARK = re.compile(r"\s*\[[A-Za-z]{1,4}\d+: [^\]\n]*(?:\n[^\]\n]*)?\]")
+
+
 def coverage(folder, files) -> dict:
     """Sentences of a draft that state something checkable, and whether a claim in the record stands behind them."""
     from .documents import load as read
@@ -409,7 +413,7 @@ def coverage(folder, files) -> dict:
             for para in re.split(r"\n\s*\n|\n(?=#)", text):
                 if para.lstrip().startswith("#") and "\n" not in para.strip():
                     continue
-                for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", re.sub(r"\s+", " ", re.sub(r"(?m)^#.*$", "", para)).strip()):
+                for s in re.split(r"(?<=[.!?])\s+(?=[A-Z\"“(])", re.sub(r"\s+", " ", _MARK.sub("", re.sub(r"(?m)^#.*$", "", para))).strip()):
                     why = [k for k, rx in (("statistic", _STAT), ("citation", _CITED), ("strong wording", _CAUSE)) if rx.search(s)]
                     if len(s.split()) < 4 or not why:
                         continue

@@ -108,3 +108,11 @@ def test_reported_statistics(text, status):
 
 def test_ordinary_numbers_are_left_alone():
     assert R.check_text([{"page": 1, "text": "In 2019 of 2020 records, t (see Table 4) and F(x) = 3 were cited; 5 of 3 (10%); page 34 of 75."}])["checked"] == 0
+
+
+def test_a_reviewer_whose_challenges_were_all_refused_is_named(rec):
+    d, tmp, _ = rec
+    D.add(d, {"reviewer": "conclusions", "pages_read": [1], "findings": [quote("these exact words are nowhere in it")]})
+    assert D.status(d)["all_refused"] == ["conclusions"]
+    D.report(d, tmp / "r.md")
+    assert "Every challenge was refused: conclusions" in (tmp / "r.md").read_text(encoding="utf-8")
