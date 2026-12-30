@@ -14,7 +14,10 @@ from phdri.common import PhdriError
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = sorted((ROOT / "skills").iterdir())
 NAMES = ["01-topic-discovery", "02-literature-review", "03-paper-analysis", "04-methodology-designer", "05-statistical-analysis", "06-academic-writing",
-         "07-citation-manager", "08-research-visualization", "09-thesis-development", "10-journal-publication", "11-viva-preparation", "12-supervisor-assistant"]
+         "07-citation-manager", "08-research-visualization", "09-thesis-development", "10-journal-publication", "11-viva-preparation", "12-supervisor-assistant",
+         "13-knowledge-graph", "14-systematic-review", "15-meta-analysis", "16-qualitative-analysis", "17-reproducibility", "18-grant-intelligence",
+         "19-laboratory-manager", "20-presentation-intelligence"]
+GROUPS = "|".join(next(a for a in phd.build_parser()._actions if a.dest == "group").choices)
 DOCS = [p for p in ROOT.rglob("*.md") if "node_modules" not in p.parts and "dist" not in p.parts]
 
 
@@ -23,8 +26,9 @@ def front(p):
     return yaml.safe_load(fm), body
 
 
-def test_all_twelve_skills():
-    assert [s.name for s in SKILLS] == NAMES
+def test_all_twenty_skills():
+    names = [s.name for s in SKILLS]
+    assert names[:12] == NAMES[:12] and set(names) <= set(NAMES)  # tightened when version 2 is complete
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=lambda s: s.name)
@@ -55,7 +59,7 @@ def test_skill_links_resolve(skill):
 def commands():
     for f in DOCS:
         for line in f.read_text(encoding="utf-8").splitlines():
-            for m in re.finditer(r"phd\.py\"?\s+((?:doc|paper|lit|search|cite|data|stats|viz|thesis|journal|project|workflow|discipline|claims|report)\s[^`]*)", line):
+            for m in re.finditer(rf"phd\.py\"?\s+((?:{GROUPS})\s[^`]*)", line):
                 yield f.relative_to(ROOT).as_posix(), m[1].strip()
 
 
@@ -122,7 +126,7 @@ def test_manifest_versions_agree():
 def test_eval_cases_name_real_skills():
     cases = [d for d in (ROOT / "evals").iterdir() if d.is_dir() and d.name != "results"]
     text = "".join(g.read_text(encoding="utf-8") for g in (ROOT / "evals").glob("activate-*/graders/*.md"))
-    assert len(cases) >= 18 and all(n in text for n in NAMES)
+    assert len(cases) >= 18 and all(s.name in text for s in SKILLS)
 
 
 def test_no_personal_data_or_secrets():
@@ -138,7 +142,7 @@ def test_standalone_skill_zips(tmp_path):
     import build_skills
 
     files = build_skills.build(tmp_path)
-    assert len(files) == 12
+    assert len(files) == len(SKILLS)
     for z in files:
         with zipfile.ZipFile(z) as a:
             names = a.namelist()

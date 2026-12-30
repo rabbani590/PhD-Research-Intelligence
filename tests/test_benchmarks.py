@@ -1,4 +1,4 @@
-"""Run every scenario in benchmarks/scenarios.yaml through the real command line entry point."""
+"""Run every scenario in benchmarks/*.yaml through the real command line entry point."""
 import contextlib
 import io
 import json
@@ -10,7 +10,7 @@ import yaml
 
 import phd
 
-SCENARIOS = yaml.safe_load((Path(__file__).parent / "benchmarks" / "scenarios.yaml").read_text(encoding="utf-8"))
+SCENARIOS = [s for f in sorted((Path(__file__).parent / "benchmarks").glob("*.yaml")) for s in yaml.safe_load(f.read_text(encoding="utf-8"))]
 
 
 def dig(obj, path):

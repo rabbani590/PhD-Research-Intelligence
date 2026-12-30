@@ -221,6 +221,10 @@ def build_parser() -> Parser:
 
     g = group("report", "Reports")
     cmd(g, "build", "Build a traceable report", lambda a: call("phdri.report", "build")(read_json(a.spec), a.out), A("spec"), A("--out", required=True))
+
+    from phdri.commands import register_all
+
+    register_all(group, cmd, A)
     return p
 
 
