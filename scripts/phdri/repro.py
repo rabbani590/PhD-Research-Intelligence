@@ -9,7 +9,6 @@ import hashlib
 import io
 import json
 import math
-import os
 import platform
 import re
 import shutil
@@ -19,7 +18,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from .common import PhdriError, check_path, clean, now, read_json, sha256, validate, write_atomic
+from .common import PhdriError, check_path, child_env, clean, now, read_json, sha256, validate, write_atomic
 
 SNAPSHOT_MB = 100
 _SECRET = re.compile(r"(?i)(api[-_]?key|token|secret|passw(?:or)?d)")
@@ -236,7 +235,7 @@ def _execute(folder, argv, seed, timeout) -> dict:
     exe = sys.executable if re.fullmatch(r"python(3(\.\d+)?)?(\.exe)?", argv[0]) else shutil.which(argv[0])
     if not exe:
         raise PhdriError("command_not_found", f"'{argv[0]}' was not found.", "Give a program on the PATH, such as python or Rscript.")
-    env = dict(os.environ)
+    env = child_env(keys=True)
     if seed is not None:
         env |= {"PHDRI_SEED": str(seed), "PYTHONHASHSEED": str(seed % 4294967296)}
     t = time.monotonic()

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .common import PhdriError, check_path, clean, need, now, sha256
+from .common import PhdriError, check_path, check_size, clean, need, now, sha256
 
 _PII = {
     "name": r"^(?:full|first|last|sur|patient|participant|student)?[ _]?name$", "email": r"e-?mail", "phone": r"phone|mobile|telephone",
@@ -91,7 +91,7 @@ def _sql_table(pd, p, ext, table):
 
 def load_data(path, sheet=None):
     pd = need("pandas")
-    p = check_path(path)
+    p = check_size(check_path(path))
     ext = p.suffix.lower()
     try:
         if ext in (".csv", ".tsv", ".txt"):

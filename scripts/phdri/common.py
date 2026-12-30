@@ -53,6 +53,47 @@ def check_path(path, must_exist: bool = True) -> Path:
     return p
 
 
+MAX_UNZIPPED = 1024 ** 3
+_ZIPPED = {".docx", ".xlsx", ".pptx", ".zip"}
+
+
+def max_mb() -> float:
+    raw = os.environ.get("PHDRI_MAX_FILE_MB", "").strip() or "100"
+    try:
+        v = float(raw)
+        if 0 < v < 1e6:
+            return v
+    except ValueError:
+        pass
+    raise PhdriError("bad_setting", f"PHDRI_MAX_FILE_MB is '{raw[:20]}' and must be a number above 0.", "Example: PHDRI_MAX_FILE_MB=200")
+
+
+def check_size(p: Path) -> Path:
+    """Refuse a folder, a file above the limit, and an Office or ZIP file that expands to more than 1 GB."""
+    if not p.is_file():
+        raise PhdriError("not_a_file", f"'{p}' is a folder, not a file.")
+    size, limit = p.stat().st_size, max_mb()
+    if size > limit * 1024 ** 2:
+        raise PhdriError("file_too_large", f"'{p.name}' is {size / 1024 ** 2:.0f} MB; the limit is {limit:.0f} MB.", "Split the file or raise PHDRI_MAX_FILE_MB.")
+    if p.suffix.lower() in _ZIPPED and size:
+        import zipfile
+
+        try:
+            with zipfile.ZipFile(p) as z:
+                if sum(i.file_size for i in z.infolist()) > MAX_UNZIPPED:
+                    raise PhdriError("file_too_large", f"'{p.name}' expands to more than 1 GB.")
+        except zipfile.BadZipFile as exc:
+            raise PhdriError("corrupt_file", f"'{p.name}' is not a valid {'ZIP' if p.suffix.lower() == '.zip' else 'Office'} file.",
+                             "It may be password-protected or an old .doc/.xls file; save it again in the current format.") from exc
+    return p
+
+
+def child_env(keys: bool = False) -> dict:
+    """Environment for a program that is started from here. Keys and passphrases stay out unless the researcher's own script may need them; the passphrase of the record always stays out."""
+    secret = re.compile(r"KEY|TOKEN|SECRET|PASS|CREDENTIAL|AUTH", re.I)
+    return {k: v for k, v in os.environ.items() if k != "PHDRI_PASSPHRASE" and (keys or not secret.search(k))}
+
+
 def sha256(path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -80,20 +121,41 @@ def write_atomic(path, text: str) -> Path:
 
 
 def read_json(path):
-    p = check_path(path)
+    p = check_size(check_path(path))
     try:
         return json.loads(p.read_text(encoding="utf-8-sig"))
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-        raise PhdriError("bad_json", f"'{p.name}' is not valid JSON: {exc}") from exc
+    except ValueError as exc:  # also wrong encoding, and numbers with thousands of digits
+        raise PhdriError("bad_json", f"'{p.name}' is not valid JSON: {str(exc)[:200]}") from exc
+    except RecursionError as exc:
+        raise PhdriError("bad_json", f"'{p.name}' is nested too deeply.") from exc
+
+
+def _expanded(node, seen: dict, open_: set) -> int:
+    """Number of values after every alias is written out. A few lines can stand for billions."""
+    k = id(node)
+    if k in open_:
+        raise PhdriError("bad_yaml", "The YAML refers to itself.")
+    if k not in seen:
+        open_.add(k)
+        kids = node.value if isinstance(node.value, list) else []
+        seen[k] = 1 + sum(_expanded(c, seen, open_) for x in kids for c in (x if isinstance(x, tuple) else (x,)))
+        open_.discard(k)
+    return seen[k]
 
 
 def read_yaml(path):
     yaml = need("yaml", "PyYAML")
-    p = check_path(path)
+    p = check_size(check_path(path))
     try:
-        return yaml.safe_load(p.read_text(encoding="utf-8-sig"))
-    except yaml.YAMLError as exc:
-        raise PhdriError("bad_yaml", f"'{p.name}' is not valid YAML: {exc}") from exc
+        text = p.read_text(encoding="utf-8-sig")
+        node = yaml.compose(text, Loader=yaml.SafeLoader)
+        if node is not None and _expanded(node, {}, set()) > 1_000_000:
+            raise PhdriError("bad_yaml", f"'{p.name}' expands to more than a million values.")
+        return yaml.safe_load(text)
+    except (yaml.YAMLError, UnicodeDecodeError) as exc:
+        raise PhdriError("bad_yaml", f"'{p.name}' is not valid YAML: {str(exc)[:300]}") from exc
+    except RecursionError as exc:
+        raise PhdriError("bad_yaml", f"'{p.name}' is nested too deeply.") from exc
 
 
 def validate(data, schema_name: str):

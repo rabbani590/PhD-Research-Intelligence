@@ -1,16 +1,12 @@
 """Read PDF, DOCX, XLSX, CSV, PPTX, text and image files, with OCR for scans."""
 from __future__ import annotations
 
-import os
 import re
-import zipfile
 from pathlib import Path
 
-from .common import PhdriError, check_path, need, sha256
+from .common import PhdriError, check_path, check_size, need, sha256
 from .integrity import injection_flags
 
-MAX_MB = float(os.environ.get("PHDRI_MAX_FILE_MB", "100"))
-MAX_UNZIPPED = 1024 ** 3
 IMAGES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"}
 SUPPORTED = {".pdf", ".docx", ".xlsx", ".csv", ".tsv", ".pptx", ".txt", ".md"} | IMAGES
 SPARSE = 25  # a page with fewer characters than this is treated as having no text layer
@@ -18,29 +14,18 @@ SPARSE = 25  # a page with fewer characters than this is treated as having no te
 
 def _guard(path) -> Path:
     p = check_path(path)
-    if not p.is_file():
-        raise PhdriError("not_a_file", f"'{p}' is a folder, not a file.")
-    ext, size = p.suffix.lower(), p.stat().st_size
+    if p.is_dir():
+        check_size(p)
+    ext = p.suffix.lower()
     if ext not in SUPPORTED:
-        raise PhdriError("unsupported_type", f"'{ext or p.name}' files are not supported.",
-                         "Supported: " + ", ".join(sorted(SUPPORTED)))
-    if size == 0:
+        raise PhdriError("unsupported_type", f"'{ext or p.name}' files are not supported.", "Supported: " + ", ".join(sorted(SUPPORTED)))
+    if p.stat().st_size == 0:
         raise PhdriError("empty_file", f"'{p.name}' is empty.")
-    if size > MAX_MB * 1024 ** 2:
-        raise PhdriError("file_too_large", f"'{p.name}' is {size / 1024 ** 2:.0f} MB; the limit is {MAX_MB:.0f} MB.",
-                         "Split the file or raise PHDRI_MAX_FILE_MB.")
+    check_size(p)
     with open(p, "rb") as fh:
         head = fh.read(1024)
     if ext == ".pdf" and b"%PDF" not in head:
         raise PhdriError("corrupt_file", f"'{p.name}' is not a real PDF.", "Download it again; it may be a web page saved as .pdf.")
-    if ext in {".docx", ".xlsx", ".pptx"}:
-        try:
-            with zipfile.ZipFile(p) as z:
-                if sum(i.file_size for i in z.infolist()) > MAX_UNZIPPED:
-                    raise PhdriError("file_too_large", f"'{p.name}' expands to more than 1 GB.")
-        except zipfile.BadZipFile as exc:
-            raise PhdriError("corrupt_file", f"'{p.name}' is not a valid Office file.",
-                             "It may be password-protected or an old .doc/.xls file; save it again in the current format.") from exc
     return p
 
 
@@ -53,6 +38,12 @@ def ocr_image(image, lang: str = "eng") -> str:
                          "See docs/INSTALLATION.md. Text-based PDFs work without it.") from exc
     except pytesseract.TesseractError as exc:
         raise PhdriError("ocr_failed", f"OCR failed: {str(exc)[:200]}", f"Check that the '{lang}' language data is installed.") from exc
+
+
+def _picture(page, dpi: int):
+    """A page as a picture of at most 40 million pixels. A page can claim to be kilometres wide."""
+    w, h = page.get_size()
+    return page.render(scale=min(dpi / 72, (40e6 / max(w * h, 1)) ** .5)).to_pil()
 
 
 def _tidy(text: str) -> str:
@@ -90,7 +81,7 @@ def _pdf(p: Path, ocr: str, lang: str, max_pages: int, warnings: list) -> tuple[
                     method = "unreadable"
                 else:
                     try:
-                        scanned = ocr_image(page.render(scale=300 / 72).to_pil(), lang)
+                        scanned = ocr_image(_picture(page, 300), lang)
                         if len(scanned.strip()) > len(text.strip()) or ocr == "always":
                             text, method = _tidy(scanned), "ocr"
                     except PhdriError as exc:
@@ -278,7 +269,7 @@ def extract_figures(path, out_dir, min_px: int = 100) -> dict:
                 figures.append({"page": i + 1, "file": str(f), "kind": "embedded", "width": im.width, "height": im.height})
             if caps and not found:
                 f = out / f"p{i + 1:03d}_page.png"
-                page.render(scale=200 / 72).to_pil().save(f)
+                _picture(page, 200).save(f)
                 figures.append({"page": i + 1, "file": str(f), "kind": "page_render"})
     finally:
         doc.close()

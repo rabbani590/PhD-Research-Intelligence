@@ -1,4 +1,6 @@
-# Privacy
+# Privacy policy
+
+For the plugin PhD Research Intelligence, version 3.1. The plugin runs on your computer. Its authors receive nothing from you and run no server.
 
 ## Where data goes
 
@@ -14,6 +16,8 @@
 | Transcripts, review records, laboratory entries | On your computer, in the project folder, as plain files |
 | Project record | `.phd-research/` in your project folder, on your computer, with a `.gitignore` |
 | Defence Mode record | In the folder you name: the full text of your manuscript, the challenges and your answers. Not shown in the supervisor's dashboard |
+| Evidence record, supervisor review, quality evaluation | In the folder you name, as plain files: claims, quotations, names of the people who confirmed or decided |
+| Pilot answers | In the folder of the organiser, under a code. See the [guide](../pilot/ORGANISER_GUIDE.md) |
 | Usage data | This plugin collects none |
 
 The tools never send document text or datasets to Crossref, OpenAlex, PubMed, Semantic Scholar or doi.org.
@@ -43,6 +47,22 @@ A search term can reveal an idea. If your topic is confidential, tell Claude, an
 | `PHDRI_CACHE_DIR` | Off by default. If set, search terms and replies are stored there |
 
 `project export` gives you your record; `project erase` deletes it. Neither reaches backups or cloud copies.
+
+## How long data stay, and how to delete them
+
+Nothing is deleted by itself, and nothing is kept outside the folders you name.
+
+| Data | Where | Delete with |
+|---|---|---|
+| Project record | `.phd-research/` in the project folder | `project erase`, after `project export` if you want a copy |
+| Records of a review, interviews, ethics, evidence, supervision, quality, defence, peer review | One JSON file in the folder you named (`review.json`, `qualitative.json`, `ethics.json`, `evidence.json`, `supervision.json`, `quality.json`, `defence.json`), with a text copy of the manuscript beside some of them | Delete the folder |
+| One person's pilot answers | `pilot.json` | `pilot withdraw DIR CODE`, then delete the form |
+| Protected copy of a dataset | The file and its key, side by side | Delete the key to make the link between code and person impossible for you too |
+| Replies of services | `PHDRI_CACHE_DIR`, only if you set it; used for seven days | Delete the folder |
+| Temporary files | The system's folder for temporary files | Removed after each command |
+| Conversations with Claude | Your Claude account | In the settings of your account |
+
+Keep what your ethics approval, funder or university asks you to keep, for as long as they say. Deleted files can stay in backups and synchronised folders.
 
 ## Encryption
 

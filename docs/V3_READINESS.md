@@ -48,7 +48,7 @@ Skills 1 to 20: Implemented and Tested as in version 2.1, with all their earlier
 | Six reviewer agents | Implemented; four Tested in one trial; two Not Tested | [Audit](AUDIT.md) |
 | 52 behaviour cases | Implemented, **Blocked** | They need a Claude sign-in: `claude plugin eval . --runs 3` |
 | FEA and CFD | Partially Implemented by design | Planning, checks and grid convergence. The solver is your own program |
-| Security and privacy review | Done, not independent | [Review](SECURITY_PRIVACY_REVIEW.md) |
+| Security and privacy review | Done, not independent | [Review](SECURITY_AUDIT.md) |
 
 ## Test results
 

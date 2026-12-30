@@ -11,8 +11,8 @@ from collections import Counter
 from pathlib import Path
 
 from . import litreview
-from .common import PhdriError, check_path, clean, now, read_json, sha256, validate, write_atomic, write_table
-from .documents import MAX_MB, full_text, load, read_text
+from .common import PhdriError, check_path, check_size, clean, now, read_json, sha256, validate, write_atomic, write_table
+from .documents import full_text, load, read_text
 from .integrity import injection_flags
 from .sysreview import person
 
@@ -114,8 +114,7 @@ def _turns(text: str) -> list[dict]:
 def read_transcript(path) -> tuple[list[dict], dict]:
     p = check_path(path)
     if p.suffix.lower() in (".vtt", ".srt"):
-        if p.stat().st_size > MAX_MB * 1024 ** 2:
-            raise PhdriError("file_too_large", f"'{p.name}' is over the limit of {MAX_MB:.0f} MB.")
+        check_size(p)
         segs = _captions(read_text(p))
         info = {"warnings": ["Machine captions contain errors. Correct them against the recording before coding."]}
     elif p.suffix.lower() in (".txt", ".md", ".docx", ".pdf"):

@@ -538,7 +538,7 @@ def review(path, minutes: float | None = None) -> dict:
     found, rows, titles, unknown = [], [], {}, {"size": 0, "contrast": 0}
     add = lambda n, kind, detail: found.append({"slide": n, "kind": kind, "detail": detail})
     for n, sl in enumerate(slides, 1):
-        words, tiny, small, faint, pics, texts, texted = 0, [], [], [], 0, [], []
+        words, tiny, small, faint, pics, texts = 0, [], [], [], 0, []
         back = _solid(sl.background.fill) if sl._element.cSld.bg is not None else None
         hidden = sl._element.get("show") == "0"
         for s in _walk(sl.shapes):

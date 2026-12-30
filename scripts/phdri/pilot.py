@@ -98,7 +98,10 @@ def _answers(path) -> dict:
 
         _guard(p)
         docx = need("docx", "python-docx")
-        rows = [[c.text.strip() for c in r.cells] for t in docx.Document(str(p)).tables for r in t.rows]
+        try:
+            rows = [[c.text.strip() for c in r.cells] for t in docx.Document(str(p)).tables for r in t.rows]
+        except Exception as exc:  # the reader raises many types for damaged files
+            raise PhdriError("corrupt_file", f"'{p.name}' is damaged and could not be read.", "Ask the person to send it again.") from exc
     elif p.suffix.lower() == ".md":
         rows = [[c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", x.strip())[1:-1]] for x in p.read_text(encoding="utf-8-sig", errors="replace").splitlines() if x.strip().startswith("|")]
     else:

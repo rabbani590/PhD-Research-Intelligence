@@ -1,6 +1,6 @@
 # Audit
 
-The state of version 3.0 is in the [readiness report](V3_READINESS.md) and the [security review](SECURITY_PRIVACY_REVIEW.md). The checks below were made for version 2.1.0 on the first 20 skills. Their tests still run on every push.
+The state of version 3.0 is in the [readiness report](V3_READINESS.md) and the [security review](SECURITY_AUDIT.md). The checks below were made for version 2.1.0 on the first 20 skills. Their tests still run on every push.
 
 ## Checks for the skills of version 3.0
 

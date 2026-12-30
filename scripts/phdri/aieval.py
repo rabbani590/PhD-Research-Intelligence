@@ -352,7 +352,6 @@ def groups(path, target, prediction, group, positive=None, threshold=.5, seed=0,
 
 def runs(path, metric="score", model="model", block="fold", train_share=None, reference=None, lower_is_better=False) -> dict:
     """Compare models over the same folds, seeds or datasets, with a test that allows for overlapping training sets; use reference for an ablation."""
-    np = need("numpy")
     from scipy import stats as st
 
     df = load_data(path)

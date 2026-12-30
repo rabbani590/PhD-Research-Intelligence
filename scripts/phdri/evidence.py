@@ -9,7 +9,7 @@ import json
 import re
 from pathlib import Path
 
-from .common import PhdriError, check_path, clean, norm_text, now, read_json, sha256, similarity, validate, write_atomic
+from .common import PhdriError, check_path, clean, now, read_json, sha256, similarity, validate, write_atomic
 
 FILE = "evidence.json"
 OUTCOMES = ("supports", "partly", "does_not_support", "contradiction_answered")
