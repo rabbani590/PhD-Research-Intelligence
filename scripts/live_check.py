@@ -55,6 +55,17 @@ def zotero_library():
         del os.environ["ZOTERO_LIBRARY"]
 
 
+def field_records():
+    """A small fetch for bibliometrics: records with years and countries."""
+    import tempfile
+
+    from phdri import biblio
+
+    with tempfile.TemporaryDirectory() as d:
+        biblio.fetch("bibliometrics", Path(d) / "r.json", 25)
+        return biblio.load([Path(d) / "r.json"])["records"]
+
+
 CHECKS = {
     "crossref: real DOI verifies": lambda: expect(verify_doi(WATSON, "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid", 1953, "Watson")["status"], "verified"),
     "crossref: wrong title is a mismatch": lambda: expect(verify_doi(WATSON, "Effects of coffee on sleep", 2011, "Smith")["status"], "mismatch"),
@@ -68,6 +79,7 @@ CHECKS = {
     "semantic_scholar: search": lambda: found("semantic_scholar"),
     "zotero: public library": lambda: expect(any(p.get("title") for p in zotero_library()), True),
     "openalex: citation links": lambda: expect(bool(citation_links()), True),
+    "openalex: records for bibliometrics": lambda: expect(sum(bool(r["year"]) for r in field_records()) > 15, True),
     "grants.gov: search": lambda: expect(bool(funding.opportunities("health", 3)["opportunities"]), True),
     "nih_reporter: search": lambda: expect(bool(funding.nih_projects("sleep", 3)["awards"]), True),
     "openalex: awards": lambda: expect(bool(funding.openalex_awards("sleep", 3)["awards"]), True),
