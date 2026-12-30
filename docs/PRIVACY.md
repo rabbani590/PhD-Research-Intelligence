@@ -9,6 +9,8 @@
 | Search terms, DOIs, PubMed IDs | To the service you query |
 | DOIs of the papers in a knowledge graph | To OpenAlex, only with `graph cite` |
 | Keywords for funding searches | To Grants.gov, NIH RePORTER or OpenAlex, when you ask for one |
+| Search words for US patent applications | To the USPTO, only with `patent search`. Words from an invention that is not filed can disclose it |
+| Ethics records, questionnaires, spatial data, models, CVs, impact records, translations | On your computer. Claude reads what it needs for the task |
 | Transcripts, review records, laboratory entries | On your computer, in the project folder, as plain files |
 | Project record | `.phd-research/` in your project folder, on your computer, with a `.gitignore` |
 | Defence Mode record | In the folder you name: the full text of your manuscript, the challenges and your answers. Not shown in the supervisor's dashboard |
@@ -25,6 +27,11 @@ A search term can reveal an idea. If your topic is confidential, tell Claude, an
 - Check that your ethics approval and consent allow the use of an AI service before you open participant data here.
 - Pseudonymise first. `data profile` flags columns that look personal, by name and pattern. It will miss some.
 - Health, children's and other sensitive data often need an approved environment. Ask your institution.
+
+- `rdm risk` measures how easily a person can be recognised from traits that others know. `rdm deidentify` writes a protected copy, and keeps the key in a separate file that only you can read.
+- `geo mask` moves points before a map is shared. Use it for homes, nests, archaeological and sacred places.
+- `rdm release` lists everything against sharing a dataset. It uploads nothing, and a named person has to agree.
+- A CV holds personal data of you and your referees. Leave out what the call does not ask for.
 
 ## Controls
 

@@ -1,8 +1,8 @@
 {
   "name": "phd-research-intelligence",
   "displayName": "PhD Research Intelligence",
-  "version": "2.1.0",
-  "description": "Twenty research skills for doctoral work in any discipline: topics, literature and systematic reviews, meta-analysis, paper analysis, methodology, statistics, qualitative analysis, reproducibility, writing, citations, figures, thesis, journals, grants, laboratory records, presentations and supervision, with verified citations and computed results.",
+  "version": "3.0.0",
+  "description": "Thirty-four research skills for doctoral work in any discipline: topics, reviews, methodology, ethics, data management, surveys, statistics, simulation, maps, AI evaluation, software, writing, translation, citations, peer review, thesis, journals, conferences, patents, grants, impact, careers and supervision, with checked citations and computed results.",
   "author": {
     "name": "Basha",
     "url": "https://github.com/rabbani590"
@@ -26,6 +26,7 @@
       "eutils.ncbi.nlm.nih.gov",
       "api.semanticscholar.org",
       "doi.org",
+      "api.uspto.gov",
       "api.zotero.org",
       "api.grants.gov",
       "api.reporter.nih.gov"

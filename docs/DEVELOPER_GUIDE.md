@@ -18,7 +18,7 @@ Tests that need Tesseract or R are skipped when those are absent.
 
 | Command | Checks |
 |---|---|
-| `python -m pytest -n auto` | Code, 228 benchmarks, skills, links, documented commands, schemas, packaging |
+| `python -m pytest -n auto` | Code, 363 benchmarks, skills, links, documented commands, schemas, packaging |
 | `python scripts/live_check.py` | Real requests to the public services |
 | `python scripts/extraction_check.py` | Paper reading against 29 published articles. Downloads about 100 MB |
 | `python scripts/review_replay.py` | Replay of a published review. Downloads about 30 MB |
@@ -41,7 +41,7 @@ Never record a result for a check that was not run.
 
 ## Add things
 
-**A skill:** make `skills/NN-name/` with `SKILL.md`, `references/`, `templates/`, `examples/`. The `name` equals the folder; the description says what it does and "Use when …". Point to `core/` for shared rules. Add an `evals/activate-NN-name` case and the name to `tests/test_repository.py`.
+**A skill:** make `skills/NN-name/` with `SKILL.md`, `references/`, `templates/`, `examples/`. The `name` equals the folder; the description says what it does and "Use when …". Point to `core/` for shared rules. Add settings to `skill_settings` in every pack and to the schema, a page in `docs/skills/`, an `evals/activate-NN-name` case and the name to `tests/test_repository.py`.
 
 **A discipline:** see `disciplines/README.md`.
 
@@ -50,6 +50,10 @@ Never record a result for a check that was not run.
 **A command group:** add `scripts/phdri/commands/<name>.py` with `register(group, cmd, A)`. It is found by itself. Add a row to `core/using-the-tools.md`.
 
 **An advanced model:** add a function to `models.py`, its parameters and R code, reference values in `tests/data/reference.R`, and a test.
+
+**A server tool:** add a function to `mcp_server.py` with `@tool(title, read_only=…, network=…)`. A tool that writes passes its path through `_new()`. Add it to `tests/test_mcp_version3.py`, also to the list for `PHDRI_ALLOWED_ROOTS`. Anything that runs the user's code stays on the command line.
+
+**A link between skills:** let one command write what the next one reads, and add the chain to `tests/test_cross_skill.py`.
 
 **A service:** add a client in `integrations/` that returns `http.paper(...)`, list it in `search.py`, test it with a recorded reply shape, add a live check, and document its limits and licence.
 

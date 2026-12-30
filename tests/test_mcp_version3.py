@@ -83,6 +83,8 @@ def test_patents_software_and_times(tmp_path):
     (tmp_path / "a.py").write_text("import numpy as np\nopen('/tmp/never_run_me','w').write('x')\nx = np.random.normal(size=3)\n")
     assert ok(M.analyse_research_software(str(tmp_path / "a.py"))) and not Path("/tmp/never_run_me").exists()
     assert code(M.benchmark_research_algorithm()) == "invalid_input"
+    r = ok(M.benchmark_research_algorithm(runs={"commands": ["old", "new"], "runs": [{"command": c, "size": 10, "seconds": (2 - c) * (1 + .01 * k)} for c in (0, 1) for k in range(5)]}))
+    assert r["comparisons"][0]["reads"] == "second is faster" and abs(r["comparisons"][0]["ratio_of_medians"] - 2) < 1e-9
 
 
 def test_simulation_steps_and_no_code_in_equations(tmp_path):

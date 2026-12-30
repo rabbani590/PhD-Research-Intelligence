@@ -1,6 +1,6 @@
 # PhD Research Intelligence
 
-A Claude plugin for doctoral researchers and supervisors, in any discipline. It gives Claude twenty research skills, eight discipline guides and a set of tools that compute statistics, check citations, read papers and keep research records, so that answers rest on evidence and not on memory.
+A Claude plugin for doctoral researchers and supervisors, in any discipline. It gives Claude 34 research skills, eight discipline guides and a set of tools that compute statistics, check citations, read papers and keep research records, so that answers rest on evidence and not on memory.
 
 ## Install
 
@@ -44,14 +44,31 @@ Ask in your own words. Claude picks the skill.
 | 18 Grant intelligence | "Am I eligible for this call, and is my budget right?" |
 | 19 Laboratory manager | "Log today's experiment and the failed calibration" |
 | 20 Presentation intelligence | "Make slides for my 15-minute conference talk" |
+| 21 Research ethics | "What does my study need before ethics review? Draft the consent form" |
+| 22 Data management | "Write my data management plan" or "May I share this dataset?" |
+| 23 Questionnaires | "Check my survey questions and analyse the pilot" |
+| 24 Peer review rehearsal | "Review my paper before I submit it" |
+| 25 Patents | "Which patents are close to my idea?" |
+| 26 Research software | "Review my analysis code and write tests for it" |
+| 27 Simulation and modelling | "Model this process and tell me which inputs matter" |
+| 28 Bibliometrics | "Map who works on this topic from my Scopus export" |
+| 29 Maps and spatial analysis | "Are these cases clustered in space?" |
+| 30 AI model evaluation | "Is my classifier really this good?" |
+| 31 Academic career | "Write my academic CV for this post" |
+| 32 Research impact | "Write my impact case from this evidence" |
+| 33 Conferences and partners | "Is this conference genuine, and what is the deadline?" |
+| 34 Academic translation | "Translate this chapter into German and keep the equations" |
 
-You can also call one directly, such as `/phd-research-intelligence:07-citation-manager`. More in the [User guide](docs/USER_GUIDE.md).
+You can also call one directly, such as `/phd-research-intelligence:07-citation-manager`. More in the [User guide](docs/USER_GUIDE.md) and on the [pages of the new skills](docs/skills/README.md).
 
 ## What makes it different from a set of prompts
 
 - **Numbers are computed.** 17 statistical tests, 14 advanced models (mixed, survival, SEM, factor, mediation, time series, Bayesian and more) and meta-analysis, with assumption checks, effect sizes and intervals. Matching R code comes with them, and SPSS syntax with the basic tests.
 - **Gaps need evidence.** Each possible research gap shows the papers and pages behind it, contrary findings, its score with the reason for every point, and what would strengthen it. Not finding papers is never treated as proof.
 - **Your work is challenged before others do it.** In Research Defence Mode, four separate AI reviewers question the methodology, evidence, statistics and conclusions. Every challenge must quote your text, and the record keeps your answers. It prepares you for human review and does not replace it.
+- **Nothing goes beyond the evidence.** An impact claim is lowered when evidence is missing, a CV holds only what your record shows, and a patent search never ends in a legal opinion.
+- **Private data stay private.** Before a dataset is shared, the files, the ethics approval and the licence are checked. Homes and sensitive places are masked before a map is published. The tools upload nothing.
+- **The skills work together.** Eleven workflows lead through a survey, a simulation, a model study, a review or a submission, and remember what is done.
 - **Decisions are kept.** Screening, coding, changed questions, dataset versions and laboratory entries stay in a history, so numbers in a report can be traced.
 - **References are checked.** A DOI is compared with its registry record. If a check could not be made, it says so.
 - **The method fits the field.** A historian is not asked for a sample size, and a trial is not run without one.
@@ -63,22 +80,28 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 | Part | How |
 |---|---|
 | All tools | Automated tests on every push, on Windows and Linux with Python 3.10 and 3.13: see [Actions](https://github.com/rabbani590/phd-research-intelligence/actions) |
-| Research tasks | 228 executable scenarios with known answers, part of those tests |
+| Research tasks | 363 executable scenarios with known answers, part of those tests |
 | Statistics and meta-analysis | Compared with R on test data: see [Statistical methods](docs/STATISTICAL_METHODS.md) |
 | Meta-analysis on real studies | Data of 13 published meta-analyses, 96 analyses, same results as R. The published results of Colditz 1994 (BCG vaccine) and Hackshaw 1997 (passive smoking) were reproduced |
 | Systematic review records | Replay of a published review on forests and poverty (Cheng 2019): 7,360 search records gave 5,612 unique ones; the authors report 5,619 |
 | Research Defence Mode | A made-up study with 14 planted mistakes: the four reviewers found all 14, and all their quotations were in the text |
 | Generated SPSS syntax | Checked in GNU PSPP, a free program that reads the same syntax |
+| Spatial statistics | Same results as PySAL and rasterio on test data. A published example of map accuracy (Olofsson 2014) was reproduced |
+| Model evaluation | AUC standard errors agree with a bootstrap; leakage planted in test data was found |
+| Bibliometrics | A public export of 255 Scopus records: growth, countries, citations and networks |
+| Research code | Starter projects in Python, C, C++ and R were built, and their tests passed |
+| Translation checks | Planted errors in numbers, citations, equations, units and terms were found; correct German and Hindi texts passed |
+| Hostile files | Damaged files and equations that try to run code or freeze the computer were refused |
 | Paper reading | 59 published open access articles from many publishers. On the 29 kept aside for the check: title right in 29, DOI in 27, abstract in 23 |
 | Import of search results | 22 real export files from Scopus, Web of Science, PubMed, Embase, Ovid, ProQuest, EndNote and Zotero |
 | Crossref, OpenAlex, PubMed, DataCite, Grants.gov, NIH RePORTER, Zotero | Real requests |
 | Semantic Scholar | Simulated replies |
 | Installation | From this repository into a clean Claude Code |
 
-Check extracted fields on the cited page before you use them. More: [audit and known limits](docs/AUDIT.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
+Check extracted fields on the cited page before you use them. More: [audit and known limits](docs/AUDIT.md), [version 3 readiness](docs/V3_READINESS.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
 
 ## Documentation
 
-[Installation](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [Architecture](docs/ARCHITECTURE.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [API](docs/API_DOCUMENTATION.md) · [Privacy](docs/PRIVACY.md) · [Research gaps](docs/RESEARCH_GAP_ENGINE.md) · [Systematic reviews](docs/SYSTEMATIC_REVIEW.md) · [Statistical methods](docs/STATISTICAL_METHODS.md) · [Qualitative analysis](docs/QUALITATIVE_ANALYSIS.md) · [Knowledge graph](docs/KNOWLEDGE_GRAPH.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Academic integrity](docs/ACADEMIC_INTEGRITY.md) · [Contributing](docs/CONTRIBUTING.md) · [Changelog](docs/CHANGELOG.md) · [Audit](docs/AUDIT.md) · [Feature matrix](docs/FEATURE_MATRIX.md) · [Roadmap](docs/V2_ROADMAP.md)
+[Installation](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [New skills](docs/skills/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Engines](docs/ENGINES.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [API](docs/API_DOCUMENTATION.md) · [Privacy](docs/PRIVACY.md) · [Security review](docs/SECURITY_PRIVACY_REVIEW.md) · [Research gaps](docs/RESEARCH_GAP_ENGINE.md) · [Systematic reviews](docs/SYSTEMATIC_REVIEW.md) · [Statistical methods](docs/STATISTICAL_METHODS.md) · [Qualitative analysis](docs/QUALITATIVE_ANALYSIS.md) · [Knowledge graph](docs/KNOWLEDGE_GRAPH.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Academic integrity](docs/ACADEMIC_INTEGRITY.md) · [Contributing](docs/CONTRIBUTING.md) · [Release notes](docs/RELEASE_NOTES_3.0.md) · [Changelog](docs/CHANGELOG.md) · [Audit](docs/AUDIT.md) · [Feature matrix](docs/FEATURE_MATRIX.md) · [Roadmap](docs/V2_ROADMAP.md)
 
 MIT licence.

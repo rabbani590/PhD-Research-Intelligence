@@ -71,6 +71,29 @@ Ask: "Challenge my thesis in Defence Mode." Four reviewers read it separately, f
 
 This is an AI challenge. It is not peer review or your supervisor's approval, and it can miss serious problems.
 
+## New in version 3
+
+Each skill has [its own page](skills/README.md) with inputs, checks and limits.
+
+| You want to | Say | What happens |
+|---|---|---|
+| Prepare an ethics application | "Which approvals does my study need? Draft the consent form" | You get a list with reasons, and drafts with marked gaps. Collect no data before the approval is there |
+| Plan and share data | "Write my data management plan" or "May I share this file?" | The answer lists what stands in the way. You decide and upload |
+| Make a questionnaire | "Check my survey questions" | Wording, options and purpose are checked, then pilot and scores |
+| Rehearse the review | "Review my paper before I submit it" | Four separate reports, and a list of revisions |
+| Look at patents | "Has somebody patented this?" | Search strings, a map of your exports, and a table for your patent office. No legal opinion |
+| Improve code | "Review my analysis code and write tests" | Findings with line numbers, then real test results |
+| Simulate | "Model this process and tell me which inputs matter" | A written model, solver check, sensitivity, calibration and validation |
+| Map a field | "Who works on this topic, and how has it changed?" | Export the records from your database first |
+| Work with maps | "Are these cases clustered?" | Reference system first, then the test. Sensitive places are masked before sharing |
+| Judge a model | "Is my classifier really this good?" | Leakage check, fair comparison, calibration, groups |
+| Apply for a post | "Write my academic CV" | One checked record first. Nothing is added to it |
+| Show impact | "Write my impact case" | Each effect at the strength of its evidence |
+| Choose a conference | "Is this conference genuine?" | Signs with links, deadlines, and a checklist |
+| Translate | "Translate this chapter into German" | Equations, numbers and citations are protected and compared. A reader of both languages checks the meaning |
+
+Several steps in one go: "Plan my survey study" or "Take my paper from manuscript to submission" starts a workflow that keeps track of what is done.
+
 ## Commands
 
 Claude runs these for you. To run them yourself, clone the repository and install `requirements.txt`:

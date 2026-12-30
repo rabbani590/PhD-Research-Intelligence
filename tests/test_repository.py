@@ -155,3 +155,28 @@ def test_standalone_skill_zips(tmp_path):
             assert "CLAUDE_PLUGIN_ROOT" not in text
             for ref in re.findall(r"shared/([\w./-]+\.\w+)", text):
                 assert f"{root}/shared/{ref}" in names, (z.name, ref)
+
+
+def test_documents_match_the_code():
+    """Pages of the new skills list exactly the commands that exist; the API page lists exactly the server tools; counts agree."""
+    import argparse
+
+    sub = lambda p: next((a.choices for a in p._actions if isinstance(a, argparse._SubParsersAction)), {})
+    groups = {g: set(sub(p)) for g, p in sub(phd.build_parser()).items()}
+    pages = {p.stem: p.read_text(encoding="utf-8") for p in (ROOT / "docs" / "skills").glob("[0-9]*.md")}
+    assert set(pages) == set(NAMES[20:])
+    for name, text in pages.items():
+        said = re.findall(r"^\| `phd\.py (\w+) ([\w-]+)` \|", text, re.M)
+        assert said and {c for _, c in said} == groups[said[0][0]], name
+    table = (ROOT / "core" / "using-the-tools.md").read_text(encoding="utf-8")
+    assert not [g for g in groups if f"| `{g}` |" not in table]
+    code = (ROOT / "integrations" / "mcp_server.py").read_text(encoding="utf-8")
+    tools = re.findall(r"^@tool\(.*\)\ndef (\w+)", code, re.M)
+    api = (ROOT / "docs" / "API_DOCUMENTATION.md").read_text(encoding="utf-8")
+    assert len(tools) == 37 and tools == re.findall(r"^\| `(\w+)` \| [^|]+ \| (?:yes|no|only)[^|]*\| (?:yes|no|if asked) \|$", api, re.M)
+    n = sum(len(yaml.safe_load(f.read_text(encoding="utf-8"))) for f in (ROOT / "tests" / "benchmarks").glob("*.yaml"))
+    matrix = (ROOT / "docs" / "FEATURE_MATRIX.md").read_text(encoding="utf-8")
+    for label, value in (("Skills", len(SKILLS)), ("Command groups", len(groups)), ("Commands", sum(map(len, groups.values()))), ("Server tools", len(tools)), ("Workflows", len(list((ROOT / "core" / "workflows").glob("*.yaml")))), ("Reviewer agents", len(list((ROOT / "agents").glob("*.md")))),
+                         ("Benchmark scenarios", n), ("Behaviour cases for Claude", len([d for d in (ROOT / "evals").iterdir() if d.is_dir()]))):
+        assert re.search(rf"^\| {label} \|.*\| {value} \|$", matrix, re.M), (label, value)
+    assert f"{n} executable scenarios" in (ROOT / "README.md").read_text(encoding="utf-8")

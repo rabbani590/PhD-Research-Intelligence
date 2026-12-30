@@ -30,6 +30,25 @@ Every integration is optional. Without a network connection or keys, the skills 
 | `check_grant_application` | Eligibility, budget, documents | no | no |
 | `verify_research_files` | Changed or missing research files | no | no |
 | `project_dashboard` | Project status from the records | no | if asked |
+| `research_ethics_check` | What a study plan needs, consent document check, approval status | no | no |
+| `generate_consent_document` | Draft of an ethics or consent document with marked gaps | no | yes |
+| `create_data_management_plan` | Data management plan | no | yes |
+| `validate_dataset_metadata` | Dataset record, FAIR list, decision on release | no | no |
+| `generate_questionnaire` | Questionnaire check, and the form | no | if asked |
+| `review_academic_manuscript` | Rehearsed peer review: start, status, readiness, report | no | yes |
+| `search_patent_prior_art` | Search strings, landscape, claim table, USPTO search | only for the USPTO search | no |
+| `analyse_research_software` | Code review without running the code | no | no |
+| `benchmark_research_algorithm` | Comparison of recorded run times | no | no |
+| `run_simulation_workflow` | Solve, test, calibrate and validate a model | no | if asked |
+| `perform_bibliometric_analysis` | Overview, laws, networks and themes of exported records | no | no |
+| `analyse_geospatial_dataset` | Checks, measures, spatial statistics and maps | no | if asked |
+| `evaluate_ai_model` | Leakage, cross-validation, scores, groups | no | no |
+| `prepare_academic_cv` | Record check, letter check, CV | no | if asked |
+| `assess_research_impact` | Evidence matrix, impact report | no | if asked |
+| `discover_academic_conferences` | Shortlist and evidence for calls that were found on the web | no | no |
+| `translate_academic_document` | Protects, compares and aligns text for a translation | no | if asked |
+
+**Permissions.** Tools marked "no" under *Writes files* are declared read-only to Claude. The 17 tools of version 3 write only to the path that you give and refuse a path that exists. `PHDRI_ALLOWED_ROOTS` limits every tool to the folders you name. No tool publishes, submits, uploads or sends anything.
 
 Decisions in a review, codes, laboratory entries, encryption and running scripts are available from the command line only. They need a named person, a passphrase or trust in a script.
 
@@ -43,6 +62,8 @@ Every tool returns `{"ok": true, "result": …}` or `{"ok": false, "error": {"co
 | `network_error` | No connection after four attempts | Check connection or proxy |
 | `rate_limited` | The service asked for a pause | Wait, or add a key |
 | `auth_failed` | Key refused, or client blocked | Check or remove the key |
+| `file_exists`, `would_overwrite` | The file exists and was not changed | Choose another name |
+| `not_finite`, `solver_failed` | A simulation gave no usable number or took too long | Check units, signs and starting values |
 | `not_found` | The service answered: no such record | Check the identifier |
 | `service_error` | The service failed or sent an unreadable reply | Try later |
 | `missing_dependency` | A Python package is absent | Run the command in `hint` |
@@ -66,6 +87,7 @@ Set these as environment variables before starting Claude Code.
 | `PHDRI_MAX_FILE_MB` | Largest document read, default 100 |
 | `PHDRI_PASSPHRASE` | Passphrase for the `secure` commands, if you do not want to type it. Set it only in your own terminal |
 | `PHDRI_DEBUG=1` | Show the full error trace of a command |
+| `USPTO_API_KEY` | Free key for searching US patent applications |
 | `OPENALEX_API_KEY`, `NCBI_API_KEY`, `SEMANTIC_SCHOLAR_API_KEY`, `ZOTERO_API_KEY`, `ZOTERO_LIBRARY` | See below |
 
 `PHDRI_MAX_FILE_MB`, `PHDRI_PASSPHRASE` and `PHDRI_DEBUG` apply to the command line. For a larger file limit in the server, add `PHDRI_MAX_FILE_MB` to the `env` block of `.mcp.json`.
@@ -110,6 +132,11 @@ Requests to one service are spaced apart. Replies 429 and 5xx, and connection fa
 ### Grants.gov, NIH RePORTER, OpenAlex awards
 - **Use:** open calls in the United States, funded NIH projects, and awards named in publications. No key is needed.
 - **Limits:** they do not cover most countries' funders. A search result is a lead; read the call itself.
+
+### USPTO Open Data Portal
+- **Use:** US patent applications, with `patent search`. A free key is needed (`USPTO_API_KEY`).
+- **Limits:** only the United States. For other offices, use the search strings from `patent plan` and import the export.
+- [Open Data Portal](https://data.uspto.gov)
 
 ### Zotero
 - **Use:** read-only search of your own library.

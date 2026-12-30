@@ -1,5 +1,26 @@
 # Changelog
 
+## [3.0.0] - 2026-12-30
+
+All commands, server tools and project files of version 2 keep working.
+
+**Added**
+- Fourteen skills: research ethics, data management, questionnaires, peer review rehearsal, patents, research software, simulation, bibliometrics, maps and spatial analysis, AI model evaluation, academic career, research impact, conferences and partners, academic translation.
+- 14 command groups with 100 commands, and 17 server tools (37 in total).
+- Seven workflows: survey, simulation, model and spatial studies, field mapping, invention to paper, paper to submission.
+- Settings for each new skill in all eight discipline packs, and `discipline setting`.
+- Links between skills: patents in the knowledge graph, citation indicators for impact, a first CV record from reference files, dataset versions in the release decision.
+- 135 benchmark scenarios (363 in total) and 18 behaviour cases for Claude (52 in total).
+- Reads Parquet, XML, SQLite, SQL dumps, GeoPackage, Shapefile, KML and GeoTIFF.
+
+**Changed**
+- The lifecycle workflow sends ethics to skill 21, data to skill 22 and qualitative analysis to skill 16. Data collection waits for the ethics document when people or animals are involved.
+- Pillow 13 or later on Python 3.11 and later, because of security fixes.
+- `USPTO_API_KEY` is passed to the server.
+
+**Fixed**
+- Citation counts and addresses in RIS files from Scopus and Lens are read.
+
 ## [2.1.0] - 2026-12-30
 
 The number of skills stays at twenty.

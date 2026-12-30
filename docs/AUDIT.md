@@ -1,3 +1,23 @@
+# Audit
+
+The state of version 3.0 is in the [readiness report](V3_READINESS.md) and the [security review](SECURITY_PRIVACY_REVIEW.md). The checks below were made for version 2.1.0 on the first 20 skills. Their tests still run on every push.
+
+## Checks for the skills of version 3.0
+
+| Check | Result |
+|---|---|
+| Moran's I, hot spots and zonal means against PySAL, esda and rasterio | Same values |
+| Map accuracy example of Olofsson and others (2014) | Reproduced: 235,086 ± 68,418 ha, overall accuracy 0.95 |
+| Grid convergence example with a known answer | Reproduced |
+| Sobol indices of the Ishigami function | Close to theory |
+| AUC standard error (DeLong) against a bootstrap | 0.0338 and 0.0344 |
+| Public Scopus export of 255 records on gambling harms | Read in full. This check showed that citation counts in RIS notes were ignored; now 209 records have one |
+| OpenAlex collection for bibliometrics | Real request on GitHub: passed |
+| Starter projects in Python, C, C++ and R | Built, tests passed. Java and MATLAB: tools not available here |
+| Translation checks | Five kinds of planted error found in a German text. Correct German and Hindi texts gave no false alarm |
+| US patent search | **Not run**: it needs a key |
+| Claude's behaviour with the new skills, expert review, real projects | **Not done** |
+
 # Audit of version 2.1.0
 
 Date: 30 December 2026. **This audit was done by the same assistant that built the repository, so it is not independent.** The audit of version 1.0 is in the git history of this file.
