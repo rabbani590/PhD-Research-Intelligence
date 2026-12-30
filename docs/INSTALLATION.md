@@ -48,6 +48,18 @@ The plugin's server starts with the command `python`. If your computer only has 
 | API keys | Higher limits | Environment variables listed in [API documentation](API_DOCUMENTATION.md) |
 | Zotero | Searching your own library | Allow other applications in Zotero's advanced settings |
 
+### Settings
+
+All are optional environment variables. Never write a key into a file of your project.
+
+| Variable | Effect |
+|---|---|
+| `PHDRI_OFFLINE=1` | No request to any service |
+| `PHDRI_ALLOWED_ROOTS` | The server opens files in these folders only |
+| `PHDRI_MAX_FILE_MB` | Largest file that is read. Normal: 100 |
+
+Keys for services are listed in the [API page](API_DOCUMENTATION.md).
+
 ## 4. Check it
 
 1. Type `/` in Claude Code: the 34 skills appear under `phd-research-intelligence`.

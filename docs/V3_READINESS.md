@@ -1,5 +1,7 @@
 # Version 3.0 readiness report
 
+For the present version see the [acceptance report](ACCEPTANCE_REPORT.md). This page stays as it was at the release of 3.0.
+
 30 December 2026. Written by the assistant that built the version, so it is not an independent judgement.
 
 **Verdict: the software part is ready for release. No skill is called Production Ready**, because Claude's behaviour with the skills has not been measured, no subject expert has reviewed them, and nobody has used them on a real doctorate yet.

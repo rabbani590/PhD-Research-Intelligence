@@ -18,6 +18,55 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr r-base-core r-cran-lavaan r-cran-lme4 r-cran-survival
+        run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr r-base-core r-cran-lavaan r-cran-lme4 r-cran-survival r-cran-psych r-cran-bayesfactor r-cran-metafor r-cran-jsonlite
       - run: python -m pip install -r requirements-dev.txt
-      - run: python -m pytest -q -n auto
+      - run: python -m compileall -q scripts integrations
+      - run: python -m pytest -q -n auto -rs
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr
+      - run: python -m pip install -r requirements-dev.txt pytest-cov
+      - run: python -m pytest -q -n auto --cov=scripts/phdri --cov=integrations --cov-report=term --cov-fail-under=80
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ruff bandit pip-audit
+      - run: ruff check scripts integrations tests --select F,E9
+      - run: bandit -q -r scripts integrations --severity-level high
+      - run: pip-audit -r requirements.txt
+  installation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: python -m pip install -r requirements-dev.txt
+      - run: claude plugin validate . --strict
+      - run: python -m pytest -q tests/test_installation.py -rs
+  release-gate:
+    # Green only when every job above passed and the release files agree with each other.
+    needs: [test, coverage, security, installation]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install PyYAML
+      - run: python scripts/release_check.py

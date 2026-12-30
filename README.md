@@ -35,7 +35,7 @@ Ask in your own words. Claude picks the skill.
 | 09 Thesis development | "Do my objectives and conclusions still match?" |
 | 10 Journal publication | "Is this journal genuine?" |
 | 11 Viva preparation | "Examine me on my thesis" or "Challenge my paper in Defence Mode before I submit it" |
-| 12 Supervisor assistant | "Turn these meeting notes into tracked actions" or "Show my project dashboard" |
+| 12 Supervisor assistant | "Prepare a supervisor review of this thesis" or "Turn these meeting notes into tracked actions" |
 | 13 Knowledge graph | "Map how these papers, authors and methods are connected" |
 | 14 Systematic review | "Import these RIS files and set up double screening" |
 | 15 Meta-analysis | "Pool these trials and check for publication bias" |
@@ -65,6 +65,8 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 
 - **Numbers are computed.** 17 statistical tests, 14 advanced models (mixed, survival, SEM, factor, mediation, time series, Bayesian and more) and meta-analysis, with assumption checks, effect sizes and intervals. Matching R code comes with them, and SPSS syntax with the basic tests.
 - **Gaps need evidence.** Each possible research gap shows the papers and pages behind it, contrary findings, its score with the reason for every point, and what would strengthen it. Not finding papers is never treated as proof.
+- **Every claim can be followed to its source.** The evidence record keeps the exact passage, what speaks against it, who confirmed it, and earlier versions. Only a named person can confirm.
+- **Supervisors get a prepared review.** Thirteen areas, points by severity with quotations, and nothing is final before the supervisor decides.
 - **Your work is challenged before others do it.** In Research Defence Mode, four separate AI reviewers question the methodology, evidence, statistics and conclusions. Every challenge must quote your text, and the record keeps your answers. It prepares you for human review and does not replace it.
 - **Nothing goes beyond the evidence.** An impact claim is lowered when evidence is missing, a CV holds only what your record shows, and a patent search never ends in a legal opinion.
 - **Private data stay private.** Before a dataset is shared, the files, the ethics approval and the licence are checked. Homes and sensitive places are masked before a map is published. The tools upload nothing.
@@ -81,7 +83,8 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 |---|---|
 | All tools | Automated tests on every push, on Windows and Linux with Python 3.10 and 3.13: see [Actions](https://github.com/rabbani590/phd-research-intelligence/actions) |
 | Research tasks | 363 executable scenarios with known answers, part of those tests |
-| Statistics and meta-analysis | Compared with R on test data: see [Statistical methods](docs/STATISTICAL_METHODS.md) |
+| Academic work in eight fields | 216 further scenarios, from the choice of a topic to publication: see [Academic validation](docs/ACADEMIC_VALIDATION.md) |
+| Statistics | 17 tests and 12 models gave the results of R on 180 random datasets: see [Statistical methods](docs/STATISTICAL_METHODS.md) |
 | Meta-analysis on real studies | Data of 13 published meta-analyses, 96 analyses, same results as R. The published results of Colditz 1994 (BCG vaccine) and Hackshaw 1997 (passive smoking) were reproduced |
 | Systematic review records | Replay of a published review on forests and poverty (Cheng 2019): 7,360 search records gave 5,612 unique ones; the authors report 5,619 |
 | Research Defence Mode | A made-up study with 14 planted mistakes: the four reviewers found all 14, and all their quotations were in the text |
@@ -91,17 +94,17 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 | Bibliometrics | A public export of 255 Scopus records: growth, countries, citations and networks |
 | Research code | Starter projects in Python, C, C++ and R were built, and their tests passed |
 | Translation checks | Planted errors in numbers, citations, equations, units and terms were found; correct German and Hindi texts passed |
-| Hostile files | Damaged files and equations that try to run code or freeze the computer were refused |
+| Hostile files | More than 2,800 damaged files, packed bombs and equations that try to run code or freeze the computer were refused |
 | Paper reading | 59 published open access articles from many publishers. On the 29 kept aside for the check: title right in 29, DOI in 27, abstract in 23 |
 | Import of search results | 22 real export files from Scopus, Web of Science, PubMed, Embase, Ovid, ProQuest, EndNote and Zotero |
 | Crossref, OpenAlex, PubMed, DataCite, Grants.gov, NIH RePORTER, Zotero | Real requests |
 | Semantic Scholar | Simulated replies |
-| Installation | From this repository into a clean Claude Code |
+| Installation | Into a clean Claude Code on every push: 34 skills and 40 server tools found, each tool called |
 
-Check extracted fields on the cited page before you use them. More: [audit and known limits](docs/AUDIT.md), [version 3 readiness](docs/V3_READINESS.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
+Check extracted fields on the cited page before you use them. More: [acceptance report of version 3.1](docs/ACCEPTANCE_REPORT.md), [testing](docs/TESTING.md), [audit and known limits](docs/AUDIT.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
 
 ## Documentation
 
-[Installation](docs/INSTALLATION.md) · [User guide](docs/USER_GUIDE.md) · [New skills](docs/skills/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Engines](docs/ENGINES.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [API](docs/API_DOCUMENTATION.md) · [Privacy](docs/PRIVACY_POLICY.md) · [Security review](docs/SECURITY_AUDIT.md) · [Research gaps](docs/RESEARCH_GAP_ENGINE.md) · [Systematic reviews](docs/SYSTEMATIC_REVIEW.md) · [Statistical methods](docs/STATISTICAL_METHODS.md) · [Qualitative analysis](docs/QUALITATIVE_ANALYSIS.md) · [Knowledge graph](docs/KNOWLEDGE_GRAPH.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Academic integrity](docs/ACADEMIC_INTEGRITY.md) · [Contributing](docs/CONTRIBUTING.md) · [Release notes](docs/RELEASE_NOTES_3.0.md) · [Changelog](docs/CHANGELOG.md) · [Audit](docs/AUDIT.md) · [Feature matrix](docs/FEATURE_MATRIX.md) · [Roadmap](docs/V2_ROADMAP.md)
+[Installation](docs/INSTALLATION.md) · [For scholars](docs/PHDSCHOLAR_GUIDE.md) · [For supervisors](docs/SUPERVISOR_GUIDE.md) · [User guide](docs/USER_GUIDE.md) · [New skills](docs/skills/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Engines](docs/ENGINES.md) · [Developer guide](docs/DEVELOPER_GUIDE.md) · [API](docs/API_DOCUMENTATION.md) · [Privacy](docs/PRIVACY_POLICY.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Threat model](docs/THREAT_MODEL.md) · [Research gaps](docs/RESEARCH_GAP_ENGINE.md) · [Systematic reviews](docs/SYSTEMATIC_REVIEW.md) · [Statistical methods](docs/STATISTICAL_METHODS.md) · [Qualitative analysis](docs/QUALITATIVE_ANALYSIS.md) · [Knowledge graph](docs/KNOWLEDGE_GRAPH.md) · [Reproducibility](docs/REPRODUCIBILITY.md) · [Academic integrity](docs/ACADEMIC_INTEGRITY.md) · [Contributing](docs/CONTRIBUTING.md) · [Release notes](docs/RELEASE_NOTES_3.1.md) · [Changelog](docs/CHANGELOG.md) · [Audit](docs/AUDIT.md) · [Feature matrix](docs/FEATURE_MATRIX.md) · [Roadmap](docs/V2_ROADMAP.md)
 
 MIT licence.

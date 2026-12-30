@@ -7,7 +7,7 @@ flowchart TB
   S -->|follow| K[core: rules and 11 workflows]
   S -->|adapt to| D[8 discipline packs]
   C -->|starts| A[Reviewer agents]
-  C -->|runs| CLI[phd.py: 41 command groups]
+  C -->|runs| CLI[phd.py: 45 command groups]
   C -->|calls| MCP[MCP server: 40 tools]
   CLI --> L
   MCP --> L
@@ -49,6 +49,8 @@ You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one
 | `scripts/phdri/` | Documents, papers, data, statistics, models, meta-analysis, gaps, reviews, qualitative records, graph, reproducibility, grants, laboratory, presentations, citations, figures, thesis, journals, projects, dashboard, encryption, workflows, reports, ethics, data management, surveys, peer review, patents, software, simulation, bibliometrics, maps, model evaluation, careers, impact, conferences, translation | Uses the network only through `integrations/` |
 | `integrations/` | Service clients, MCP server, R and Jupyter bridges | Always optional |
 | `schemas/` | JSON Schemas for every input and stored file | Checked before use |
+| `validation/` | Academic scenarios, reference values from R, behaviour cases | All material is made up |
+| `pilot/` | Forms, guides and sample files for real users | No result without a person |
 | `tests/`, `evals/` | Code tests and benchmarks; behaviour cases for Claude | |
 
 ## Research records
@@ -61,6 +63,9 @@ You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one
 | `qualitative.json` | `qual` | Log of codes, merges and reviews |
 | `.phd-research/repro.json` | `repro` | Dataset versions, runs, repeat checks |
 | `.phd-research/ethics.json` | `ethics` | Committee decisions with the hashes of letter and protocol |
+| `evidence.json` | `evidence` | Every version of a claim, with the reason and the person |
+| `supervision.json` | `supervision` | Readings, rounds and decisions of the supervisor |
+| `quality.json` | `quality` | Findings of the program and ratings, apart |
 | `.phd-research/lab.jsonl` | `lab` | Append-only, in a hash chain |
 
 `dashboard` reads these files and stores nothing itself. A hash chain shows that a file was edited outside the tool. It does not prove who made an entry.
@@ -68,6 +73,7 @@ You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one
 ## Decisions
 
 - **Scripts run only from the command line.** `repro run` and `repro check` execute the researcher's own scripts, so they are not offered as server tools.
+- **A program never confirms.** `evidence judge`, `supervision decide` and `supervision conclude` need the name of a person and refuse the names of assistants. They exist only on the command line. A name can still be typed by anybody: it is a record and not a signature.
 - **Links between skills are data.** One skill writes a file that the next one reads, in a format with a schema. No skill keeps a private copy of a method of another skill.
 - **The server never replaces a file (tools of version 3).** These tools write only where the user asked, and refuse a name that exists.
 - **Two doors, one library.** The MCP server and command line call the same functions, so results cannot differ. If the server is not running, skills use the command line; if Python is missing, they use the manual steps.

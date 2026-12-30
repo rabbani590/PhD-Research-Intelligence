@@ -1,5 +1,36 @@
 # Changelog
 
+## [3.1.0] - 2026-12-30
+
+No new skill. All commands, server tools and project files of version 3.0 keep working.
+
+**Added**
+- `phd.py evidence`: evidence record, used by 13 skills through `core/evidence-record.md`.
+- `phd.py supervision`: Supervisor Review Mode in skill 12.
+- `phd.py quality`: evaluation of an output on eight dimensions, in skill 24.
+- `phd.py pilot` and the folder `pilot/`: forms, guides, sample files and feedback report.
+- Server tools `trace_research_evidence`, `prepare_supervisor_review`, `evaluate_research_output` (40 in total). None of them can confirm or decide.
+- 216 academic scenarios with R reference values in `validation/`.
+- `scripts/behaviour_benchmark.py` with 277 cases, and 4 more evals (56).
+- `scripts/r_comparison.py`: tests and models against R on random datasets.
+- `scripts/release_check.py` and GitHub jobs for coverage, security, installation and a release gate.
+- Correction notices, expressions of concern and journal names in reference checks. `stats reported` recalculates Kruskal-Wallis.
+- Rank tests name the method of their p-value.
+- Pages: testing, academic validation, guides for supervisors and scholars, security audit, threat model, security test report, privacy policy.
+
+**Fixed**
+- Mixed models: wrong values or refusal when the first optimiser stopped at a variance of zero. Standard errors now as in lme4.
+- Bayesian t-test: interval cut off for very large effects, and endless run for extreme values.
+- Predictors in very large or small units were refused in regression, logistic, Cox and moderation models.
+- Exact p for Spearman below 10 cases; Mann-Whitney and Wilcoxon as in R; equal differences with decimals are ties.
+- Endless values, constant outcomes and perfect fits give a clear error and no empty result.
+- Sample size for a correlation, now as in R's pwr.
+- Size and unpacking limits for datasets, JSON and YAML; limits for huge PDF pages, growing YAML and nested JSON; R and other programs no longer receive API keys.
+- `stats reported` was missing in `core/using-the-tools.md`.
+
+**Changed**
+- `docs/PRIVACY.md` is now `PRIVACY_POLICY.md`, and `docs/SECURITY_PRIVACY_REVIEW.md` is `SECURITY_AUDIT.md`.
+
 ## [3.0.0] - 2026-12-30
 
 All commands, server tools and project files of version 2 keep working.

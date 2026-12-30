@@ -1,6 +1,6 @@
 # Feature matrix
 
-State of version 3.0.0, 30 December 2026. "Tested" means automated tests with known answers. The [audit](AUDIT.md) describes the other checks and their limits.
+State of version 3.1.0, 30 December 2026. "Tested" means automated tests with known answers. The [audit](AUDIT.md) describes the other checks and their limits.
 
 ## Skills and engines
 

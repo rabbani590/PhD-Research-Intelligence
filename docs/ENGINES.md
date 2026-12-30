@@ -4,8 +4,8 @@ Ten parts of the library serve all skills. They exist once in `scripts/phdri/`, 
 
 | Engine | Code | Used by |
 |---|---|---|
-| 1 Evidence verification | `citations.py`, `sources.py`, quotation checks in `gapengine.py`, `qualitative.py`, `defence.py` | 01, 02, 03, 07, 10, 11, 16, 24, 31, 32, 33 |
-| 2 Research claim ledger | `integrity.py`, `report.py` | 06, 09, 10, 12, 32 |
+| 1 Evidence verification | `citations.py`, `sources.py`, quotation checks in `gapengine.py`, `qualitative.py`, `defence.py` | 01, 02, 03, 07, 10, 11, 12, 16, 24, 31, 32, 33 |
+| 2 Research claim ledger and evidence record | `integrity.py`, `report.py`, `evidence.py` | 01 to 07, 09, 10, 11, 12, 14, 16, 24, 32 |
 | 3 Knowledge graph | `kgraph.py` | 02, 13, 25, 28 |
 | 4 Workflow orchestrator | `workflow.py`, `core/workflows/` | all |
 | 5 Provenance | `repro.py`, `datasets.provenance` | 05, 17, 19, 22, 26, 29, 30 |
@@ -28,6 +28,15 @@ Ten parts of the library serve all skills. They exist once in `scripts/phdri/`, 
 - **Output:** claims without a source, wording that goes beyond the evidence, and reports in which every number leads to a claim.
 - **Errors:** `invalid_input`; a report with a number that is in no claim is refused.
 - **Tests:** `test_integrity.py`, `test_cli.py`.
+
+### Evidence record
+
+- **Input:** `schemas/evidence-input.schema.json`: sources, and claims with page and exact words. A claim ledger can be read in, and written for `report build`.
+- **Output:** for each claim a label (directly supported, interpretation, hypothesis of the model, unverified, contradicted), its passages, contrary evidence, who confirmed it and its history; sentences of a draft without a claim.
+- **Errors:** `invalid_input`, `person_needed` when an assistant is named as the reader, `reason_required`.
+- **Tests:** `test_evidence.py`, academic scenarios.
+
+`supervision.py` and `quality.py` build on engines 1, 2, 6, 7 and 8 and add no method of their own.
 
 ## 3 Knowledge graph
 
@@ -63,7 +72,7 @@ Ten parts of the library serve all skills. They exist once in `scripts/phdri/`, 
 - **Input:** a dataset, a named test or model and its columns; or a manuscript with numbers.
 - **Output:** the result with assumptions, effect size, interval and R code; recalculated p-values of a manuscript.
 - **Errors:** `invalid_input`, `missing_dependency`, with the accepted column names.
-- **Tests:** `test_stats.py`, `test_models.py`, `test_meta.py`, comparison with R in `tests/data/reference.R`.
+- **Tests:** `test_stats.py`, `test_models.py`, `test_meta.py`, `test_r_comparison.py`; comparison with R in `tests/data/reference.R` and `scripts/r_comparison.py`.
 
 ## 8 Academic integrity
 
