@@ -340,6 +340,8 @@ def linear_regression(df, outcome, predictors, alpha=.05, robust=False):
     from statsmodels.stats.diagnostic import het_breuschpagan
     from statsmodels.stats.stattools import durbin_watson
 
+    if not predictors:
+        raise PhdriError("invalid_input", "Give at least one predictor.")
     d = _cols(df, outcome, *predictors)
     _numeric(d, outcome)
     r, f, label = _design(d, outcome, predictors)
@@ -473,8 +475,8 @@ def _power_extra(design, effect, alpha, power, x) -> dict:
     need_ = {"regression": ("tested", "predictors"), "chi_square": ("df",), "two_proportions": ("p1", "p2"), "survival": ("hazard_ratio", "event_rate"), "cluster": ("cluster_size", "icc")}[design]
     if set(x) - set(need_) or any(k not in x for k in need_):
         raise PhdriError("effect_required", f"'{design}' needs {', '.join(need_)}.", f"Settings: {EXTRA_POWER[design]}. Take them from a cited study or the smallest effect that matters.")
-    if any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in x.values()):
-        raise PhdriError("invalid_input", "Every setting must be a number.")
+    if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or abs(v) > 1e9 for v in x.values()):
+        raise PhdriError("invalid_input", "Every setting must be an ordinary number.")
     if design in ("regression", "chi_square", "cluster") and not effect:
         raise PhdriError("effect_required", "An expected effect size is needed.", "Take it from a meta-analysis, the smallest effect of practical interest, or a cited study. Do not guess.")
     bad = lambda msg: PhdriError("invalid_input", msg)
@@ -529,6 +531,8 @@ def power(design: str, effect: float | None = None, alpha: float = .05, power: f
     pw = need("statsmodels.stats.power", "statsmodels")
     if not 0 < alpha < 1 or not 0 < power < 1:
         raise PhdriError("invalid_input", "alpha and power must be between 0 and 1.")
+    if effect is not None and not math.isfinite(effect):
+        raise PhdriError("invalid_input", "The effect size must be an ordinary number.")
     if design == "survey_proportion":
         if not margin or not 0 < margin < 1 or not 0 < proportion < 1:
             raise PhdriError("invalid_input", "survey_proportion needs a margin between 0 and 1, for example 0.05.")

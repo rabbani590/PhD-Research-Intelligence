@@ -233,7 +233,9 @@ def test_r_agrees_with_python(csv):
 
 
 TOOLS = {"search_academic_papers", "get_paper_metadata", "verify_doi", "extract_research_paper", "compare_research_papers", "generate_literature_matrix", "analyse_research_dataset",
-         "run_statistical_test", "generate_research_report", "check_thesis_consistency", "manage_research_milestones"}
+         "run_statistical_test", "generate_research_report", "check_thesis_consistency", "manage_research_milestones",
+         "run_advanced_model", "run_meta_analysis", "analyse_research_gaps", "read_systematic_review", "read_qualitative_project", "explore_knowledge_graph", "check_grant_application",
+         "verify_research_files", "project_dashboard"}
 
 
 def test_mcp_handshake_over_stdio(csv):
@@ -254,6 +256,46 @@ def test_mcp_handshake_over_stdio(csv):
     assert {t.name for t in tools} == TOOLS and all(len(t.description) > 60 for t in tools)
     assert good["ok"] and good["result"]["test"] == "Welch t-test"
     assert bad["error"]["code"] == "file_not_found" and off["error"]["code"] == "offline"
+
+
+def test_mcp_version_2_tools(tmp_path):
+    """Called as plain functions; the handshake test covers the protocol."""
+    pytest.importorskip("mcp")
+    from integrations import mcp_server as M
+    from phdri import kgraph, qualitative, sysreview
+
+    data = ROOT / "tests" / "data"
+    ok = lambda r: r["result"] if r["ok"] else pytest.fail(str(r["error"]))
+    code = lambda r: r["error"]["code"]
+    r = ok(M.run_advanced_model("cox", {"time": "time", "event": "event", "predictors": ["x"]}, str(data / "synthetic.csv")))
+    assert "coxph" in r["r_code"]
+    assert ok(M.run_meta_analysis("RR", str(data / "bcg.csv")))["k"] == 13
+    ev = {"question": "remote work", "search_log": [{"database": "Scopus", "query": "a", "date": "2026-05-01", "hits": 3}],
+          "studies": [{"id": i, "title": i, "year": 2020, "checked_by": "R", "method": ["survey"], "population": ["nurses"], "limitations": [], "findings": []} for i in ("S1", "S2")]}
+    assert "gaps" in ok(M.analyse_research_gaps(ev))
+    proj = tmp_path / "p"
+    proj.mkdir()
+    ok(M.manage_research_milestones(str(proj), "student", "init", {"title": "T"}))
+    q = ok(M.manage_research_milestones(str(proj), "student", "add", {"type": "question", "data": {"text": "Why?"}}))["id"]
+    assert code(M.manage_research_milestones(str(proj), "student", "update", {"id": q, "data": {"text": "How?"}})) == "reason_required"
+    assert ok(M.manage_research_milestones(str(proj), "student", "history", {"id": q}))["changes"] == []
+    d = ok(M.project_dashboard(str(proj), "student", output_path=str(tmp_path / "d.html")))
+    assert d["questions"]["recorded"] == 1 and d["chapters"] is None and (tmp_path / "d.html").exists()
+    sysreview.init(proj, {"title": "R", "question": "Does shade help?", "reviewers": ["Ann", "Bo"], "criteria": [{"id": "I1", "kind": "include", "text": "people"}, {"id": "E1", "kind": "exclude", "text": "animals"}]})
+    for v in ("status", "conflicts", "prisma", "extraction_differences", "history"):
+        ok(M.read_systematic_review(str(proj), v))
+    qualitative.init(proj, "Interviews")
+    ok(M.read_qualitative_project(str(proj)))
+    for v in ("codebook", "trace", "saturation"):
+        r = M.read_qualitative_project(str(proj), v)
+        assert r["ok"] or code(r) == "no_data"
+    (tmp_path / "r.json").write_text(json.dumps([{"id": "a", "title": "Shade and heat", "authors": ["Rao, A"], "year": 2020, "topics": ["heat"]}, {"id": "b", "title": "Water and heat", "authors": ["Rao, A"], "year": 2021, "topics": ["heat"]}]))
+    kgraph.build([str(tmp_path / "r.json")], str(tmp_path / "g.json"))
+    for v in ("summary", "collaboration", "communities", "central", "themes", "contradictions"):
+        ok(M.explore_knowledge_graph(str(tmp_path / "g.json"), v))
+    assert code(M.explore_knowledge_graph(str(tmp_path / "g.json"), "related")) == "no_citations"
+    assert code(M.explore_knowledge_graph(str(tmp_path / "g.json"), "path", "a")) == "invalid_input"
+    assert code(M.check_grant_application("budget", {})) != "internal_error" and code(M.verify_research_files(str(proj))) != "internal_error"
 
 
 def test_mcp_file_tools(tmp_path, make_pdf):

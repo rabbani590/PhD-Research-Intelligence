@@ -219,6 +219,8 @@ def build(files: list, out=None) -> dict:
     for r, i in todo:
         b.relate(r, i)
     for v in rels:
+        if not isinstance(v, dict):
+            raise PhdriError("invalid_input", "Every relation must be an object with from, type and to.")
         if v.get("type") not in ("supports", "contradicts", "cites"):
             raise PhdriError("invalid_input", f"Unknown relation type '{v.get('type')}'.", "Use supports, contradicts or cites, with from and to.")
         b.link(None, v["type"], v)
@@ -422,6 +424,8 @@ def themes(g, dimension="topic", window=3, least=5) -> dict:
     """Papers per year for each topic, method or dataset, as a share of that year's papers."""
     if dimension not in ("topic", "method", "dataset"):
         raise PhdriError("invalid_input", "Themes are followed by topic, method or dataset.")
+    if window < 1:
+        raise PhdriError("invalid_input", "The window must be 1 year or more.")
     by = {n["id"]: n for n in g["nodes"]}
     total = Counter(n["year"] for n in g["nodes"] if n["type"] == "paper" and n.get("year"))
     if not total:

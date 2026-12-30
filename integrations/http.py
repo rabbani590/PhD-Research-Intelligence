@@ -176,5 +176,6 @@ def paper(source: str, **kw) -> dict:
     base = {"id": None, "type": "article", "title": None, "authors": [], "year": None, "container": None, "volume": None, "issue": None, "pages": None,
             "publisher": None, "doi": None, "url": None, "abstract": None, "cited_by": None, "open_access_url": None, "retracted": None, "source": source}
     unknown = set(kw) - set(base)
-    assert not unknown, unknown
+    if unknown:
+        raise ValueError(f"unknown fields: {unknown}")
     return base | kw

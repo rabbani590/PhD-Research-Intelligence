@@ -13,9 +13,11 @@ from .common import PhdriError, check_path, clean, now, read_json, validate, wri
 
 STUDENT, SUPERVISOR = "student", "supervisor"
 MILESTONE = ("planned", "in_progress", "submitted", "approved", "revisions_requested")
-ADD = {STUDENT: {"milestone", "action", "note", "document", "meeting", "decision"}, SUPERVISOR: {"feedback", "meeting", "action"}}
-DEFAULTS = {"milestone": {"status": "planned"}, "action": {"status": "open"}, "feedback": {"status": "open"}, "note": {"visibility": "private"}}
-FIXED = {"id", "type", "created", "created_by"}
+VERSIONED = {"question", "method", "dataset", "chapter", "publication", "conclusion", "decision", "milestone"}  # earlier wording is kept
+ISSUES = ("false_citation", "unsupported_claim", "calculation_error", "failed_workflow", "other")
+ADD = {STUDENT: {"milestone", "action", "note", "document", "meeting", "decision", "question", "method", "dataset", "chapter", "publication", "conclusion", "issue"}, SUPERVISOR: {"feedback", "meeting", "action", "issue"}}
+DEFAULTS = {"question": {"status": "open"}, "method": {"status": "proposed"}, "dataset": {"status": "planned"}, "chapter": {"status": "not_started"}, "publication": {"status": "planned"}, "conclusion": {"status": "draft"}, "issue": {"status": "open"}, "milestone": {"status": "planned"}, "action": {"status": "open"}, "feedback": {"status": "open"}, "note": {"visibility": "private"}}
+FIXED = {"id", "type", "created", "created_by", "history", "updated"}
 
 
 def _role(role):
@@ -100,6 +102,8 @@ def add(folder, role, type, data) -> dict:
     if set(data) & FIXED:
         raise PhdriError("invalid_input", f"These fields are set automatically: {sorted(set(data) & FIXED)}")
     data = _privacy(data, type)
+    if type == "issue" and data.get("category") not in ISSUES:
+        raise PhdriError("invalid_input", "An issue needs a category.", "Use: " + ", ".join(ISSUES))
     if type == "milestone" and data.get("status") in ("approved", "revisions_requested"):
         _deny("A student cannot approve a milestone.", "Set it to submitted and ask the supervisor.")
     _date(data)
@@ -141,10 +145,41 @@ def update(folder, role, id, data) -> dict:
                 raise PhdriError("invalid_state", f"The milestone is '{item['status']}'; only a submitted milestone can be reviewed.")
         elif item["created_by"] != SUPERVISOR:
             _deny(f"A supervisor cannot edit the student's {kind}.", "Add feedback instead.")
+    why = data.pop("why", None) if kind in VERSIONED else None
     _date(data)
+    changed = {k: [item.get(k), v] for k, v in data.items() if item.get(k) != v}
+    if kind in ("question", "method", "conclusion") and "text" in changed and not why:
+        raise PhdriError("reason_required", f"Changing the wording of a {kind} needs a reason.", "Add \"why\" to the data. The earlier wording is kept in the history.")
+    if kind in VERSIONED and changed:
+        item.setdefault("history", []).append({"at": now(), "role": role, "changes": changed, **({"why": str(why)} if why else {})})
     item.update(data)
+    if kind != "note":
+        item["updated"] = now()
     _save(folder, p, role, f"update {kind}", id, data)
     return item
+
+
+def history(folder, role, id=None) -> dict:
+    """Earlier wording and status of questions, methods, datasets, chapters and conclusions."""
+    items = [i for i in _view(_load(folder), _role(role)) if id in (None, i["id"])]
+    if id and not items:
+        raise PhdriError("not_found", f"No item '{id}' is visible to the {role}.")
+    rows = [{"id": i["id"], "type": i["type"], "title": i.get("title") or i.get("text"), **h} for i in items for h in i.get("history", [])]
+    return {"changes": sorted(rows, key=lambda r: r["at"]), "note": "Notes are left out on purpose, so that private text cannot return through its history. Changes made before version 2 have no old values."}
+
+
+def share(folder, role, out) -> dict:
+    """An encrypted copy of what the supervisor may see. Private notes are not in it at all."""
+    if _role(role) != STUDENT:
+        _deny("Only the student can share the record.")
+    from . import secure
+
+    data = _load(folder)
+    seen = _view(data, SUPERVISOR)
+    body = {"title": data["title"], "discipline": data.get("discipline"), "approach": data.get("approach"), "created": data["created"], "shared": now(), "items": seen}
+    dst = secure.new_file(out)
+    secure.write_encrypted(dst, json.dumps(clean(body), indent=2, ensure_ascii=False).encode("utf-8"), "supervisor-view.json")
+    return {"file": str(dst), "items": len(seen), "left_out": len(data["items"]) - len(seen), "note": "Send the passphrase by another route than the file. The supervisor opens it with: secure decrypt."}
 
 
 def report(folder, role, today=None) -> dict:
@@ -191,7 +226,7 @@ def erase(folder, role, confirm) -> dict:
 
 def manage(folder, role, action, **kw) -> dict:
     """Single entry point used by the MCP server."""
-    fns = {"init": lambda: init(folder, **kw), "show": lambda: show(folder, role), "report": lambda: report(folder, role), "add": lambda: add(folder, role, **kw),
+    fns = {"init": lambda: init(folder, **kw), "show": lambda: show(folder, role), "report": lambda: report(folder, role), "history": lambda: history(folder, role, **kw), "add": lambda: add(folder, role, **kw),
            "update": lambda: update(folder, role, **kw), "export": lambda: export(folder, role, **kw), "erase": lambda: erase(folder, role, **kw)}
     if action not in fns:
         raise PhdriError("invalid_input", f"Unknown action '{action}'.", "Use: " + ", ".join(fns))

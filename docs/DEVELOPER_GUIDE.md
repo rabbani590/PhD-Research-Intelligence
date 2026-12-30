@@ -10,6 +10,8 @@ python -m pytest -n auto
 claude --plugin-dir .
 ```
 
+Run the tests on Python 3.10 before a push. It is the oldest supported version, and it refuses some f-strings that newer versions accept.
+
 Tests that need Tesseract or R are skipped when those are absent.
 
 ## Checks

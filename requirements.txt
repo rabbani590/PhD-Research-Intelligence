@@ -17,6 +17,8 @@ jsonschema>=4.20
 # Online lookups (optional)
 requests>=2.31
 defusedxml>=0.7.1
+# Encryption (optional)
+cryptography>=42
 # MCP server (optional)
 mcp>=2,<3
 # OCR (optional; also needs the Tesseract program)

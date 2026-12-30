@@ -22,14 +22,25 @@ class Parser(argparse.ArgumentParser):
         raise PhdriError("usage", message, f"Run: {self.prog} --help")
 
 
+def no_constant(word):
+    raise ValueError(f"{word} is not a JSON number")
+
+
 def js(text, name):
     """JSON given inline, or as @file."""
     if text.startswith("@"):
         return read_json(text[1:])
     try:
-        return json.loads(text)
-    except json.JSONDecodeError as exc:
+        return json.loads(text, parse_constant=no_constant)
+    except ValueError as exc:
         raise PhdriError("bad_json", f"{name} is not valid JSON: {exc}", "On Windows, put the JSON in a file and pass @file.json.") from exc
+
+
+def obj(path):
+    data = read_json(path)
+    if not isinstance(data, dict):
+        raise PhdriError("invalid_input", "Expected a JSON object in curly brackets.", "See core/using-the-tools.md for the shape of each input file.")
+    return data
 
 
 def records(path):
@@ -38,6 +49,8 @@ def records(path):
         data = data.get("records") or data.get("results") or data.get("unique")
     if not isinstance(data, list):
         raise PhdriError("invalid_input", "Expected a JSON list, or an object with 'records'.")
+    if any(not isinstance(r, dict) for r in data):
+        raise PhdriError("invalid_input", "Every record must be a JSON object.")
     return data
 
 
@@ -165,7 +178,7 @@ def build_parser() -> Parser:
     cmd(g, "compare", "Compare papers", paper_compare, A("files", nargs="+"), A("--matrix"))
 
     g = group("lit", "Literature review")
-    L = lambda fn, load=read_json: (lambda a: call("phdri.litreview", fn)(load(a.file)))
+    L = lambda fn, load=obj: (lambda a: call("phdri.litreview", fn)(load(a.file)))
     cmd(g, "strategy", "Build search strings", L("search_strategy"), A("file"))
     cmd(g, "dedupe", "Remove duplicate records", lit_dedupe, A("file"), A("--out"))
     cmd(g, "prisma", "Check flow counts", L("prisma"), A("file"))
@@ -211,7 +224,7 @@ def build_parser() -> Parser:
 
     g = group("journal", "Journals")
     cmd(g, "match", "Compare an abstract with journal scopes", lambda a: call("phdri.journals", "match")(call("phdri.documents", "full_text")(call("phdri.documents", "load")(a.abstract)), read_json(a.journals)), A("--abstract", required=True), A("--journals", required=True))
-    cmd(g, "assess", "Assess recorded evidence about a journal", lambda a: call("phdri.journals", "assess")(read_json(a.file)), A("file"))
+    cmd(g, "assess", "Assess recorded evidence about a journal", lambda a: call("phdri.journals", "assess")(obj(a.file)), A("file"))
 
     g = group("project", "Project memory")
     P = lambda fn: (lambda a: fn(__import__("phdri.project", fromlist=["x"]), a))
@@ -220,6 +233,8 @@ def build_parser() -> Parser:
     cmd(g, "report", "Progress report", P(lambda m, a: m.report(a.dir, a.role)), A("dir"), role)
     cmd(g, "add", "Add an item", P(lambda m, a: m.add(a.dir, a.role, a.type, js(a.data, "--data"))), A("dir"), role, A("--type", required=True), A("--data", required=True))
     cmd(g, "update", "Change an item", P(lambda m, a: m.update(a.dir, a.role, a.id, js(a.data, "--data"))), A("dir"), role, A("--id", required=True), A("--data", required=True))
+    cmd(g, "history", "Show earlier versions of questions, methods and other items", P(lambda m, a: m.history(a.dir, a.role, a.id)), A("dir"), role, A("--id"))
+    cmd(g, "share", "Write an encrypted copy of the supervisor's view", P(lambda m, a: m.share(a.dir, a.role, a.out)), A("dir"), role, A("--out", required=True))
     cmd(g, "export", "Export everything", P(lambda m, a: m.export(a.dir, a.role, a.out)), A("dir"), role, A("--out", required=True))
     cmd(g, "erase", "Erase the record", P(lambda m, a: m.erase(a.dir, a.role, a.confirm)), A("dir"), role, A("--confirm", required=True, metavar="TITLE"))
 
@@ -259,6 +274,10 @@ def main(argv=None) -> int:
         out, code = {"ok": False, "error": exc.as_dict()}, 1
     except (OSError, MemoryError) as exc:
         out, code = {"ok": False, "error": {"code": "system_error", "message": f"{type(exc).__name__}: {exc}", "hint": "Check the disk, permissions and file size."}}, 1
+    except (TypeError, KeyError, AttributeError, IndexError, ValueError, ArithmeticError) as exc:  # nearly always a value of the wrong kind in the input
+        if os.environ.get("PHDRI_DEBUG"):
+            raise
+        out, code = {"ok": False, "error": {"code": "unexpected_input", "message": f"The input could not be used ({type(exc).__name__}: {str(exc)[:200]}).", "hint": "Compare the input with its documented shape in core/using-the-tools.md and schemas/. If it fits, this is a bug: set PHDRI_DEBUG=1 to see the full trace."}}, 1
     except Exception as exc:
         if os.environ.get("PHDRI_DEBUG"):
             raise

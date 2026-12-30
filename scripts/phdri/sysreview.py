@@ -176,7 +176,10 @@ class State:
 
 def _open(folder):
     ev = _read(folder)
-    return ev, State(ev)
+    try:
+        return ev, State(ev)
+    except (KeyError, TypeError, AttributeError, IndexError, ValueError) as exc:
+        raise PhdriError("record_damaged", "The review file is damaged: an entry is incomplete or refers to something that is not there.", "Restore review.json from a backup. Nothing was changed.") from exc
 
 
 def _record(s: State, rid: str) -> str:

@@ -40,12 +40,13 @@ def _lines(folder) -> list[bytes]:
 
 def verify(folder, head: str | None = None) -> dict:
     """Recompute every hash. With an earlier head hash, also show that nothing was cut from the end."""
-    problems, prev, hashes = [], "", []
+    problems, prev, hashes, n = [], "", [], 0
     for n, raw in enumerate(_lines(folder), 1):
         try:
             e = json.loads(raw.decode("utf-8"))
-            assert isinstance(e, dict)
-        except (ValueError, AssertionError):
+            if not isinstance(e, dict):
+                raise ValueError("not an object")
+        except ValueError:
             problems.append({"line": n, "problem": "not readable"})
             prev = None
             continue
@@ -57,6 +58,8 @@ def verify(folder, head: str | None = None) -> dict:
             problems.append({"line": n, "id": e.get("id"), "problem": "does not follow from the line before it"})
         prev = e.get("hash")
         hashes.append(prev)
+    if not n:
+        problems.append({"line": None, "problem": "the record is empty, although a started record always has a first line"})
     if head and head not in hashes:
         problems.append({"line": None, "problem": "the earlier head hash is not in the record; lines were removed or rewritten since it was noted"})
     return {"intact": not problems, "lines": n, "head": prev, "problems": problems,

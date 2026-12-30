@@ -71,7 +71,10 @@ def _state(folder):
     p = check_path(Path(folder) / ".phd-research" / "workflow.json", must_exist=False)
     if not p.exists():
         raise PhdriError("no_workflow", f"No workflow is saved in '{folder}'.", "Run: phd.py workflow plan ID --discipline D --approach A --save DIR")
-    return p, read_json(p)
+    st = read_json(p)
+    if not isinstance(st, dict) or not isinstance(st.get("plan"), dict) or not isinstance(st["plan"].get("steps"), list) or not isinstance(st.get("completed"), dict):
+        raise PhdriError("invalid_input", "The saved workflow file is damaged.", "Restore a backup copy, or save the plan again.")
+    return p, st
 
 
 def status(folder) -> dict:

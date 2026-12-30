@@ -241,7 +241,7 @@ def _execute(folder, argv, seed, timeout) -> dict:
         env |= {"PHDRI_SEED": str(seed), "PYTHONHASHSEED": str(seed % 4294967296)}
     t = time.monotonic()
     try:  # a list of arguments and no shell: nothing in a file name can become a command
-        r = subprocess.run([exe, *argv[1:]], cwd=_base(folder), env=env, capture_output=True, timeout=timeout)
+        r = subprocess.run([exe, *argv[1:]], cwd=_base(folder), env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout)
         code, out, err, state = r.returncode, r.stdout, r.stderr, "succeeded" if r.returncode == 0 else "failed"
     except subprocess.TimeoutExpired as exc:
         code, out, err, state = None, exc.stdout or b"", exc.stderr or b"", "timed_out"

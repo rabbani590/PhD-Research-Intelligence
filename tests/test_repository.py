@@ -27,8 +27,7 @@ def front(p):
 
 
 def test_all_twenty_skills():
-    names = [s.name for s in SKILLS]
-    assert names[:12] == NAMES[:12] and set(names) <= set(NAMES)  # tightened when version 2 is complete
+    assert [s.name for s in SKILLS] == NAMES
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=lambda s: s.name)
