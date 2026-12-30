@@ -1,0 +1,16 @@
+{
+  "conferences": [
+    {
+      "name": "Example Conference 2027",
+      "organiser": "Example Society",
+      "place": "Example City",
+      "format": "hybrid",
+      "scope": "Copy the topics from the official call for papers here, at least one full sentence.",
+      "source": "https://www.example.org/conference-2027",
+      "checked_on": "2027-01-10",
+      "timezone": "Anywhere on Earth (UTC-12)",
+      "dates": {"abstract": "2027-03-01", "notification": "2027-05-01", "registration": "2027-06-01", "start": "2027-07-05", "end": "2027-07-08"},
+      "checks": [{"id": "organiser_identified", "answer": "unknown"}]
+    }
+  ]
+}

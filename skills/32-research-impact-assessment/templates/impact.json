@@ -1,0 +1,19 @@
+{
+  "title": "Name of the project",
+  "period": "2022 to 2026",
+  "research": [{"id": "R1", "text": "Finding or output behind the effect"}],
+  "effects": [
+    {
+      "id": "I1",
+      "text": "Two irrigation districts changed their schedule",
+      "area": "industry",
+      "beneficiaries": "Farmers in two districts",
+      "from_research": ["R1"],
+      "claimed_as": "expected",
+      "other_causes": "A drought year; new water prices",
+      "next_step": "Ask the districts for their records of last year",
+      "evidence": []
+    }
+  ],
+  "indicators": []
+}

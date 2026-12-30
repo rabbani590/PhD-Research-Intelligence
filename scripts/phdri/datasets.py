@@ -75,7 +75,7 @@ def _sql_table(pd, p, ext, table):
                 con.executescript(text)
             except sqlite3.Error as exc:
                 raise PhdriError("corrupt_file", f"The SQL dump could not be read: {str(exc)[:160]}", "Only CREATE TABLE and INSERT statements in standard SQL are read. Export the table as CSV if this fails.") from exc
-            con.set_authorizer(None)
+            con.set_authorizer(lambda *_: sqlite3.SQLITE_OK)  # None does not switch it off before Python 3.11
         names = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT LIKE 'sqlite_%'")]
         if not names:
             raise PhdriError("empty_file", "The database has no tables.")

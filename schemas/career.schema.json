@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Academic record of one person",
+  "description": "Facts only. 'evidence' says where a fact can be checked: link, letter, certificate or registry.",
+  "type": "object",
+  "required": ["person"],
+  "additionalProperties": false,
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "date": {"type": "string", "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$"},
+    "entry": {"type": "object", "required": ["title"], "additionalProperties": false, "properties": {
+      "id": {"type": "string"}, "title": {"$ref": "#/$defs/text"}, "place": {"type": "string"}, "start": {"$ref": "#/$defs/date"}, "end": {"anyOf": [{"$ref": "#/$defs/date"}, {"const": "present"}]}, "date": {"$ref": "#/$defs/date"},
+      "role": {"type": "string"}, "detail": {"type": "string"}, "amount": {"type": "string"}, "status": {"type": "string"}, "evidence": {"type": "string"}, "tags": {"type": "array", "items": {"type": "string"}}}}
+  },
+  "properties": {
+    "person": {"type": "object", "required": ["family"], "additionalProperties": false, "properties": {"family": {"$ref": "#/$defs/text"}, "given": {"type": "string"}, "former_names": {"type": "array", "items": {"type": "string"}}, "email": {"type": "string"}, "orcid": {"type": "string"}, "links": {"type": "array", "items": {"type": "string"}}, "position": {"type": "string"}, "summary": {"type": "string"}}},
+    "education": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "positions": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "funding": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "awards": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+    "teaching": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "supervision": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "talks": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "service": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+    "outputs": {"type": "array", "description": "Datasets, software, patents, exhibitions, policy papers", "items": {"$ref": "#/$defs/entry"}}, "skills": {"type": "array", "items": {"$ref": "#/$defs/entry"}}, "breaks": {"type": "array", "description": "Only what the person wants to state", "items": {"$ref": "#/$defs/entry"}},
+    "languages": {"type": "array", "items": {"type": "string"}}, "referees": {"type": "array", "items": {"type": "object", "required": ["name"], "additionalProperties": false, "properties": {"name": {"$ref": "#/$defs/text"}, "contact": {"type": "string"}, "agreed_on": {"$ref": "#/$defs/date"}}}},
+    "publications": {"type": "array", "items": {"type": "object", "required": ["title", "status"], "additionalProperties": false, "properties": {
+      "id": {"type": "string"}, "title": {"$ref": "#/$defs/text"}, "status": {"enum": ["published", "accepted", "under review", "preprint", "in preparation"]}, "type": {"enum": ["article", "book", "chapter", "conference", "thesis", "webpage"]},
+      "authors": {"type": "array", "items": {"type": "object", "required": ["family"], "additionalProperties": false, "properties": {"family": {"$ref": "#/$defs/text"}, "given": {"type": "string"}}}}, "year": {"type": ["integer", "null"]}, "container": {"type": "string"},
+      "volume": {"type": "string"}, "issue": {"type": "string"}, "pages": {"type": "string"}, "publisher": {"type": "string"}, "doi": {"type": "string"}, "url": {"type": "string"}, "contribution": {"type": "string"}, "peer_reviewed": {"type": "boolean"}, "evidence": {"type": "string"}}}}
+  }
+}

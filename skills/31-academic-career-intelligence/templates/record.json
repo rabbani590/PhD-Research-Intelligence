@@ -1,0 +1,21 @@
+{
+  "person": {"family": "Family name", "given": "Given name", "position": "Doctoral researcher"},
+  "education": [
+    {"id": "E1", "title": "MSc in Example Studies", "place": "Example University", "start": "2019", "end": "2021", "evidence": "certificate, folder A"},
+    {"id": "E2", "title": "PhD in Example Studies", "place": "Example University", "start": "2022", "status": "in progress", "evidence": "enrolment letter"}
+  ],
+  "positions": [],
+  "publications": [
+    {"id": "P1", "title": "Title of the paper", "status": "under review", "type": "article", "authors": [{"family": "Family name", "given": "Given name"}], "contribution": "What you did"}
+  ],
+  "funding": [],
+  "awards": [],
+  "teaching": [],
+  "supervision": [],
+  "talks": [],
+  "service": [],
+  "outputs": [],
+  "skills": [],
+  "languages": [],
+  "referees": []
+}

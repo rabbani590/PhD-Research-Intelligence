@@ -9,7 +9,7 @@ import re
 from collections import Counter
 
 from .common import PhdriError, norm_text
-from .sources import problem
+from .sources import weigh
 
 _STOP = set("a an and are as at be been but by can for from has have in into is it its may more most of on or our such than that the their these this those to use used using was we were which will with within "
             "study studies paper research result results method methods analysis approach based new show shows present proposed data between both also not however journal article articles publishes published international "
@@ -85,39 +85,7 @@ def assess(evidence: dict) -> dict:
     """evidence: {"journal": name, "issn": optional, "checks": [{"id": check, "answer": yes|no|unknown, "source": url, "checked_on": YYYY-MM-DD, "note": optional}]}"""
     if not evidence.get("journal"):
         raise PhdriError("invalid_input", "Give the journal's name.")
-    checks = evidence.get("checks") or {}
-    if isinstance(checks, list):
-        ids = [c.get("id") if isinstance(c, dict) else None for c in checks]
-        if None in ids or len(set(ids)) < len(ids):
-            raise PhdriError("invalid_input", "Each check needs its own 'id', used once.", "Use: " + ", ".join(CHECKS))
-        checks = {c["id"]: c for c in checks}
-    bad = set(checks) - set(CHECKS)
-    if bad:
-        raise PhdriError("invalid_input", f"Unknown check(s): {sorted(bad)}", "Use: " + ", ".join(CHECKS))
-    concerns, favour, open_, rejected = [], [], [], []
-    for k, (question, worry, weight, where) in CHECKS.items():
-        c = checks.get(k) or {"answer": "unknown"}
-        ans = c.get("answer")
-        ans = {True: "yes", False: "no"}.get(ans, ans)
-        if ans not in ("yes", "no", "unknown"):
-            raise PhdriError("invalid_input", f"{k}: the answer must be yes, no or unknown.")
-        if ans != "unknown":
-            why = problem(c)
-            if why:
-                rejected.append({"check": k, "reason": why})
-                ans = "unknown"
-        if ans == "unknown":
-            open_.append({"check": k, "question": question, "where": where})
-            continue
-        item = {"check": k, "question": question, "answer": ans, "source": c["source"], "checked_on": c["checked_on"], **({"note": c["note"]} if c.get("note") else {})}
-        if ans != worry:
-            favour.append(item)
-        elif weight:
-            concerns.append({**item, "weight": weight})
-        else:
-            item["note"] = (item.get("note", "") + " Not being listed is not a warning sign in itself; many sound journals are not.").strip()
-            favour_neutral = item
-            concerns.append({**favour_neutral, "weight": 0})
+    concerns, favour, open_, rejected = weigh(evidence.get("checks"), CHECKS)
     issn, issn_note = evidence.get("issn"), None
     if issn and not valid_issn(issn):
         issn_note = f"ISSN {issn} fails its check digit: it is mistyped or not real. Check it at portal.issn.org."

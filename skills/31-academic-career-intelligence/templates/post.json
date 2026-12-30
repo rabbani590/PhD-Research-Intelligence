@@ -1,0 +1,10 @@
+{
+  "title": "Postdoctoral researcher in example studies",
+  "source": "https://www.example.org/jobs/123",
+  "checked_on": "2026-01-15",
+  "deadline": "2026-02-28",
+  "criteria": [
+    {"text": "PhD in a relevant field", "essential": true, "shown_by": ["E2"]},
+    {"text": "Experience in teaching", "essential": false, "shown_by": []}
+  ]
+}
