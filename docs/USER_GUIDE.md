@@ -16,7 +16,7 @@ Keep the files for one study in one folder and open Claude there. Raw data is ne
 2. Get search strings for each database. **You run them** in Scopus, Web of Science and so on, because those need your library login.
 3. Export the results. Claude removes duplicates, keeps the screening log and checks the PRISMA arithmetic.
 4. Two people should screen. Claude calculates agreement but does not replace the second person.
-5. Gaps are graded by how strong the search was, never called "novel".
+5. Gaps are graded by the evidence and searches behind them, and never called "novel".
 
 ### Reading papers
 Put PDFs in a folder and ask for a matrix. Every row says "Checked by reader: no" until you check it. Use the page numbers given.
@@ -43,7 +43,7 @@ Export from Zotero, Mendeley or EndNote as `.bib`. Ask for a check first and for
 Ask for a consistency check on all chapters in order. To use your university's rules, copy `templates/thesis/generic.yaml`, edit it, and tell Claude where it is.
 
 ### A systematic review with two screeners
-Export from each database as RIS, PubMed or BibTeX. Claude imports the files, removes duplicates and gives each reviewer their own list. Reviewers do not see each other's decisions until both have finished. Disagreements are settled by a named person, and the PRISMA counts come from the recorded decisions.
+Export from each database as RIS, PubMed, BibTeX or Web of Science text. Claude imports the files, removes duplicates and gives each reviewer their own list. Reviewers do not see each other's decisions until both have finished. Disagreements are settled by a named person, and the PRISMA counts come from the recorded decisions.
 
 ### A research gap
 Ask for contradictions and gaps in a folder of papers. First you correct the draft coding. Then each candidate comes with papers, pages, contrary evidence, a confidence level and the further search that would test it.
@@ -62,7 +62,7 @@ Record the dataset and run your script through `repro run`. Later, `repro check`
 
 ## Commands
 
-Claude runs these for you. To run them yourself, clone the repository:
+Claude runs these for you. To run them yourself, clone the repository and install `requirements.txt`:
 
 ```
 python scripts/phd.py --help

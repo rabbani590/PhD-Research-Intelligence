@@ -20,6 +20,7 @@ Tests that need Tesseract or R are skipped when those are absent.
 |---|---|
 | `python -m pytest -n auto` | Code, 228 benchmarks, skills, links, documented commands, schemas, packaging |
 | `python scripts/live_check.py` | Real requests to the public services |
+| `python scripts/extraction_check.py` | Paper reading against 29 published articles. Downloads about 100 MB |
 | `claude plugin validate . --strict` | Plugin and marketplace manifests |
 | `claude plugin eval . --runs 3` | Claude's behaviour. Uses your Claude account and costs tokens |
 
@@ -56,7 +57,7 @@ Never record a result for a check that was not run.
 
 - Raise `PhdriError(code, message, hint)` for anything a user can fix.
 - Import optional packages inside functions with `need()`.
-- Library code does not use the network; `integrations/` does.
+- Library code reaches the network only by calling `integrations/`.
 - Set `PHDRI_DEBUG=1` to see a full error trace.
 
 ## Release

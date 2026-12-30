@@ -56,7 +56,9 @@ def ocr_image(image, lang: str = "eng") -> str:
 
 
 def _tidy(text: str) -> str:
-    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\ufffe", "-").replace("\u00ad", "")
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\u00ad", "")
+    # U+FFFE marks a hyphen at the end of a line in a PDF. Keep it only where the same page writes the word with a hyphen.
+    text = re.sub(r"(\w+)\ufffe(\w+)", lambda m: m[1] + ("" if m[1][-1].islower() and m[2][0].islower() and f"{m[1]}-{m[2]}" not in text else "-") + m[2], text).replace("\ufffe", "-")
     text = re.sub(r"(\w)-\n(?=[a-z])", r"\1", text)  # rejoin words split across lines
     return re.sub(r"[ \t]+", " ", text)
 

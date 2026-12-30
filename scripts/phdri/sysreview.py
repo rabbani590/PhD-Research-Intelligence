@@ -264,10 +264,28 @@ def amend(folder, action, criterion: dict, reason, by) -> dict:
 _RIS = {"TI": "title", "T1": "title", "CT": "title", "AU": "authors", "A1": "authors", "PY": "year", "Y1": "year", "DA": "year", "JO": "journal", "JF": "journal", "T2": "journal", "JA": "journal",
         "BT": "journal", "VL": "volume", "IS": "issue", "SP": "start", "EP": "end", "DO": "doi", "AB": "abstract", "N2": "abstract", "UR": "url", "KW": "keywords", "TY": "type", "AN": "source_id", "ID": "source_id"}
 _NBIB = {"PMID": "pmid", "TI": "title", "AB": "abstract", "FAU": "authors", "DP": "year", "JT": "journal", "VI": "volume", "IP": "issue", "PG": "pages", "LID": "doi", "AID": "doi", "MH": "keywords", "PT": "type"}
-_CSV = {"title": "title", "article title": "title", "document title": "title", "authors": "authors", "author": "authors", "author full names": "authors", "year": "year", "publication year": "year", "journal": "journal",
+_CSV = {"title": "title", "article title": "title", "document title": "title", "authors": "authors", "author": "authors", "author full names": "authors", "author names": "authors", "source": "journal", "year": "year", "publication year": "year", "journal": "journal",
         "source title": "journal", "publication title": "journal", "journal/book": "journal", "container": "journal", "doi": "doi", "abstract": "abstract", "volume": "volume", "issue": "issue", "pages": "pages",
         "url": "url", "link": "url", "pmid": "pmid", "keywords": "keywords", "author keywords": "keywords", "document type": "type", "type": "type", "eid": "source_id"}
+_WOS = {"TI": "title", "AU": "authors", "PY": "year", "SO": "journal", "VL": "volume", "IS": "issue", "BP": "start", "EP": "end", "AR": "pages", "DI": "doi", "AB": "abstract", "DE": "keywords", "PM": "pmid", "UT": "source_id", "DT": "type"}
 _MANY = ("authors", "keywords")
+
+
+def _web_of_science(text: str) -> list[dict]:
+    """Web of Science 'plain text' and EndNote desktop files: a two-letter tag, and three spaces before each further line."""
+    out, cur, last = [], {}, None
+    for line in text.splitlines():
+        tag, val = line[:2], line[3:].strip()
+        if tag == "ER":
+            out.append(cur)
+            cur, last = {}, None
+        elif line[:3].strip():
+            last = _WOS.get(tag)
+            if last and val:
+                cur[last] = [val] if last == "authors" else val
+        elif last and val and last in cur:
+            cur[last] = [*cur[last], val] if last == "authors" else f"{cur[last]} {val}"
+    return out + ([cur] if cur.get("title") else [])
 
 
 def _tagged(text: str, tags: dict, nbib: bool) -> list[dict]:
@@ -290,7 +308,9 @@ def _tagged(text: str, tags: dict, nbib: bool) -> list[dict]:
             if last == "doi" and nbib:
                 val = val.replace("[doi]", "").strip() if "[doi]" in val else ""
             if last and val:
-                if last in _MANY:
+                if last == "year" and not re.search(r"\d{4}", val):
+                    last = None  # EndNote writes "DA  - Jun" before "PY  - 2011"
+                elif last in _MANY:
                     cur.setdefault(last, []).append(val)
                 elif not cur.get(last):
                     cur[last] = val
@@ -348,10 +368,15 @@ def _lookup(doi) -> tuple[dict, str]:
 
 
 def parse_records(path) -> tuple[list[dict], list[str]]:
-    """Read .ris, .nbib, .bib, .csv, .tsv, or a plain list of DOIs (.txt)."""
+    """Read .ris, .nbib, .bib, .csv, .tsv, Web of Science (.txt, .ciw), or a plain list of DOIs (.txt)."""
     p = check_path(path)
     ext, text, notes = p.suffix.lower(), read_text(p), []
-    if ext == ".ris":
+    if ext in (".txt", ".ciw"):  # databases also save tagged records as .txt
+        head = text.lstrip()[:3000]
+        ext = ".ris" if re.search(r"(?m)^TY  ?-", head) else ".nbib" if re.search(r"(?m)^PMID ?-", head) else ".wos" if re.match(r"(?:FN|PT) \S", head) else ext
+    if ext == ".wos":
+        raw = _web_of_science(text)
+    elif ext == ".ris":
         raw = _tagged(text, _RIS, False)
     elif ext == ".nbib":
         raw = _tagged(text, _NBIB, True)
@@ -365,6 +390,9 @@ def parse_records(path) -> tuple[list[dict], list[str]]:
         if rows and not {"title", "doi"} & set(cols.values()):
             raise PhdriError("invalid_input", "The table has no title or DOI column.", "Columns found: " + ", ".join(map(str, rows[0])))
         raw = [{cols[c]: v for c, v in r.items() if c in cols and v} for r in rows]
+        for r in raw:  # Embase: "Clinics in Perinatology (2018) 45:1 (115-127)"
+            if not r.get("year") and (m := re.match(r"(.+?) \(((?:19|20)\d\d)\)", r.get("journal") or "")):
+                r["journal"], r["year"] = m[1], m[2]
     elif ext == ".txt":
         dois = [x for x in re.split(r"[\s,;]+", text) if x]
         bad = [x for x in dois if not normalise_doi(x)]
@@ -375,7 +403,7 @@ def parse_records(path) -> tuple[list[dict], list[str]]:
             m, code = ({"doi": normalise_doi(x)}, code) if code in ("offline", "missing_dependency") else _lookup(x)
             raw.append({**m, "metadata_status": code})
     else:
-        raise PhdriError("unsupported_type", f"'{ext}' files cannot be imported.", "Use .ris, .nbib, .bib, .csv, .tsv, or .txt with one DOI per line.")
+        raise PhdriError("unsupported_type", f"'{ext}' files cannot be imported.", "Use .ris, .nbib, .bib, .csv, .tsv, .ciw, or .txt with tagged records or one DOI per line.")
     out = [{**_normal(r), **({"metadata_status": r["metadata_status"]} if r.get("metadata_status") else {})} for r in raw]
     empty = [i for i, r in enumerate(out, 1) if not r["title"] and not r["doi"]]
     if empty:

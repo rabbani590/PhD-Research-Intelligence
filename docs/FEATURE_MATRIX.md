@@ -1,15 +1,15 @@
 # Feature matrix
 
-State of version 2.0.0, 30 December 2026. "Tested" means automated tests with known answers. It does not mean that a researcher or subject expert has confirmed the feature on real work; nobody has yet.
+State of version 2.0.1, 30 December 2026. "Tested" means automated tests with known answers. The [audit](AUDIT.md) describes the other checks and their limits.
 
 ## Skills and engines
 
 | Area | Complete and tested | Partial | Not included |
 |---|---|---|---|
-| 01 to 12 | All features of version 1.0 | Paper extraction is pattern-based and gives drafts | |
+| 01 to 12 | All features of version 1.0 | Paper extraction is pattern-based and gives drafts; results on published papers are in the [audit](AUDIT.md) | |
 | Research gaps (02) | Contradictions, thin areas, repeated limitations, missing contexts, contrary evidence, confidence levels, quotation check on the page | Coding starts as a draft that a person corrects | A judgement of whether a gap is worth studying |
 | 13 Knowledge graph | Papers, authors, topics, methods, datasets, findings, gaps; co-citation, coupling, co-authors, themes over time, interactive map, GEXF | Topics merge only on exact names; the map draws at most 300 nodes | Citation links from subscription databases |
-| 14 Systematic review | RIS, BibTeX, PubMed, CSV and DOI import, duplicates, criteria, double screening, conflicts, extraction, PRISMA counts | Import tested on small files written for the tests; blinding holds only through the commands | Risk-of-bias tools, simultaneous editing |
+| 14 Systematic review | RIS, BibTeX, PubMed, Web of Science, CSV and DOI import, duplicates, criteria, double screening, conflicts, extraction, PRISMA counts | Blinding holds only through the commands | Risk-of-bias tools, simultaneous editing |
 | 15 Meta-analysis | Eight effect measures, fixed and random effects, heterogeneity, forest and funnel plots, bias checks, subgroups, meta-regression, sensitivity | | Multilevel, network and individual-participant data |
 | 16 Qualitative | Transcripts, pseudonyms by map, coding stages, codebook versions, themes, content and narrative analysis, agreement, traced quotations | Finding names in text is tuned to English | Audio transcription |
 | 17 Reproducibility | Dataset versions, environments, runs, seeds, repeat checks, provenance, notebook checks | Seed detection is pattern-based; tolerance works for CSV, TSV and JSON | Containers |

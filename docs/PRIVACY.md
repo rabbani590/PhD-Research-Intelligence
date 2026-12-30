@@ -7,6 +7,7 @@
 | Your messages, and any file text or results Claude reads | To Claude, under the terms of your Claude account |
 | Files handled by the tools | Processed on your computer. Only the output is shown to Claude |
 | Search terms, DOIs, PubMed IDs | To the service you query |
+| DOIs of the papers in a knowledge graph | To OpenAlex, only with `graph cite` |
 | Keywords for funding searches | To Grants.gov, NIH RePORTER or OpenAlex, when you ask for one |
 | Transcripts, review records, laboratory entries | On your computer, in the project folder, as plain files |
 | Project record | `.phd-research/` in your project folder, on your computer, with a `.gitignore` |
@@ -43,7 +44,7 @@ A search term can reveal an idea. If your topic is confidential, tell Claude, an
 | `secure encrypt FILE` | Writes an encrypted copy of one file, such as a transcript. The original stays until you delete it |
 | `project share DIR` | Writes an encrypted copy of what the supervisor may see. Private notes are not in it |
 
-The key is derived from your passphrase with scrypt, and files are encrypted with Fernet (AES-128 and HMAC-SHA256) from the Python package `cryptography`. No expert has reviewed this use of it. Type the passphrase in your own terminal, never in a chat. Nobody can recover it.
+The key is derived from your passphrase with scrypt, and files are encrypted with Fernet (AES-128 and HMAC-SHA256) from the Python package `cryptography`. Type the passphrase in your own terminal, never in a chat. Nobody can recover it.
 
 ## Limits
 

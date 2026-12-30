@@ -23,6 +23,18 @@ What each method computes, how it was checked, and where it stops. Commands: `ph
 | Planned sample sizes | Published tables, R's `power.prop.test`, formulas by hand | Benchmarks AS07 to AS11 |
 | The 17 basic tests | R and published values | `tests/test_stats.py` |
 
+## SPSS syntax
+
+`stats code` writes SPSS syntax for the 17 basic tests. It was run in GNU PSPP 2.0, a free program that reads the same syntax, on the synthetic data:
+
+| Result | Tests |
+|---|---|
+| Runs unchanged and agrees | The three t-tests, chi-square, Mann-Whitney, Wilcoxon, Kruskal-Wallis, Friedman, Pearson, logistic regression, Shapiro-Wilk |
+| Agrees without one keyword that PSPP lacks (`WELCH`, `COLLIN`) | One-way ANOVA, linear regression |
+| Agrees with PSPP's own command, `GLM` | Factorial ANOVA |
+| PSPP gives another p-value; R agrees with this project | Fisher's exact test |
+| Not available in PSPP | Spearman; Levene's test inside `EXAMINE` |
+
 Agreement on these data does not prove correctness on every dataset. For a thesis, repeat the main analysis in R: `--r-check`, `stats verify-r` and `meta verify-r` do this when R is installed.
 
 ## Methods in detail

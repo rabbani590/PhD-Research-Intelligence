@@ -44,6 +44,17 @@ def citation_links():
     return [e for e in g["edges"] if e["type"] == "cites"]
 
 
+def zotero_library():
+    """The public library that Zotero's own documentation uses as its example."""
+    import os
+
+    os.environ["ZOTERO_LIBRARY"] = "users/475425"
+    try:
+        return search_papers("research", "zotero", 5)["papers"]
+    finally:
+        del os.environ["ZOTERO_LIBRARY"]
+
+
 CHECKS = {
     "crossref: real DOI verifies": lambda: expect(verify_doi(WATSON, "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid", 1953, "Watson")["status"], "verified"),
     "crossref: wrong title is a mismatch": lambda: expect(verify_doi(WATSON, "Effects of coffee on sleep", 2011, "Smith")["status"], "mismatch"),
@@ -55,6 +66,7 @@ CHECKS = {
     "pubmed: search": lambda: found("pubmed"),
     "pubmed: metadata by PMID": lambda: expect(bool(get_metadata("PMID:13054692")), True),
     "semantic_scholar: search": lambda: found("semantic_scholar"),
+    "zotero: public library": lambda: expect(any(p.get("title") for p in zotero_library()), True),
     "openalex: citation links": lambda: expect(bool(citation_links()), True),
     "grants.gov: search": lambda: expect(bool(funding.opportunities("health", 3)["opportunities"]), True),
     "nih_reporter: search": lambda: expect(bool(funding.nih_projects("sleep", 3)["awards"]), True),

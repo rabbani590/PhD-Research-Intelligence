@@ -17,9 +17,9 @@
 
 **Claude Code in the desktop app or VS Code:** a plugin installed in the terminal for your user also appears there.
 
-**Claude app and Cowork:** open [claude.ai/customize/plugins](https://claude.ai/customize/plugins) and add this repository as a marketplace, or upload the plugin. What is offered depends on your plan and organisation. This route has not been tried by us.
+**Claude app and Cowork:** open [claude.ai/customize/plugins](https://claude.ai/customize/plugins) and add this repository as a marketplace, or upload the plugin. What is offered depends on your plan and organisation.
 
-**One skill only:** run `python scripts/build_skills.py`. It writes one ZIP per skill to `dist/`, each complete on its own, to upload as a custom skill in the Claude app. The plugin is simpler to keep up to date.
+**One skill only:** clone the repository and run `python scripts/build_skills.py`. It writes one ZIP per skill to `dist/`, each complete on its own, to upload as a custom skill in the Claude app. The plugin is simpler to keep up to date.
 
 ## 2. Install the Python tools (recommended)
 
@@ -41,7 +41,7 @@ The plugin's server starts with the command `python`. If your computer only has 
 | Extra | For | How |
 |---|---|---|
 | Tesseract | Scanned papers and images | Windows: `winget install UB-Mannheim.TesseractOCR`, then add its folder to PATH. Mac: `brew install tesseract`. Ubuntu: `sudo apt install tesseract-ocr`. Other languages need their own data files |
-| R | Repeating a test or model independently. Some models need the R packages `lavaan`, `lme4`, `survival`, `metafor`, `psych` or `BayesFactor` | [r-project.org](https://www.r-project.org/); `Rscript` must be on PATH |
+| R | Repeating a test or model independently. Models and meta-analysis need the R packages `lavaan`, `lme4`, `survival`, `metafor`, `psych` or `BayesFactor` | [r-project.org](https://www.r-project.org/); `Rscript` must be on PATH |
 | API keys | Higher limits | Environment variables listed in [API documentation](API_DOCUMENTATION.md) |
 | Zotero | Searching your own library | Allow other applications in Zotero's advanced settings |
 
@@ -58,6 +58,7 @@ The plugin's server starts with the command `python`. If your computer only has 
 | `phd-research` failed to start | Python or the `mcp` package is missing, or the command should be `python3`. Repeat step 2 |
 | `missing_dependency` | Run the command in the hint |
 | `ocr_unavailable` | Install Tesseract, or use a PDF with real text |
+| `passphrase_required` | Run the `secure` command in your own terminal, not through Claude |
 | `offline` | Unset `PHDRI_OFFLINE` |
 | A skill is not used | Call it by name, such as `/phd-research-intelligence:05-statistical-analysis` |
 

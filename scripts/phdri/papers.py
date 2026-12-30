@@ -61,14 +61,62 @@ def split_sentences(text: str) -> list[str]:
     return [s.replace("\u0001", " ").strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z(\[“\"])", text) if s.strip()]
 
 
+_ABS = re.compile(r"^\W{0,3}(?:a\s?b\s?s\s?t\s?r\s?a\s?c\s?t|summary)\b(?:\s*(?:[:.|—–-]|$)\s*|\s+(?=[A-Z]))(?P<rest>.*)$", re.I)
+_LABEL = r"background(?: and (?:purpose|objectives?|aims?))?|objectives?|aims?|purpose|importance|context|introduction|rationale|significance"
+_PART = re.compile(rf"^(?:{_LABEL})(?:\s*[:.]\s*|\s+)(?=[\"A-Z0-9]).{{25,}}|^(?:BACKGROUND|OBJECTIVES?|AIMS?|PURPOSE|IMPORTANCE)$", re.I)
+_ABS_END = re.compile(r"^\W{0,3}(?:key ?(?:words?|points|messages|findings)|index terms|abbreviations?|ccs concepts|graphical abstract|citation|how to cite|correspondence|\*? ?corresponding|received|accepted|published|"
+                      r"copyright|©|open access|this is an open|this article is|academic editor|edited by|main text)\b|^©|^(?:\d\.?|I\.?)?\s*(?:introduction|background)$|^\d\.?\s+[A-Z][A-Za-z ]{3,40}$", re.I)
+_NOT_PROSE = re.compile(r"@|https?://|\b(?:university|department|institute|hospital|school of|faculty|college|copyright|licen[cs]e|correspondence|received|accepted|editor|reviewed|journal|vol\.|e-?mail|competing interests?)\b|©", re.I)
+
+
+def _abstract(doc: dict) -> list[tuple[int, str]]:
+    """The abstract's lines. Publishers label it, label only its parts, or print it as an unmarked paragraph."""
+    lines = [(pg["page"], l.strip()) for pg in doc["pages"][:3] for l in pg["text"].split("\n") if l.strip()]
+    first, start, labelled = [l for l in lines if (l[0] or 1) <= 2], None, False
+    for i, (_, l) in enumerate(first):
+        m = _ABS.match(l)
+        if m and (not m["rest"] or m["rest"][:1].isupper() or not m["rest"][:1].isalpha()):
+            start, labelled = i, True
+            lines[i] = (lines[i][0], m["rest"])
+            break
+    if start is None:
+        start = next((i for i, (_, l) in enumerate(first) if _PART.match(l)), None)
+    prose = lambda l: len(l) >= 45 and sum(c.islower() or c == " " for c in l) >= .75 * len(l) and not _NOT_PROSE.search(l)
+    unmarked = start is None
+    if unmarked:  # five lines of running text in a row, before the introduction
+        page1 = [l for p, l in lines if p == lines[0][0]] if lines else []
+        start = next((i for i in range(len(page1) - 4) if all(prose(l) for l in page1[i:i + 5])), None)
+        head = next((i for i, l in enumerate(page1) if re.match(r"^(?:\d\.?\s*)?introduction\b", l, re.I)), None)
+        if start is None or not page1[start][:1].isupper() or (head is not None and head < start):
+            return []
+    out, size, closing, width = [], 0, False, max((len(l) for _, l in lines[start:start + 6]), default=0)
+    for n, (page, l) in enumerate(lines[start:]):
+        if size > 150 and _ABS_END.match(l) or size > 5000:
+            break
+        if not labelled and size > 150 and re.match(r"^introduction\b", l, re.I):
+            break
+        if l:
+            out.append((page, l))
+            size += len(l)
+        closing = closing or bool(re.match(r"^(?:conclusions?|interpretation|significance)\b", l, re.I))
+        if l.endswith(".") and (unmarked and size > 400 and len(l) < .85 * width or closing and not labelled and len(l) < .95 * width):
+            break
+    return out if size > 150 and size <= 5000 else []
+
+
 def sections(doc: dict) -> dict:
     """Split into named sections: {name: [(page, line)]}."""
     out, current = {"front": []}, "front"
+    page1 = doc["pages"][0]["text"].split("\n") if doc["pages"] else []
+    opening = max((i for i, l in enumerate(page1) if (m := _HEAD.match(l)) and (m["abstract"] or m["introduction"])), default=0)
     for pg in doc["pages"]:
-        for line in pg["text"].split("\n"):
+        for n, line in enumerate(pg["text"].split("\n")):
             m = _HEAD.match(line) if len(line) < 400 else None
             if m:
                 name, rest = next(k for k in SECTIONS if m[k]), m["rest"].strip()
+                if current == "front" and pg is doc["pages"][0] and name not in ("abstract", "introduction") and n < opening:
+                    out[current].append((pg["page"], line))  # a journal called "Materials", or a part of an abstract without its own heading
+                    continue
                 # A heading is a short line; only "Abstract" commonly runs into its paragraph.
                 if not rest or (name == "abstract" and current == "front") or (len(rest) < 40 and line.strip()[:1] in "#0123456789"):
                     if current == "references" and name not in ("references",):
@@ -116,7 +164,7 @@ def _largest_text(path) -> str | None:
     except Exception:  # a layout failure only costs this hint
         return None
     for size in sorted({round(w["size"], 1) for w in words}, reverse=True)[:3]:
-        line = " ".join(w["text"] for w in words if abs(w["size"] - size) < .3)
+        line = re.sub(r"^(?:original |review )?(?:research |clinical )?article\s+(?=[A-Z])", "", " ".join(w["text"] for w in words if abs(w["size"] - size) < .3), flags=re.I)
         if 3 <= len(line.split()) <= 40 and len(line) > 15:
             others = [w["size"] for w in words if w["size"] < size - .3]
             return line if others else None
@@ -128,8 +176,8 @@ def _title(doc: dict, secs: dict, path=None) -> str | None:
     skip = re.compile(r"^(?:arxiv|doi|https?:|vol|issn|journal|received|accepted|©|copyright|original (?:article|research)|research article|\d+$)|@", re.I)
     lines = [l.lstrip("# ") for l in front[:15] if not skip.search(l) and len(l) > 8]
     meta = (doc["metadata"].get("Title") or "").strip()
-    if len(meta) > 15 and not re.search(r"\.(docx?|pdf|tex|indd)$|^untitled|^microsoft word", meta, re.I):
-        return meta
+    if len(meta) > 15 and not re.search(r"\.(docx?|pdf|tex|indd|qxd|dvi)$|^untitled|^microsoft word|\d+\.\.\d+$|^\S+$", meta, re.I):
+        return re.sub(r"\s+", " ", meta).strip("\ufeff ")
     if doc["type"] == "pdf" and path and (big := _largest_text(path)):
         return big[:300]
     if not lines:
@@ -140,6 +188,15 @@ def _title(doc: dict, secs: dict, path=None) -> str | None:
     return title[:300]
 
 
+def _own_doi(doc: dict, secs: dict) -> list[str]:
+    """DOIs on the first two pages or in the file's properties; the one that running heads repeat comes first."""
+    tidy = lambda t: re.sub(r"(doi\.org/|10\.\d{4,9}/)\s+", r"\1", re.sub(r"\s*\n\s*(?=doi\.org)", "", t))
+    find = lambda t: [d.rstrip(".,;:)]}") for d in _DOI.findall(tidy(t))]
+    near = [d for d in find(" ".join(str(v) for v in doc["metadata"].values() if isinstance(v, str))) + [d for pg in doc["pages"][:2] for d in find(pg["text"])] if re.search(r"\d", d.split("/", 1)[1])]
+    body = " ".join(find("\n".join(l for k, v in secs.items() if k != "references" for _, l in v))).lower()
+    return sorted(dict.fromkeys(near), key=lambda d: -body.split().count(d.lower()))
+
+
 def analyse(path, ocr: str = "auto", lang: str = "eng") -> dict:
     """Draft a structured record of one paper."""
     doc = load(path, ocr=ocr, lang=lang)
@@ -148,7 +205,9 @@ def analyse(path, ocr: str = "auto", lang: str = "eng") -> dict:
     secs = sections(doc)
     body = [k for k in secs if k != "references"]
     whole = " ".join(_text(secs[k]) for k in body)
-    abstract = _text(secs.get("abstract", [])) or None
+    if lines := _abstract(doc):
+        secs = {"front": secs["front"], "abstract": lines, **{k: v for k, v in secs.items() if k not in ("front", "abstract")}}
+    abstract = re.sub(r"(?<=[a-z])-\s(?=[a-z])", "-", _text(secs.get("abstract", []))) or None
     designs = []
     method_text = " ".join(_text(secs.get(k, [])) for k in ("abstract", "methods")) or whole
     for name, rx in DESIGNS.items():
@@ -168,7 +227,7 @@ def analyse(path, ocr: str = "auto", lang: str = "eng") -> dict:
                 if value > 1 and (value, unit) not in seen:
                     seen.add((value, unit))
                     sizes.append({"n": value, "unit": unit, "page": page, "section": k})
-    dois = [d.rstrip(".,;)]") for d in _DOI.findall(_text(secs["front"]) + " " + (abstract or "") + " " + (doc["metadata"].get("Subject") or ""))]
+    dois = _own_doi(doc, secs)
     urls = sorted(set(u.rstrip(".") for u in _DATAURL.findall(whole)))
     datasets = [h for h in _hits(secs, body, _DATASET, 6)]
     methods = _text(secs.get("methods", []))

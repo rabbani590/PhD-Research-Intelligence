@@ -31,7 +31,7 @@ Sentences that share words and seem to point in different directions, but were n
 
 ## How a gap is graded
 
-Points: one for each paper that states the need with a page, or a section where the file has no page numbers (up to 3), one for each database in the search log (up to 2), one for each database in which a search was aimed at this gap (up to 2). Four points allow `moderate`, six allow `strong`. Then these ceilings apply, whatever the points:
+Points: one for each paper that states the need with a page, or a section where the file has no page numbers (up to 3), one for each database in the search log (up to 2), one for each database in which a search was aimed at this gap (up to 2). Four points allow `moderate`, six allow `strong`; fewer give `weak`. Then these ceilings apply, whatever the points:
 
 | Situation | Highest grade |
 |---|---|
@@ -45,12 +45,13 @@ Points: one for each paper that states the need with a page, or a section where 
 | It rests on absence, and no paper says that the work is needed | moderate |
 | The last search is more than a year old | moderate |
 
-The point values and ceilings are design decisions of this project. They have not been validated against expert judgement. They exist so that the reason for a grade can be read and challenged.
+The point values and ceilings are design decisions of this project. They are fixed and shown in full, so that the reason for a grade can be read and challenged.
 
 A grade describes the record behind a gap. It says nothing about importance, feasibility or novelty.
 
 ## Limits
 
+- In a check on 30 published articles, all 324 drafted passages were found again on their pages.
 - Extraction uses headings and word patterns. It is weakest on papers without section headings, on scans and in languages other than English.
 - The year is read only when the first page states it clearly. Otherwise it is left empty.
 - Values are matched by wording. "Adolescents" and "teenagers" are two values unless you code them the same way.

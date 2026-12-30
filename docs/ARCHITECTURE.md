@@ -11,7 +11,7 @@ You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one
                                                                    ▼
                                             scripts/phdri/  one shared library
                                                                    │ optional
-                                            integrations/  Crossref, OpenAlex, PubMed, Semantic Scholar, Zotero, R
+                                            integrations/  Crossref, OpenAlex, PubMed, DataCite, Semantic Scholar, Zotero, funding databases, R
 ```
 
 ## Parts
@@ -21,7 +21,7 @@ You ──> Claude ──> skills/NN-name/SKILL.md          instructions for one
 | `core/` | Principles, integrity, evidence, citation and output rules, workflows | Stated once. Skills point here and do not repeat it |
 | `skills/` | Twenty skills with references, templates and an example | Loaded only when needed |
 | `disciplines/` | Eight packs: `pack.yaml` for tools, `guide.md`, `template.md`, `workflow.md` for reading | No method is universal |
-| `scripts/phdri/` | Documents, papers, data, statistics, models, meta-analysis, gaps, reviews, qualitative records, graph, reproducibility, grants, laboratory, presentations, citations, figures, thesis, journals, projects, dashboard, encryption, workflows, reports | No network access |
+| `scripts/phdri/` | Documents, papers, data, statistics, models, meta-analysis, gaps, reviews, qualitative records, graph, reproducibility, grants, laboratory, presentations, citations, figures, thesis, journals, projects, dashboard, encryption, workflows, reports | Uses the network only through `integrations/` |
 | `integrations/` | Service clients, MCP server, R and Jupyter bridges | Always optional |
 | `schemas/` | JSON Schemas for every input and stored file | Checked before use |
 | `tests/`, `evals/` | Code tests and benchmarks; behaviour cases for Claude | |

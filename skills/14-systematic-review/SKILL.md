@@ -19,7 +19,7 @@ If the user has no question, no review type or no search string yet, start with 
 
 - Review question, criteria and names of the reviewers
 - The exact search string, date, database and hit count of each search
-- Export files: `.ris`, `.nbib`, `.bib`, `.csv`, `.tsv`, or a `.txt` list of DOIs
+- Export files: `.ris`, `.nbib`, `.bib`, `.csv`, `.tsv`, Web of Science `.txt` or `.ciw`, or a `.txt` list of DOIs
 - The fields to extract, and the full texts
 
 ## Workflow

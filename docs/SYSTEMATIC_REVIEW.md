@@ -40,8 +40,9 @@ The `review` commands keep a review in one folder, in one file: `review.json`. S
 | `.ris` | Title, authors, year, journal, pages, DOI, abstract, keywords | Scopus, Web of Science, EndNote, Zotero |
 | `.nbib` | The same, with PubMed ID | PubMed export |
 | `.bib` | Citation fields and abstract | |
-| `.csv`, `.tsv` | Columns recognised by common names | At least a title or DOI column |
-| `.txt` | DOIs only | Metadata come from Crossref or DataCite when online; otherwise marked as missing |
+| `.csv`, `.tsv` | Columns recognised by common names, including those of Scopus and Embase | At least a title or DOI column |
+| `.txt`, `.ciw` | Web of Science plain text and EndNote desktop files, and RIS or PubMed records saved as `.txt` | Recognised by their first lines |
+| `.txt` | Otherwise a list of DOIs | Metadata come from Crossref or DataCite when online; otherwise marked as missing |
 
 Entries without a title and DOI are kept, so that the counts match the database.
 
@@ -51,7 +52,7 @@ Entries without a title and DOI are kept, so that the counts match the database.
 - The whole file is read and written with each command. With 5,000 generated records on the development machine, import took under a second, duplicate detection about 6 seconds and one judgement well under a second.
 - Two people working on copies cannot merge them. Work on one shared file in turn, or send filled sheets to one person.
 - Risk of bias is recorded as extraction fields; there is no built-in tool.
-- The formats were tested with small files written for the tests, not with a collection of real exports.
+- The formats were checked with 22 real export files that open source projects publish for testing (ASReview, synthesisr, ASySD, Reflib, BiblioJSON, jacinda): 267 records, each with a title and year. Databases change their exports, so compare the count with the database after every import.
 
 ## Tests
 

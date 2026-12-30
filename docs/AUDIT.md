@@ -1,14 +1,14 @@
-# Audit of version 2.0.0
+# Audit of version 2.0.1
 
 Date: 30 December 2026. **This audit was done by the same assistant that built the repository, so it is not independent.** The audit of version 1.0 is in the git history of this file.
 
-**Overall maturity: 7 out of 10.** The calculations and records are tested well. The score is held down by what tests cannot show: Claude's behaviour with the twenty skills has not been measured, no researcher has used it on real work, no subject expert has reviewed it, and paper extraction has not been scored on published PDFs.
+**Overall maturity: 7 out of 10.** The calculations and records are tested well. The score is held down by what tests cannot show: Claude's behaviour with the twenty skills has not been measured, no researcher has used it on real work, no subject expert has reviewed it, and paper extraction misses about one abstract in five on published PDFs.
 
 ## Test execution
 
 | Run | Result |
 |---|---|
-| Automated tests, Linux, Python 3.10 and 3.13, with Tesseract and R | 641 passed, 0 failed, including 228 benchmark scenarios (164 new) |
+| Automated tests, Linux, Python 3.10 and 3.13, with Tesseract and R | 654 passed, 0 failed, including 228 benchmark scenarios (164 new) |
 | Automated tests on Windows and Linux | Run on every push: [Actions](https://github.com/rabbani590/phd-research-intelligence/actions/workflows/tests.yml). Tests that need R or Tesseract are skipped where these are absent |
 | Real requests to public services | 13 of 14 passed. Semantic Scholar refused because of its shared limit |
 | Comparison with R | SEM against lavaan on two published datasets; mixed models, survival, factor analysis, reliability, Bayes factor, ARIMA and meta-analysis against their usual packages. All agreed within the tolerances in the tests |
@@ -16,13 +16,19 @@ Date: 30 December 2026. **This audit was done by the same assistant that built t
 | Statement coverage | 84% as measured. Code that runs in separate processes counts as 0% |
 | `claude plugin validate --strict` | Passed |
 | Behaviour evaluations (32 cases) | **Not run.** They need a Claude sign-in |
-| Published PDFs, Zotero, SPSS, upload to claude.ai, real database exports | **Not run** |
+| Paper extraction on 29 published articles that were not used to improve it | Title right in 29 of 29, DOI in 27, abstract in 23 (at least 90% of the same words). On the 30 used for improvement: 30, 30, and 26 of 28. After the first look at the 29, one rule was added that rejects cut-off DOIs; before it, 26 |
+| Import of 22 real export files (Scopus, Web of Science, PubMed, Embase, Ovid, ProQuest, EndNote, Zotero) | All 267 records read, each with a title and year. One table without a title column was refused, as intended. This check led to four corrections |
+| SPSS syntax in GNU PSPP | See [Statistical methods](STATISTICAL_METHODS.md) |
+| Documented commands | Every command in the 20 skills was started with example files. No wrong command was found. Those that need the network are covered by the live checks |
+| IBM SPSS, a private Zotero library, upload to claude.ai | **Not run** |
 | Expert review in any discipline | **Not done** |
 
 ## Problems found and fixed in this version
 
 | Problem | Impact | Check |
 |---|---|---|
+| Abstracts were missed in 18 of 28 published papers, and 12 of 30 DOIs | Weak drafts from real PDFs | `scripts/extraction_check.py` |
+| Year lost in EndNote and Web of Science exports that give a month first | Wrong duplicate checks | `test_tagged_text_exports` |
 | Meta-analysis did not start on Python 3.10 | Feature unusable on the oldest supported version; tests on GitHub failed for one commit | Tests on 3.10 |
 | Automatic separator guess split one-column CSV files at a letter (also in 1.0) | Wrong columns | `tests/test_stats.py` |
 | Mixed models warned of a singular fit without cause, and failed when groups did not differ | Misleading output | `tests/test_models.py` |
@@ -44,6 +50,7 @@ Date: 30 December 2026. **This audit was done by the same assistant that built t
 | Research gaps | Cannot call an empty search a gap: confidence stays weak without a targeted search. Quality still depends on the coding of the papers |
 | Records | Edits outside the tool are detected in reviews and laboratory records, not in the project file |
 | Skills | Complete and valid. Whether Claude picks the right one among twenty is unmeasured, and similar skills (02 and 14, 05 and 15) are the likeliest to be confused |
+| Gap grades | The points and ceilings are this project's own design. They have not been compared with experts' judgement |
 | Domain guidance | Written from general knowledge. Laboratory, grant and discipline guidance needs an expert most |
 
 ## Security and privacy

@@ -643,9 +643,9 @@ def equivalent_code(test: str, params: dict, dataset: str = "data.csv") -> dict:
         "chi_square": f"CROSSTABS /TABLES={x} BY {y} /STATISTICS=CHISQ PHI /CELLS=COUNT EXPECTED.", "fisher": f"CROSSTABS /TABLES={x} BY {y} /STATISTICS=CHISQ.",
         "mann_whitney": f"NPAR TESTS /M-W={o} BY {g}(<value1> <value2>).", "wilcoxon": f"NPAR TESTS /WILCOXON={x} WITH {y} (PAIRED).", "kruskal": f"NPAR TESTS /K-W={o} BY {g}(<min> <max>).",
         "friedman": f"NPAR TESTS /FRIEDMAN={P}.", "pearson": f"CORRELATIONS /VARIABLES={x} {y}.", "spearman": f"NONPAR CORR /VARIABLES={x} {y} /PRINT=SPEARMAN.",
-        "linear_regression": f"REGRESSION /STATISTICS COEFF CI(95) R ANOVA COLLIN TOL /DEPENDENT {o} /METHOD=ENTER {P}.", "logistic_regression": f"LOGISTIC REGRESSION VARIABLES {o} /METHOD=ENTER {P} /PRINT=CI(95).",
+        "linear_regression": f"REGRESSION /STATISTICS COEFF CI(95) R ANOVA COLLIN TOL /DEPENDENT {o} /METHOD=ENTER {P}.", "logistic_regression": f"LOGISTIC REGRESSION VARIABLES {o} WITH {P} /PRINT=CI(95).",
         "shapiro": f"EXAMINE VARIABLES={o} /PLOT NPPLOT.", "levene": f"EXAMINE VARIABLES={o} BY {g} /PLOT SPREADLEVEL(1).",
     }[test]
     py = f"python scripts/phd.py stats run --data {json.dumps(dataset)} --test {test} --params '{json.dumps(params)}'"
     return {"python": py, "r": f"d <- read.csv({json.dumps(dataset)}, check.names = FALSE)\n{r}", "spss": spss,
-            "note": "Replace <value> marks in SPSS syntax. SPSS code has not been executed by this project. Categorical predictors must be dummy-coded for SPSS regression."}
+            "note": "Replace <value> marks in SPSS syntax. The SPSS syntax was checked in GNU PSPP, a free program that reads the same syntax; see docs/STATISTICAL_METHODS.md. Categorical predictors must be dummy-coded for SPSS regression."}

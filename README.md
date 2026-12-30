@@ -10,7 +10,7 @@ In Claude Code:
 /plugin install phd-research-intelligence --marketplace rabbani590/phd-research-intelligence
 ```
 
-Then install the Python packages that the tools use (the skills also work without them):
+Then install the Python packages that the tools use, in your normal terminal (the skills also work without them; on Mac and Linux the command may be `python3`):
 
 ```
 python -m pip install -r https://raw.githubusercontent.com/rabbani590/phd-research-intelligence/main/requirements.txt
@@ -49,7 +49,7 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 
 ## What makes it different from a set of prompts
 
-- **Numbers are computed.** 17 statistical tests, 14 advanced models (mixed, survival, SEM, factor, mediation, time series, Bayesian and more) and meta-analysis, with assumption checks, effect sizes and intervals. Matching R code comes with them.
+- **Numbers are computed.** 17 statistical tests, 14 advanced models (mixed, survival, SEM, factor, mediation, time series, Bayesian and more) and meta-analysis, with assumption checks, effect sizes and intervals. Matching R code comes with them, and SPSS syntax with the basic tests.
 - **Gaps need evidence.** Each possible research gap shows the papers and pages behind it, contrary findings and a confidence level. Not finding papers is never treated as proof.
 - **Decisions are kept.** Screening, coding, changed questions, dataset versions and laboratory entries stay in a history, so numbers in a report can be traced.
 - **References are checked.** A DOI is compared with its registry record. If a check could not be made, it says so.
@@ -57,20 +57,21 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 - **Integrity rules apply everywhere.** No invented sources, data, results, novelty or ethics approval.
 - **Papers are treated as data.** Text hidden in a document that tries to instruct Claude is flagged.
 
-## Status
+## What has been tested
 
-| Part | State |
+| Part | How |
 |---|---|
-| Automated tests | Run on every push, on Windows and Linux: see [Actions](https://github.com/rabbani590/phd-research-intelligence/actions) |
-| Benchmarks | 228 executable scenarios, part of those tests |
+| All tools | Automated tests on every push, on Windows and Linux with Python 3.10 and 3.13: see [Actions](https://github.com/rabbani590/phd-research-intelligence/actions) |
+| Research tasks | 228 executable scenarios with known answers, part of those tests |
 | Statistics and meta-analysis | Compared with R on test data: see [Statistical methods](docs/STATISTICAL_METHODS.md) |
-| Crossref, OpenAlex, PubMed, DataCite, Grants.gov, NIH RePORTER | Checked with real requests |
-| Semantic Scholar, Zotero | Tested with simulated replies only |
-| SPSS syntax | Generated, never run in SPSS |
-| Subject experts | **None has reviewed it yet** |
-| Claude's behaviour (which skill it picks, how it handles bad requests) | 32 evaluation cases written, **not yet run** |
+| Generated SPSS syntax | Checked in GNU PSPP, a free program that reads the same syntax |
+| Paper reading | 59 published open access articles from many publishers. On the 29 kept aside for the check: title right in 29, DOI in 27, abstract in 23 |
+| Import of search results | 22 real export files from Scopus, Web of Science, PubMed, Embase, Ovid, ProQuest, EndNote and Zotero |
+| Crossref, OpenAlex, PubMed, DataCite, Grants.gov, NIH RePORTER, Zotero | Real requests |
+| Semantic Scholar | Simulated replies |
+| Installation | From this repository into a clean Claude Code |
 
-Paper extraction is a draft for you to check on the cited page, not a finished reading. The [audit](docs/AUDIT.md) lists what is weak, the [feature matrix](docs/FEATURE_MATRIX.md) what is complete or partial, and the [roadmap](docs/V2_ROADMAP.md) what comes next.
+Check extracted fields on the cited page before you use them. More: [audit and known limits](docs/AUDIT.md), [feature matrix](docs/FEATURE_MATRIX.md), [roadmap](docs/V2_ROADMAP.md).
 
 ## Documentation
 

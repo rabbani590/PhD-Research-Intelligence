@@ -184,3 +184,17 @@ def test_kept_apart_pairs_stay_apart(rev):
     R.duplicate(rev, "R0001", "R0003", False, "Ana Diaz")
     r = R.dedupe(rev, "Ana Diaz")
     assert not r["removed"] and not any(set(x["records"]) == {"R0001", "R0003"} for x in r["possible"])
+
+
+@pytest.mark.parametrize("name, text", [
+    ("wos.txt", "FN Clarivate Analytics Web of Science\nVR 1.0\nPT J\nAU Li, Wei\n   Dou, Zhi\nTI Soil fauna at\n   Lake Taihu\nSO ECOLOGY\nBP 1\nEP 9\nDI 10.1000/x\nPY 2020\nAB Wet soil.\nER\n\nPT J\nAU Roy, M\nTI Second\nPY 2019\nER\n\nEF\n"),
+    ("wos.ciw", "PT J\nAU Li, Wei\n   Dou, Zhi\nTI Soil fauna at\n   Lake Taihu\nDI 10.1000/x\nPD DEC\nPY 2020\nER\nPT J\nTI Second\nPY 2019\nER\n"),
+    ("endnote.txt", "\nTY  - JOUR\nAU  - Li, Wei\nAU  - Dou, Zhi\nDA  - Jun\nDO  - 10.1000/x\nTI  - Soil fauna at Lake Taihu\nPY  - 2020\nER  - \nTY  - JOUR\nTI  - Second\nDA  - 2019/03/01\nER  - \n"),
+    ("pubmed.txt", "PMID- 1\nDP  - 2020 Jan\nTI  - Soil fauna at\n      Lake Taihu\nFAU - Li, Wei\nFAU - Dou, Zhi\nLID - 10.1000/x [doi]\n\nPMID- 2\nTI  - Second\nDP  - 2019\n"),
+    ("embase.csv", "Title,Author Names,Source,DOI\nSoil fauna at Lake Taihu,Li W.; Dou Z.,Ecology (2020) 45:1 (1-9),10.1000/x\nSecond,,Ecology (2019) 1,\n"),
+])
+def test_tagged_text_exports(tmp_path, name, text):
+    """Shapes taken from real exports, with invented content."""
+    (tmp_path / name).write_text(text, encoding="utf-8")
+    r, _ = R.parse_records(tmp_path / name)
+    assert [(x["title"], x["year"]) for x in r] == [("Soil fauna at Lake Taihu", 2020), ("Second", 2019)] and r[0]["doi"] == "10.1000/x" and len(r[0]["authors"]) == 2

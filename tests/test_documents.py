@@ -211,3 +211,35 @@ def test_two_column_qualitative_paper(tmp_path):
     assert r["title"] == "Urban Heat and Informal Work: An Interview Study"
     assert r["sample_sizes"][0]["n"] == 31 and "vendors" in r["sample_sizes"][0]["unit"]
     assert r["designs"][0]["design"] == "thematic analysis" and "three themes" in r["results"][0]["text"]
+
+
+BODY = "\n".join(["We measured how shade changes the body temperature of people at work outdoors", "and found lower values under roofs than under trees during the warmest hours of", "the day, with a difference that stayed after adjustment for age and for the kind of",
+                  "work, although the number of sites was small and the season was mild compared", "with other years in the same region according to the local weather service."])
+INTRO = "\n1. Introduction\nHeat is a known risk for people who work outdoors in many countries of the world."
+
+
+@pytest.mark.parametrize("front", ["Abstract\n", "ABSTRACT: ", "Abstract ", "", "A B S T R A C T\n"])
+def test_abstract_as_publishers_print_it(tmp_path, front):
+    f = tmp_path / "p.md"
+    f.write_text(f"Materials\nShade and heat strain in outdoor workers\nSara Khan, University of X\n{front}{BODY}\nKeywords: heat; shade{INTRO}", encoding="utf-8")
+    a = papers.analyse(f)["abstract"]
+    assert a.startswith("We measured how shade") and a.endswith("local weather service.")
+
+
+def test_abstract_with_labelled_parts(tmp_path):
+    f = tmp_path / "p.md"
+    parts = BODY.split("\n")
+    f.write_text("Shade and heat strain in outdoor workers\nBackground " + parts[0] + "\n" + parts[1] + "\nMethods\n" + "\n".join(parts[2:4]) + "\nConclusions " + parts[4] + INTRO, encoding="utf-8")
+    a = papers.analyse(f)["abstract"]
+    assert a.startswith("Background We measured") and "Methods" in a and a.endswith("weather service.")
+
+
+def test_no_abstract_is_reported_and_not_filled(tmp_path):
+    f = tmp_path / "p.md"
+    f.write_text("Shade and heat strain in outdoor workers\n1. Introduction\n" + BODY, encoding="utf-8")
+    assert "abstract" in papers.analyse(f)["not_found"]
+
+
+def test_line_end_hyphens():
+    t = documents._tidy("resis\ufffetance in self\ufffereport and self-report")
+    assert t == "resistance in self-report and self-report"
