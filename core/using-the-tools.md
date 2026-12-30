@@ -15,6 +15,7 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 | `doc` | `extract`, `figures` |
 | `paper` | `analyse`, `batch`, `compare` |
 | `lit` | `strategy`, `dedupe`, `prisma`, `matrix`, `gaps`, `kappa` |
+| `gap` | `extract`, `contradictions`, `analyse`, `verify`, `report` |
 | `cite` | `doi`, `verify`, `format`, `check`, `dupes` |
 | `search` | `papers` |
 | `data` | `profile`, `clean`, `missing` |
@@ -45,6 +46,7 @@ Run `phd.py --help` or `phd.py <group> --help` for options. Every command prints
 |---|---|
 | `lit dedupe`, `lit matrix` | List of records: `[{"title": "", "year": 2024, "doi": "", "authors": "", "design": "", "sample": "", "findings": ""}]`. `matrix` also accepts the `records` from `paper batch`. Any extra field becomes a column |
 | `lit gaps` | `{"studies": [{"id": "", "population": "", "method": ""}], "dimensions": ["population", "method"], "expected": {}, "search_log": [{"database": "", "query": "", "date": "YYYY-MM-DD", "hits": 0}]}` |
+| `gap analyse`, `gap contradictions`, `gap verify` | `schemas/gap-evidence.schema.json`; start from `gap extract` or `templates/project/gap-evidence.json` |
 | `cite verify`, `cite format`, `cite check` | `.bib`, or JSON that follows `schemas/reference.schema.json` |
 | `claims check` | `schemas/claim-ledger.schema.json` |
 | `report build` | `schemas/report.schema.json`; start from `templates/report/report-spec.json`. A paragraph with a numeric result is refused unless the number is in the claim ledger or the paragraph is marked `ILLUSTRATIVE` |

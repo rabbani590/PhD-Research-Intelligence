@@ -113,19 +113,35 @@ Follow `references/synthesis-and-gaps.md`. Organise by idea, not by paper. For e
 
 ### 10. Identify gaps
 
-Code each included study on the dimensions that matter (population, setting, method, theory, outcome), then:
+For a quick cross-table of studies that are already coded, use `phd.py lit gaps coded.json`: it lists rare or empty combinations and grades the search (`unsupported`, `preliminary`, `supported`).
+
+For a gap that the thesis will rest on, use the evidence engine. It keeps the paper, page and quotation behind every gap.
 
 ```
-phd.py lit gaps coded.json
+phd.py gap extract papers/ --out evidence.json
 ```
 
-```json
-{"studies": [{"id": "S1", "population": "nurses", "method": ["survey"]}],
- "dimensions": ["population", "method"], "expected": {"population": ["nurses", "doctors", "patients"]},
- "search_log": [{"database": "Scopus", "query": "…", "date": "2026-01-15", "hits": 120}]}
+This drafts a coding sheet: aims, findings, limitations and calls for further work, each with a page. Then:
+
+1. Correct each study against its paper, code `population`, `setting`, `method`, `theory`, `data` and `application`, and set `checked_by` to the name of the person who read it. Never enter a name for someone who did not.
+2. For findings, word the relationship the same way in every study in `about`, and set `direction` to `positive`, `negative`, `none` or `mixed`.
+3. Fill `expected` with the values that matter **before** looking at the counts, and `search_log` with every search.
+
+Without PDFs, start from `templates/project/gap-evidence.json`.
+
+```
+phd.py gap verify evidence.json --papers papers/
+phd.py gap contradictions evidence.json
+phd.py gap analyse evidence.json --out gaps.json
+phd.py gap report gaps.json --out gap-report.md
 ```
 
-The output lists rare or empty combinations and a grade: `unsupported`, `preliminary` or `supported`. For each candidate gap, answer: does it matter, why might it exist, and could a differently worded search fill it? Drop gaps that fail these questions. The researcher decides which gap the thesis will address.
+Kinds proposed: methodological, population, geographic, theoretical, data, application and contradiction. Each gap has an `id`, the papers for and against, publication years, the grade (`unsupported`, `weak`, `moderate`, `strong`) and what holds the grade back.
+
+4. For each gap worth keeping, run a search aimed at it and add it to `targeted_searches` with the gap's `id` and what it found. Analyse again. A gap that rests only on absence cannot rise above `weak` without this step.
+5. Ask of each one: does it matter, why might it exist, and could a different word find the missing study? Drop gaps that fail.
+
+The researcher decides which gap the thesis will address. The rules behind the grades are in `docs/RESEARCH_GAP_ENGINE.md` of the repository.
 
 ### 11. Write and verify
 
@@ -147,12 +163,13 @@ Literature review report, literature matrix, search strategy with log, inclusion
 - [ ] Every claim about a study was checked on the page, or is marked "abstract only"
 - [ ] Contrary findings appear with the same prominence as supportive ones
 - [ ] Every theme draws on more than one study, or says that it does not
-- [ ] Each gap has a grade and the search behind it, and none is called "novel"
+- [ ] Each gap has a grade, its papers and pages, and the search behind it, and none is called "novel"
+- [ ] `gap verify` finds every quoted passage on its page
 - [ ] The text says "PRISMA-style" or "reported with PRISMA", not "PRISMA-compliant", unless the full checklist was completed
 
 ## Boundaries
 
 - Only a few papers to read or compare: `03-paper-analysis`.
 - Formatting references: `07-citation-manager`. Drawing the flow diagram: `08-research-visualization`.
-- Meta-analysis: use `05-statistical-analysis` for planning and an established package (`metafor` or `meta` in R). This plugin does not compute pooled effects.
+- A recorded multi-reviewer review with imports, screening and conflicts: `14-systematic-review`. Pooling results: `15-meta-analysis`.
 - A clinical guideline or treatment decision needs an information specialist and clinical reviewers.

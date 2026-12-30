@@ -1,0 +1,11 @@
+{
+  "question": "",
+  "expected": {"population": [], "setting": [], "method": [], "theory": [], "data": [], "application": []},
+  "search_log": [{"database": "", "query": "", "date": "", "hits": null, "limits": ""}],
+  "targeted_searches": [],
+  "studies": [
+    {"id": "S1", "title": "", "year": null, "doi": "", "file": null, "checked_by": null,
+     "method": [], "population": [], "setting": [], "theory": [], "data": [], "application": [], "sample_size": null,
+     "objectives": [], "findings": [], "limitations": [], "future_work": []}
+  ]
+}
