@@ -18,7 +18,7 @@ It takes about a minute. Tests that need R, Tesseract, a C compiler or Claude Co
 | Layer | Where | Question |
 |---|---|---|
 | Unit and integration tests | `tests/test_*.py` | Does each part do what it says? |
-| Benchmark scenarios, 363 | `tests/benchmarks/*.yaml` | Does a task with a known answer give that answer? |
+| Benchmark scenarios, 407 | `tests/benchmarks/*.yaml` | Does a task with a known answer give that answer? |
 | Academic scenarios, 216 | `validation/scenarios/*.yaml` | Does it do so in eight fields and nine kinds of work? See [Academic validation](ACADEMIC_VALIDATION.md) |
 | Comparison with R | `scripts/r_comparison.py`, `scripts/meta_check.py` | Do statistics agree with established software on data nobody chose? |
 | Security | `tests/test_security.py` | Are hostile files, names and settings refused? See the [report](SECURITY_TEST_REPORT.md) |

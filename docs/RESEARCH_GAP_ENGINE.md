@@ -14,7 +14,7 @@ It compares coded studies, proposes gaps, and shows for each one what supports i
 | List studies that disagree | `gap contradictions evidence.json` | The program, from the reader's coding |
 | Propose and grade gaps | `gap analyse evidence.json --out gaps.json` | Fixed rules, below |
 | See what changed after a new search | `gap compare old.json new.json` | The program |
-| Write it up | `gap report gaps.json --out gap-report.md` | The program |
+| Write it up | `gap report gaps.json --out gap-report.md` (or `.docx`) | The program |
 
 The input format is `schemas/gap-evidence.schema.json`.
 

@@ -88,7 +88,7 @@ Any departure from the protocol is recorded, including one that seems harmless. 
 ```
 phd.py lab status mylab
 phd.py lab verify mylab
-phd.py lab report mylab --experiment E1 --out e1.md
+phd.py lab report mylab --experiment E1 --out e1.md        # or .docx
 ```
 
 `status` lists calibration, approvals, open deviations, coming bookings and files that changed after they were recorded. Keep the `head` hash from `verify` somewhere else, for example in a dated email to the supervisor. Later, `phd.py lab verify mylab --head HASH` shows whether lines were removed.

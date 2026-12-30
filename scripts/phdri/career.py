@@ -168,7 +168,7 @@ def support(text: str, rec: dict) -> dict:
     """Compare a letter or statement with the record: counts, degrees, prizes, strong words. Unsupported sentences are listed, not corrected."""
     validate(rec, "career")
     if len(text.split()) < 20:
-        raise PhdriError("invalid_input", "The text has fewer than 20 words.")
+        raise PhdriError("invalid_input", f"The text has {len(text.split())} words. At least 20 words are needed.", "Give the whole letter or statement as a file, not a single sentence. For one sentence, compare it with the record by eye.")
     rows = []
     add = lambda s, kind, why: rows.append({"sentence": s.strip()[:300], "kind": kind, "why": why})
     P = rec.get("publications") or []

@@ -221,7 +221,7 @@ def _prepare(spec):
         if (m := number(words)) and not s.get("source") and "ILLUSTRATIVE" not in words:
             problems.append(f"{i} '{name[:40]}' ({m[0]})")
     if problems:
-        raise PhdriError("unsourced_number", "Numeric results without a source: " + "; ".join(problems[:8]), "Add 'source' to the slide or section, or write ILLUSTRATIVE in its text.")
+        raise PhdriError("unsourced_number", "Numeric results without a source: " + "; ".join(problems[:8]), "Add 'source' to the slide or section, or write ILLUSTRATIVE in its text if the number is an invented example. SIMULATED results need the run or file as their source.")
 
 
 def timing(spec: dict) -> dict:

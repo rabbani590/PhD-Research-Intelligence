@@ -60,7 +60,7 @@ def studies(n):
 LOG = [{"database": d, "query": "burnout", "date": "2026-01-01", "hits": 10} for d in ("Scopus", "PubMed")]
 
 
-@pytest.mark.parametrize("n,log,grade", [(12, [], "unsupported"), (12, LOG[:1], "preliminary"), (9, LOG, "preliminary"), (10, LOG, "supported"), (12, [{"database": "Scopus"}, {"database": "PubMed"}], "unsupported"), (12, [LOG[0], LOG[0]], "preliminary")])
+@pytest.mark.parametrize("n,log,grade", [(12, [], "unsupported"), (12, LOG[:1], "weak"), (9, LOG, "weak"), (10, LOG, "moderate"), (12, [{"database": "Scopus"}, {"database": "PubMed"}], "unsupported"), (12, [LOG[0], LOG[0]], "weak")])
 def test_gap_grades(n, log, grade):
     r = L.gaps({"studies": studies(n), "dimensions": ["population", "method"], "expected": {"method": ["experiment"]}, "search_log": log})
     assert r["grade"] == grade and "novel" not in str(r).lower()

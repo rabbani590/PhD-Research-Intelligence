@@ -25,7 +25,7 @@ def register(group, cmd, A):
     cmd(g, "relate", "Axial coding: relate two codes", lambda a: m.relate(a.dir, a.source, a.relation, a.target, a.by, a.memo), d, A("--source", required=True), A("--relation", required=True, choices=list(m.RELATIONS)), A("--target", required=True), A("--memo", required=True), by)
     cmd(g, "core", "Selective coding: name the core category", lambda a: m.core(a.dir, a.code, a.by, a.memo), d, A("--code", required=True), A("--memo", required=True), by)
     cmd(g, "theme", "Add or change a theme", lambda a: m.theme(a.dir, read_json(a.file), a.by), d, A("--file", required=True, help="JSON with name, claim, support, contrary, contrary_note"), by)
-    cmd(g, "trace", "Trace themes to codes, quotations and files", lambda a: m.trace(a.dir, a.out), d, A("--out", metavar="FILE", help="write a .md report"))
+    cmd(g, "trace", "Trace themes to codes, quotations and files", lambda a: m.trace(a.dir, a.out), d, A("--out", metavar="FILE", help="write a report as .md or .docx"))
     cmd(g, "content", "Content analysis counts", lambda a: m.content(a.dir, read_json(a.dictionary) if a.dictionary else None, a.unit, a.leave_out), d, A("--dictionary", metavar="FILE"), A("--unit", default="document", choices=["document", "speaker"]), A("--leave-out", action="append", metavar="SPEAKER"))
     cmd(g, "stories", "Show coded narratives in order", lambda a: m.narrative_map(a.dir, a.document), d, A("--document", metavar="ID"))
     cmd(g, "saturation", "New codes per transcript", lambda a: m.saturation(a.dir), d)

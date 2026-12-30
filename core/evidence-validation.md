@@ -34,11 +34,14 @@ For a project with several texts or skills, use the [evidence record](evidence-r
 
 A gap is a statement about a search. It is only as strong as the search.
 
+All tools and skills use one scale. (Until version 3.1.1, `lit gaps` said `preliminary` for `weak` and `supported` for `moderate`.)
+
 | Grade | Requirement |
 |---|---|
-| `unsupported` | No recorded search |
-| `preliminary` | One database, or fewer than 10 coded studies |
-| `supported` | Two or more databases, recorded strings and dates, 10 or more coded studies |
+| `unsupported` | No recorded search, or a search found work that already answers it |
+| `weak` | One database, or fewer than 10 coded studies, or no search aimed at a gap that rests on absence |
+| `moderate` | Two or more databases, recorded strings and dates, 10 or more coded studies |
+| `strong` | Also: searches aimed at this gap, papers that state the need, and records checked by a person. Only `gap analyse` gives it |
 
 No grade means "novel". Also ask whether the gap matters: an unstudied combination may be unstudied for a good reason.
 

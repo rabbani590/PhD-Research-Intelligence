@@ -552,11 +552,9 @@ def notebook(path) -> dict:
 
 def report(folder, out) -> dict:
     st, v = _load(folder), verify(folder)
-    dst = _full(folder, out)
-    if dst.suffix.lower() != ".md":
-        raise PhdriError("bad_format", "The report is written as .md.")
-    if dst.exists():
-        raise PhdriError("would_overwrite", f"'{dst.name}' already exists.", "Choose a new file name.")
+    from .writer import report_path, save as save_report
+
+    dst = report_path(_full(folder, out), "reproducibility report")
     esc = lambda x: str(x if x is not None else "").replace("|", "\\|").replace("\n", " ")
     table = lambda head, rows: ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(map(esc, r)) + " |" for r in rows] + [""] if rows else ["None recorded.", ""]
     good = [r for r in st["runs"] if r["checks"] and r["checks"][-1]["verdict"].startswith("matched")]
@@ -572,7 +570,7 @@ def report(folder, out) -> dict:
     L += ["## Open problems", ""] + ([f"- {x}" for x in dict.fromkeys(open_)] or ["None found by the checks."]) + [""]
     L += ["## What this does not cover", "", "- Whether the method, the code or the conclusions are correct.", "- Another computer, unless a repeat in another environment is listed above.", "- Files, services and manual steps that were not declared.",
           "- Hardware, drivers and system libraries.", "- Replication, which means new data."] + (["- Experiments in the stated list: their numbers were not checked."] if st["log"] else []) + [""]
-    write_atomic(dst, "\n".join(L))
+    save_report(dst, "\n".join(L))
     return {"file": str(dst), "runs": len(st["runs"]), "successful": len(ok), "repeated_with_match": len(good), "open_problems": len(dict.fromkeys(open_))}
 
 

@@ -163,7 +163,7 @@ Data profile, cleaning log, analysis plan, results with assumptions, results tex
 - [ ] Effect size and interval accompany every p-value
 - [ ] All tests that were run are reported, with correction where a family of tests exists
 - [ ] No causal wording without a design that supports it
-- [ ] Synthetic or example data is labelled `ILLUSTRATIVE` wherever its numbers appear
+- [ ] Invented example data is labelled `ILLUSTRATIVE`, and results of a simulation that was run `SIMULATED`, wherever their numbers appear
 
 ## Boundaries
 

@@ -106,7 +106,7 @@ phd.py repro show .
 ### 8. Report
 
 ```
-phd.py repro report . --out reproducibility.md
+phd.py repro report . --out reproducibility.md        # or .docx
 ```
 
 Complete `templates/reproducibility-statement.md` for the thesis or paper. For a notebook that repeats one statistical test, use `phd.py stats notebook` from `05-statistical-analysis`.

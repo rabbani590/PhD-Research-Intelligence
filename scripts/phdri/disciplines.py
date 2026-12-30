@@ -100,6 +100,37 @@ def _find(pack: dict, method: str) -> dict | None:
     return best
 
 
+# Methods that every field knows, for when no pack holds them: words, approaches they serve, and what they can show.
+_COMMON = [
+    (r"interviews?|focus groups?", {"qualitative", "interpretive", "mixed"}, "what people experience, mean or say, in their own words"),
+    (r"(?:thematic|content|narrative|discourse) analysis|grounded theory|phenomenolog\w+|ethnograph\w+|participant observation", {"qualitative", "interpretive", "mixed"}, "patterns of meaning in words, actions or documents"),
+    (r"close reading|hermeneutic\w*|textual analysis|philolog\w+", {"interpretive", "theoretical", "qualitative"}, "an argued reading of particular works"),
+    (r"(?:randomi[sz]ed|controlled|clinical) trials?|rct|(?:controlled|laboratory|lab|field) experiments?|experiment", {"experimental", "quantitative", "mixed"}, "whether a planned change causes a measured effect"),
+    (r"survey|questionnaire|cohort|case control|cross sectional|longitudinal|panel", {"quantitative", "mixed"}, "how common something is and what it goes together with"),
+    (r"simulation|finite element|fluid dynamics|monte carlo|agent based|numerical model\w*", {"computational", "quantitative", "experimental", "mixed"}, "how a stated model behaves under assumed conditions"),
+    (r"machine learning|deep learning|neural network\w*|benchmark\w*|classifier", {"computational", "quantitative", "experimental"}, "how well an algorithm predicts on data that it has not seen"),
+    (r"(?:formal|mathematical) proof|theorem\w*|axiomatic|conceptual analysis", {"theoretical", "computational"}, "what follows from stated assumptions"),
+]
+
+
+def _elsewhere(method: str, home: str) -> tuple | None:
+    """A method that this pack does not list, from common knowledge or another field: (name, approaches, what it shows, when to avoid it)."""
+    text, best = " ".join(_words(method)), (0.0, None)
+    w = _stems(_words(method))
+    for p in list_packs():
+        if p == home or not (m := _find(pack := load_pack(p), method)):
+            continue
+        ratio = max(len(w & s) / len(w | s) for label in (m["id"], m["name"]) if (s := _stems(_words(label))))
+        if ratio > best[0]:
+            best = ratio, (f"{m['name']} ({pack['name']})", set(m["approaches"]), m["when"], m["avoid_when"])
+    if best[0] >= .6:
+        return best[1]
+    for rx, serves, shows in _COMMON:
+        if re.search(rf"\b(?:{rx})\b", text):
+            return method, serves, f"it shows {shows}", None
+    return best[1] if best[0] >= .5 else None
+
+
 def _criteria(pack: dict, approach: str) -> list[str]:
     criteria = pack["evaluation_criteria"]
     if approach in criteria:
@@ -124,7 +155,7 @@ def fit(discipline: str, approach: str, method: str | None = None) -> dict:
 
     out = {"discipline": discipline, "discipline_name": pack["name"], "approach": approach, "method": method,
            "matched": None, "verdict": "fits", "reasons": [], "alternatives": [m["name"] for m in suited][:6],
-           "criteria": _criteria(pack, approach), "do_not_impose": pack["do_not_impose"],
+           "better": [{"name": m["name"], "when": m["when"]} for m in suited[:3]], "criteria": _criteria(pack, approach), "do_not_impose": pack["do_not_impose"],
            "note": "Guidance from this pack, not a ruling. The supervisor and the examining community decide."}
 
     if not (method or "").strip():
@@ -160,6 +191,18 @@ def fit(discipline: str, approach: str, method: str | None = None) -> dict:
             out["reasons"] = [f"'{method}' is an analytical procedure rather than a whole design. It can serve a {approach} study "
                               "when the question and the data suit it.", "Check its assumptions against the data before relying on it."]
             return out
+        if other := _elsewhere(method, discipline):
+            name, serves, when, avoid = other
+            detail = [f"What it is for: {when.rstrip('.')}."] + ([f"Avoid when: {avoid}"] if avoid else [])
+            if approach in serves:
+                out["verdict"] = "possible"
+                out["reasons"] = [f"'{method}' suits a {approach} question, but the {pack['name']} pack does not list it, so examiners in this field may ask why it was chosen.", *detail, "Cite studies in the field that used it, and agree it with the supervisor."]
+            else:
+                out["verdict"] = "mismatch"
+                out["reasons"] = [f"'{method}' is a {' or '.join(a for a in APPROACHES if a in serves and a != 'mixed')} method and does not answer a {approach} question.", *detail,
+                                  f"A {approach} study in {pack['name']} is judged by: {'; '.join(c.rstrip('.') for c in _criteria(pack, approach)[:3])}. This method gives no evidence of that kind.",
+                                  "Choose one of the methods under 'better', or change the question and the approach openly."]
+            return out
         out["verdict"] = "unknown_method"
         out["reasons"] = [f"'{method}' is not listed in the {pack['name']} pack.",
                           "This is not a rejection. Assess it from the methods literature of the field, and ask what it would "
@@ -184,5 +227,6 @@ def fit(discipline: str, approach: str, method: str | None = None) -> dict:
                           f"On its own it would not produce the kind of evidence a {approach} question is judged by.",
                           "Either change the approach openly, or choose one of the alternatives listed here.", *conditions]
 
+    out["better"] = [b for b in out["better"] if b["name"] != matched["name"]]
     out["alternatives"] = [a for a in out["alternatives"] if a != matched["name"]]
     return out

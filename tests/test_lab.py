@@ -138,6 +138,11 @@ def test_deviation_and_report(L):
     for want in ("raw.csv", "corrects N1", "S1 may be degraded", "No approval is recorded", "never calibrated", "not a validated electronic record"):
         assert want in t
     assert code(lab.report, L.dir, "E1", out) == "would_overwrite"
+    lab.report(L.dir, "E1", L.tmp / "e1.docx", T)
+    import docx
+
+    d = docx.Document(str(L.tmp / "e1.docx"))
+    assert "S1 may be degraded" in "\n".join([p.text for p in d.paragraphs] + [c.text for tb in d.tables for r in tb.rows for c in r.cells])
 
 
 def test_parallel_writers_keep_the_chain(L):

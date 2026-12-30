@@ -51,7 +51,7 @@ Main question: [ ]
 |---|---|---|---|---|---|
 | | | | | | |
 
-Gap grade: `unsupported` / `preliminary`. Why the gap may exist: [ ]
+Gap grade: `unsupported` / `weak` / `moderate`. Why the gap may exist: [ ]
 
 ## 10. Feasibility
 

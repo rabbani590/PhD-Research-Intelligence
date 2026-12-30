@@ -42,6 +42,8 @@ def overclaim_flags(text: str) -> list[dict]:
     return out
 
 
+# SIMULATED: a real result of a model. ILLUSTRATIVE: an invented example, which can never be evidence.
+SIMULATED = re.compile(r"\bSIMULATED\b")
 _DATA = re.compile(r"\.(?:csv|tsv|xlsx?|ods|json|parquet|feather|sav|dta|rds|rdata|mat|h5|npy|sql|db|sqlite)$", re.I)
 
 
@@ -81,6 +83,9 @@ def check_claims(ledger: dict) -> dict:
             if not linked:
                 problems.append({"id": c["id"], "problem": "interpretation not linked to evidence"})
             problems += [{"id": c["id"], "problem": f"refers to missing claim {r}"} for r in linked if r not in ids]
+            by_id = {x["id"]: x for x in ledger["claims"]}
+            if any(SIMULATED.search(by_id[r]["text"]) for r in linked if r in by_id) and not re.search(r"simulat|\bmodel(?:led|s)?\b", c["text"], re.I):
+                problems.append({"id": c["id"], "problem": "rests on simulated results and does not say so", "fix": "Write 'in the simulation' or SIMULATED in the sentence."})
             if gone := _not_covered(c, {x["id"]: x for x in ledger["claims"]}):
                 problems.append({"id": c["id"], "problem": f"judges {', '.join(gone)}, but the linked evidence does not mention {'it' if len(gone) == 1 else 'them'}", "fix": "Link the result for each one, or limit the sentence."})
         problems += [{"id": c["id"], "problem": f["kind"], "excerpt": f["excerpt"], "fix": f["fix"]} for f in overclaim_flags(c["text"])]

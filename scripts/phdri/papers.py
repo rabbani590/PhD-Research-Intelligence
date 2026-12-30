@@ -61,6 +61,13 @@ def split_sentences(text: str) -> list[str]:
     return [s.replace("\u0001", " ").strip() for s in re.split(r"(?<=[.!?])\s+(?=[A-Z(\[“\"])", text) if s.strip()]
 
 
+_THINGS = (r"nodes|sensors?|devices|boards|microcontrollers|robots|vehicles|batteries|cells|machines|beams|coupons|specimens|plots|fields|farms|sites|stations|wells|catchments|lakes|rivers|trees|plants|seedlings|leaves|"
+           r"mice|rats|animals|cows|birds|fish|insects|larvae|colonies|isolates|strains|genomes|sequences|cultures|soils?|cores|buildings|houses|rooms|wards|clinics|hospitals|schools|classes|classrooms|universities|villages|cities|districts|countries|companies|"
+           r"texts|letters|novels|poems|manuscripts|documents|newspapers|articles|papers|reviews|posts|tweets|recordings|scans|videos|sentences|programs|projects|repositories|stars|galaxies|crystals|films|samples")
+_SAMPLE = re.compile(rf"(?<![\d.,/-])(\d[\d,]*)\s+((?:(?!(?:days?|hours?|minutes?|seconds?|weeks?|months?|years?|times|points?|percent|per|of|in|to|and|or|the|from|for|with|on|at|by|were|was|kg|g|mg|cm|mm|m|km|ml|l)\b)[A-Za-z][\w-]*\s+){{0,2}}(?:{_THINGS}))\b")
+_NOT_COUNT = re.compile(r"(?:\b(?:figs?\.?|figures?|tables?|sections?|chapters?|eqs?\.?|equations?|appendix|versions?|types?|classes|levels?|steps?|no\.|page|pp?\.)\s*|[<>=±]\s*)$", re.I)
+
+
 _ABS = re.compile(r"^\W{0,3}(?:a\s?b\s?s\s?t\s?r\s?a\s?c\s?t|summary)\b\*{0,2}(?:\s*(?:[:.|—–-]|$)\s*|\s+(?=[A-Z]))(?P<rest>.*)$", re.I)
 _LABEL = r"background(?: and (?:purpose|objectives?|aims?))?|objectives?|aims?|purpose|importance|context|introduction|rationale|significance"
 _PART = re.compile(rf"^(?:{_LABEL})(?:\s*[:.]\s*|\s+)(?=[\"A-Z0-9]).{{25,}}|^(?:BACKGROUND|OBJECTIVES?|AIMS?|PURPOSE|IMPORTANCE)$", re.I)
@@ -232,6 +239,12 @@ def analyse(path, ocr: str = "auto", lang: str = "eng") -> dict:
                 value = int((m[1] or m[2] or m[4]).replace(",", ""))
                 unit = m[3] or m[5]
                 if value > 1 and (value, unit) not in seen:
+                    seen.add((value, unit))
+                    sizes.append({"n": value, "unit": unit, "page": page, "section": k})
+            for m in _SAMPLE.finditer(line):
+                value, unit = int(m[1].replace(",", "")), re.sub(r"\s+", " ", m[2])
+                year = 1900 <= value <= 2100 and "," not in m[1] and re.search(r"\b(?:in|since|of|from|until|during|by|and|to|before|after)\s*$|^\s*$", line[:m.start()], re.I)
+                if value > 1 and not year and not _NOT_COUNT.search(line[:m.start()]) and not any(v == value and (u is None or u in unit) for v, u in seen):
                     seen.add((value, unit))
                     sizes.append({"n": value, "unit": unit, "page": page, "section": k})
     dois = _own_doi(doc, secs)

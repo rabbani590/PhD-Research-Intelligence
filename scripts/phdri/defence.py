@@ -282,11 +282,9 @@ def status(folder) -> dict:
 def report(folder, out) -> dict:
     """Write the whole exchange: each challenge, its place in the text, the answers and the verdicts."""
     d, s = _load(folder), status(folder)
-    dst = check_path(out, must_exist=False)
-    if dst.suffix.lower() != ".md":
-        raise PhdriError("bad_format", "The defence report is written as .md.", "Give a file name that ends in .md.")
-    if dst.exists():
-        raise PhdriError("would_overwrite", f"'{dst.name}' already exists.", "Choose a new file name.")
+    from .writer import report_path, save as save_report
+
+    dst = report_path(out, "defence report")
     e = lambda t: re.sub(r"\s+", " ", str(t)).replace("|", "\\|").replace("<", "&lt;")
     u = s["unresolved"]
     L = [f"# Defence report: {e(d['title'])}", "", NOTE, "", "## Where it stands", "",
@@ -315,5 +313,5 @@ def report(folder, out) -> dict:
             for x in sorted(f["answers"] + f["verdicts"], key=lambda x: x["at"]):
                 L += [f"- {'Answer' if 'how' in x else 'Verdict'} by {e(x['by'])} (round {x['round']}, {(x.get('how') or x['outcome']).replace('_', ' ')}): {e(x.get('text') or x.get('reason'))}"]
             L += [""] if f["answers"] else []
-    write_atomic(dst, "\n".join(L))
+    save_report(dst, "\n".join(L))
     return {"file": str(dst), "unresolved": {k: len(v) for k, v in u.items()}, "not_reviewed_yet": s["not_reviewed_yet"]}

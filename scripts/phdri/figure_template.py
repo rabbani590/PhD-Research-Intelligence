@@ -559,7 +559,7 @@ def main():
     if not diagram:
         ax.set_xlabel(xl)
         ax.set_ylabel(yl)
-    title = " ".join(filter(None, ["[ILLUSTRATIVE DATA]" if c.get("illustrative") else "", c.get("title") or ""]))
+    title = " ".join(filter(None, ["[ILLUSTRATIVE DATA]" if c.get("illustrative") else "[SIMULATED DATA]" if c.get("simulated") else "", c.get("title") or ""]))
     if title and diagram:
         ax.text(4, ax.get_ylim()[1] - 5, title, fontsize=10, weight="bold", va="center")
     elif title:

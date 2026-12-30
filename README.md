@@ -82,7 +82,7 @@ You can also call one directly, such as `/phd-research-intelligence:07-citation-
 | Part | How |
 |---|---|
 | All tools | Automated tests on every push, on Windows and Linux with Python 3.10 and 3.13: see [Actions](https://github.com/rabbani590/phd-research-intelligence/actions) |
-| Research tasks | 363 executable scenarios with known answers, part of those tests |
+| Research tasks | 407 executable scenarios with known answers, part of those tests |
 | Academic work in eight fields | 216 further scenarios, from the choice of a topic to publication: see [Academic validation](docs/ACADEMIC_VALIDATION.md) |
 | Statistics | 17 tests and 12 models gave the results of R on 180 random datasets: see [Statistical methods](docs/STATISTICAL_METHODS.md) |
 | Meta-analysis on real studies | Data of 13 published meta-analyses, 96 analyses, same results as R. The published results of Colditz 1994 (BCG vaccine) and Hackshaw 1997 (passive smoking) were reproduced |

@@ -13,7 +13,16 @@
 - `repro seeds` sees generators that are kept in a variable, with and without a seed.
 - Defence Mode, peer review and supervisor review name the section for Word and text files, which have no fixed pages.
 - Gaps about the setting have the kind `setting` (before: `geographic`; old records still work), and the suggested search looks for work outside the dominant setting.
+- `lit gaps` uses the same grades as `gap analyse`: `weak` (before: `preliminary`) and `moderate` (before: `supported`). It never gives `strong`.
+- `discipline fit` explains why a method does not suit the approach and names better ones. A method from another field is `possible` or `mismatch`; only a method that no pack holds is `unknown_method`.
+- `paper extract` finds samples that are not people, such as "48 sensor nodes".
+- `journal match` and `statement check` say how many words the text has and how many are needed.
+- The label `SIMULATED` (results of a model that was run) is separate from `ILLUSTRATIVE` (an invented example). Simulated results still need a source, and `claims check` reports a conclusion that hides that it rests on them. Figures take `"simulated": true`.
 - `stats notebook` holds no path of the computer that made it.
+
+**Added**
+- Reports of `defence`, `gap`, `lab`, `repro` and `qual trace` as `.docx` besides `.md`.
+- 44 benchmark scenarios for figures, thesis, journals, defence and software (407 in total).
 
 ## [3.1.1] - 2026-12-30
 

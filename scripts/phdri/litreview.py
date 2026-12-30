@@ -225,9 +225,9 @@ def gaps(data: dict) -> dict:
     if not complete:
         grade, why = "unsupported", "No recorded search with a string and a date."
     elif len(dbs) < 2 or len(studies) < 10:
-        grade, why = "preliminary", f"{len(dbs)} database(s) and {len(studies)} coded study(ies); 'supported' needs at least 2 and 10."
+        grade, why = "weak", f"{len(dbs)} database(s) and {len(studies)} coded study(ies); 'moderate' needs at least 2 and 10."
     else:
-        grade, why = "supported", f"{len(dbs)} databases with recorded strings and dates, and {len(studies)} coded studies."
+        grade, why = "moderate", f"{len(dbs)} databases with recorded strings and dates, and {len(studies)} coded studies. This is the highest grade here: 'strong' needs a search aimed at the gap, with gap analyse."
     expected = data.get("expected") or {}
     levels = {d: list(dict.fromkeys([*map(str, expected.get(d, [])), *(v for s in studies for v in values(s, d))])) for d in dims}
     cells = []

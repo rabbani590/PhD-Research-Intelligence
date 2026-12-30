@@ -18,7 +18,7 @@ Tests that need Tesseract or R are skipped when those are absent.
 
 | Command | Checks |
 |---|---|
-| `python -m pytest -n auto` | Code, 363 benchmarks, skills, links, documented commands, schemas, packaging |
+| `python -m pytest -n auto` | Code, 407 benchmarks, skills, links, documented commands, schemas, packaging |
 | `python scripts/live_check.py` | Real requests to the public services |
 | `python scripts/extraction_check.py` | Paper reading against 29 published articles. Downloads about 100 MB |
 | `python scripts/review_replay.py` | Replay of a published review. Downloads about 30 MB |

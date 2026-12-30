@@ -108,7 +108,7 @@ phd.py qual stories study
 
 ```
 phd.py qual theme study --file theme.json --by "Mia Roy"
-phd.py qual trace study --out trace.md
+phd.py qual trace study --out trace.md        # or .docx
 ```
 
 A theme is a claim, not a topic: "Supervision" is a topic. Search for the participant who does not fit. The trace warns when support comes from one speaker or no contrary case was sought.

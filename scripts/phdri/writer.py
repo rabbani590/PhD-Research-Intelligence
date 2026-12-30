@@ -47,6 +47,24 @@ def write(lines: list[str] | str, out) -> dict:
     return {"file": str(dst), "sha256": sha256(dst), "to_complete": [g[14:-1].strip() for g in gaps]}
 
 
+def save(dst, text: str):
+    """Write a finished report as .md or .docx."""
+    if dst.suffix.lower() == ".docx":
+        _docx(text.replace("&lt;", "<"), dst)
+        return dst
+    return write_atomic(dst, text)
+
+
+def report_path(out, what: str):
+    """Check the name of a report: .md or .docx, and nothing there yet."""
+    dst = check_path(out, must_exist=False)
+    if dst.suffix.lower() not in (".md", ".docx"):
+        raise PhdriError("bad_format", f"The {what} is written as .md or .docx.", "Give a file name that ends in .docx for Word, or in .md.")
+    if dst.exists():
+        raise PhdriError("would_overwrite", f"'{dst.name}' already exists.", "Choose a new file name.")
+    return dst
+
+
 def _runs(par, text):
     for i, bit in enumerate(re.split(r"\*\*(.+?)\*\*", text.replace("\\|", "|"))):
         for k, part in enumerate(ITALIC.split(bit)):
@@ -79,7 +97,7 @@ def _docx(text, dst):
         flush()
         if m := re.match(r"(#{1,4}) (.*)", line):
             d.add_heading(m[2], len(m[1]) - 1)
-        elif m := re.match(r"- (?:\[( |x)\] )?(.*)", line):
+        elif m := re.match(r"\s*- (?:\[( |x)\] )?(.*)", line):
             _runs(d.add_paragraph(style="List Bullet"), ({" ": "☐ ", "x": "☑ "}.get(m[1], "")) + m[2])
         elif m := re.match(r"\d+\. (.*)", line):
             _runs(d.add_paragraph(style="List Number"), m[1])

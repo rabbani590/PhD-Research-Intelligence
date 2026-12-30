@@ -47,7 +47,7 @@ State of version 3.1.0, 30 December 2026. "Tested" means automated tests with kn
 | Server tools | 11 | 20 | 37 | 40 |
 | Workflows | 4 | 4 | 11 | 11 |
 | Reviewer agents | 0 | 4 | 6 | 6 |
-| Benchmark scenarios | 64 | 228 | 363 | 363 |
+| Benchmark scenarios | 64 | 228 | 363 | 407 |
 | Automated tests, scenarios included | 267 | 689 | see [readiness report](V3_READINESS.md) | see [readiness report](V3_READINESS.md) |
 | Academic scenarios | 0 | 0 | 0 | 216 |
 | Behaviour cases for Claude | 18 | 34 | 52 | 56 |

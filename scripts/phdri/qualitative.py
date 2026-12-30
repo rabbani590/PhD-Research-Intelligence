@@ -476,12 +476,15 @@ def trace(folder, out=None) -> dict:
     used = {i for t in q["themes"] for i in t["support"] + t["contrary"]}
     res = {"title": q["title"], "approach": q["approach"], "themes": ts, "codings_not_used_in_a_theme": len([c for c in _live(q) if c["id"] not in used]), "open_suggestions": sum(c["status"] == "suggested" for c in q["codings"]), "note": NOTE}
     if out:
+        from .writer import report_path, save
+
+        dst = report_path(out, "theme trace")
         L = [f"# Theme trace: {q['title']}", ""]
         line = lambda x: f"- \"{x['quote']}\" ({x['speaker'] or 'no speaker'}, {x['document']}, segment {x['segment']}" + (f", {x['time']}" if x["time"] else "") + f") [{x['coding']}, code: {x['code']}, coder: {x['coder']}" + (f", accepted by {x['accepted_by']}" if x["origin"] == "ai_suggested" else "") + "]"
         for t in ts:
             L += [f"## {t['id']} {t['name']}", "", t["claim"], "", f"Support: {len(t['support'])} quotation(s), {t['speakers']} speaker(s), {t['documents']} document(s).", "", *map(line, t["support"]), "", "Contrary cases:", "", *(map(line, t["contrary"]) if t["contrary"] else [t["contrary_note"] or "None recorded."]), ""]
             L += [f"> Check: {w}" for w in t["warnings"]] + [""]
-        res = {"file": str(write_atomic(out, "\n".join(L + [NOTE, ""]))), "themes": len(ts), "warnings": {t["id"]: t["warnings"] for t in ts if t["warnings"]}}
+        res = {"file": str(save(dst, "\n".join(L + [NOTE, ""]))), "themes": len(ts), "warnings": {t["id"]: t["warnings"] for t in ts if t["warnings"]}}
     return res
 
 

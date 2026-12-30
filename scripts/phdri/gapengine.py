@@ -346,11 +346,9 @@ def report(result: dict, out) -> dict:
     """Write the gap report. Every gap shows its papers, pages, search coverage and what would change its grade."""
     if not isinstance(result, dict) or "gaps" not in result or "coverage" not in result:
         raise PhdriError("invalid_input", "Give the saved output of gap analyse.")
-    dst = check_path(out, must_exist=False)
-    if dst.suffix.lower() != ".md":
-        raise PhdriError("bad_format", "The gap report is written as .md.")
-    if dst.exists():
-        raise PhdriError("would_overwrite", f"'{dst.name}' already exists.", "Choose a new file name.")
+    from .writer import report_path, save as save_report
+
+    dst = report_path(out, "gap report")
     c = result["coverage"]
     esc = lambda t: re.sub(r"\s+", " ", str(t)).replace("|", "\\|").replace("<", "&lt;")
 
@@ -371,7 +369,7 @@ def report(result: dict, out) -> dict:
         L += ["What holds the grade back:", "", *([f"- {x}" for x in g["confidence"]["held_back_by"]] or ["- Nothing in the rules. Judgement is still needed."]), "", *(["What would make the record stronger:", "", *[f"- {x}" for x in g["confidence"]["to_strengthen"]], ""] if g["confidence"].get("to_strengthen") else []), "Open questions:", "", *[f"- {x}" for x in g["unresolved_questions"]], "",
               f"Research needed: {g['research_needed']}", "", f"Search to run next: `{esc(g['check_with'])}`", ""]
     L += ["## How the grades work", "", "`unsupported`, `weak`, `moderate` and `strong` describe the record behind a gap: papers that state it with a page, databases searched, searches aimed at it, and whether a person checked the records. They do not describe importance or novelty.", ""]
-    write_atomic(dst, "\n".join(L))
+    save_report(dst, "\n".join(L))
     return {"file": str(dst), "gaps": len(result["gaps"]), "strong": sum(g["confidence"]["level"] == "strong" for g in result["gaps"])}
 
 

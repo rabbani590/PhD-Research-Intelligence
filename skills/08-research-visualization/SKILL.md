@@ -15,7 +15,7 @@ A research figure makes one comparison easy to see and hard to misread. Every pl
 
 ## Inputs
 
-- The data file, or the actual computed results. Never plot numbers invented to "show what it could look like" unless the figure itself says `ILLUSTRATIVE`.
+- The data file, or the actual computed results. Never plot numbers invented to "show what it could look like" unless the figure itself says `ILLUSTRATIVE` (`"illustrative": true`). Results of a model that was run are marked `"simulated": true`.
 - The one sentence that the reader should take from the figure.
 - The unit of analysis, the n in each group, and what any error bar will mean.
 - For diagrams: components, relations, and the source of each relation (theory, data or proposal).

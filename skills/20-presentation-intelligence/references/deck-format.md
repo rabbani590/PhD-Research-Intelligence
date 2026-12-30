@@ -46,7 +46,7 @@ Text size is chosen from a fixed range (18 to 32 points for main text), and text
 
 | Code | Reason | Do this |
 |---|---|---|
-| `unsourced_number` | A result such as `12.5%` or `p = .03` has no `source` | Add the source, or mark the slide ILLUSTRATIVE |
+| `unsourced_number` | A result such as `12.5%` or `p = .03` has no `source` | Add the source, or mark the slide ILLUSTRATIVE if the number is invented as an example (SIMULATED does not replace the source) |
 | `too_much_text` | Does not fit at a readable size | Shorten, split, or move to notes |
 | `low_contrast` | Accent colour too light | Choose a darker one |
 | `bad_format` | SVG, PDF or a damaged picture | Export as PNG at 300 dpi |

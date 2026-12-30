@@ -70,7 +70,7 @@ This reads the new text and shows for each challenge whether the words changed. 
 ## 7. Report
 
 ```
-phd.py defence report ./defence --out defence-report.md
+phd.py defence report ./defence --out defence-report.md        # or .docx
 ```
 
 Suggest that the author take open critical challenges to the supervisor, and a statistical one to a statistician. If the university or journal asks about the use of AI, the author declares it.

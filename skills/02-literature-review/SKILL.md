@@ -113,7 +113,7 @@ Follow `references/synthesis-and-gaps.md`. Organise by idea, not by paper. For e
 
 ### 10. Identify gaps
 
-For a quick cross-table of studies that are already coded, use `phd.py lit gaps coded.json`: it lists rare or empty combinations and grades the search (`unsupported`, `preliminary`, `supported`).
+For a quick cross-table of studies that are already coded, use `phd.py lit gaps coded.json`: it lists rare or empty combinations and grades the search (`unsupported`, `weak`, `moderate`; never `strong`, because it knows no search aimed at the gap).
 
 For a gap that the thesis will rest on, use the evidence engine. It keeps the paper, page and quotation behind every gap.
 
@@ -133,7 +133,7 @@ Without PDFs, start from `${CLAUDE_PLUGIN_ROOT}/templates/project/gap-evidence.j
 phd.py gap verify evidence.json --papers papers/
 phd.py gap contradictions evidence.json
 phd.py gap analyse evidence.json --out gaps.json
-phd.py gap report gaps.json --out gap-report.md
+phd.py gap report gaps.json --out gap-report.md        # or .docx
 phd.py gap compare gaps-before.json gaps.json
 ```
 

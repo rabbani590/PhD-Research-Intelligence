@@ -26,7 +26,7 @@ def _terms(text: str) -> Counter:
 def match(abstract: str, journals: list[dict]) -> dict:
     """Rank journals by the terms their scope shares with the abstract. journals: [{"name", "scope", ...}]"""
     if len((abstract or "").split()) < 20:
-        raise PhdriError("invalid_input", "Give an abstract of at least 20 words.")
+        raise PhdriError("invalid_input", f"The abstract has {len((abstract or '').split())} words. At least 20 words are needed.", "Give the whole abstract, or a paragraph on topic, method and result. Fewer words give a ranking by chance.")
     if not journals:
         raise PhdriError("invalid_input", "Give a list of candidate journals with their published aims and scope.", "Copy each scope from the journal's own site.")
     a, out, no_scope = _terms(abstract), [], []

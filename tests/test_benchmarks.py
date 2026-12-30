@@ -53,6 +53,9 @@ def test_scenario(s, tmp_path, monkeypatch):
         c.save()
     for k, v in (s.get("env") or {}).items():
         monkeypatch.setenv(k, v.replace("{d}", str(tmp_path)))
+    for step in s.get("before") or []:  # commands that prepare the record
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert phd.main([str(a).replace("{d}", str(tmp_path)) for a in step]) == 0, step
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         code = phd.main([str(a).replace("{d}", str(tmp_path)) for a in s["run"]])

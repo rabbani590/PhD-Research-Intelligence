@@ -15,7 +15,7 @@ The `repro` commands keep a record of data, code and results in `.phd-research/r
 | `phd.py repro show DIR` | Shows the record |
 | `phd.py repro seeds PATH` | Finds Python, R and notebook code that uses random numbers without a seed |
 | `phd.py repro notebook FILE` | Checks run order, errors, local paths and seeds. Runs nothing |
-| `phd.py repro report DIR --out report.md` | Writes a report, with what it does not cover |
+| `phd.py repro report DIR --out report.md` (or `.docx`) | Writes a report, with what it does not cover |
 
 ## How a repeat works
 

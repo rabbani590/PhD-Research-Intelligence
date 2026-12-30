@@ -39,7 +39,7 @@ Types: `seminar`, `conference`, `defence`. The outline is a starting point full 
 
 One message for each slide, stated in the title as a sentence: "Recall was higher after extended sleep", not "Results". Then add only what supports it: a figure, a small table or a few short points. Move explanation to the notes. The fields are in `references/deck-format.md`.
 
-Any numeric result needs a `source`. Every figure and table needs a `source`, and every figure needs `alt` text that says what it shows. For made-up examples write ILLUSTRATIVE on the slide. Ask about permission before using a figure from someone else's publication.
+Any numeric result needs a `source`. Every figure and table needs a `source`, and every figure needs `alt` text that says what it shows. For made-up examples write ILLUSTRATIVE on the slide. Results of a simulation that was run say SIMULATED and keep their source. Ask about permission before using a figure from someone else's publication.
 
 ### 4. Build
 

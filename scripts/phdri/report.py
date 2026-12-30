@@ -5,7 +5,7 @@ import re
 
 from . import __version__
 from .common import PhdriError, check_path, now, sha256, validate, write_atomic
-from .integrity import check_claims, overclaim_flags
+from .integrity import SIMULATED, check_claims, overclaim_flags
 from .writer import _runs
 
 _NUMBER = re.compile(r"\bp\s*[<=>]\s*0?\.\d+|\b\d+(?:\.\d+)?\s?%|\b(?:n|N|r|t|F|d|OR|HR|RR|M|SD|χ2|R2)\s*=\s*-?\d|\b\d+\.\d+\b")
@@ -65,11 +65,13 @@ def build(spec: dict, out) -> dict:
                 loose.append(f"{s['heading']}: '{m[0]}'")
     if loose:
         raise PhdriError("unsourced_number", "Paragraphs contain numeric results outside the claim ledger: " + "; ".join(loose[:8]),
-                         "Move each result into the ledger with its source, or mark the paragraph ILLUSTRATIVE.")
+                         "Move each result into the ledger with its source, or mark the paragraph ILLUSTRATIVE if the number is an invented example. SIMULATED results are results: they need the run or file that they come from.")
     figs = {s["figure"]: check_path(s["figure"]) for s in spec["sections"] if s.get("figure")}
     prov = [f"Generated {now()} by PhD Research Intelligence {__version__}.",
             f"Claims used: {len(used)} (" + ", ".join(f"{sum(claims[i]['type'] == t for i in used)} {t}" for t in ("evidence", "interpretation", "assumption", "suggestion")) + ").",
             "Traceability was checked. Whether each source supports its claim was not."]
+    if sim := [i for i in dict.fromkeys(used) if SIMULATED.search(claims[i]["text"])]:
+        prov.append(f"Simulated results: {', '.join(sim)}. They come from a model and are not observations.")
     prov += [f"Figure {p.name}: SHA-256 {sha256(p)[:16]}." for p in figs.values()]
     prov += [f"Not checked: {x}" for x in spec.get("not_checked", [])] + [f"Open problem: {w.get('claim') or w.get('section')}: {w['problem']}" for w in warnings]
     (_md if dst.suffix.lower() == ".md" else _docx)(spec, claims, figs, prov, dst)

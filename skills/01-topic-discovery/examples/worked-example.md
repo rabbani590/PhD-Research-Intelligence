@@ -28,6 +28,6 @@ Error increases with cumulative humidity exposure. *Reasoning:* a known mechanis
 
 ## Gap statement
 
-> In two OpenAlex searches (strings and dates in the log), we found no study following such sensors for a year in occupied wards. Grade: **preliminary**. The gap may exist because reference instruments are costly to leave in place.
+> In two OpenAlex searches (strings and dates in the log), we found no study following such sensors for a year in occupied wards. Grade: **weak** (one database). The gap may exist because reference instruments are costly to leave in place.
 
 **What a poor answer would have said:** "This is the first study of IoT air quality in hospitals and will reduce infections by 30%." It claims novelty without a search and invents a result.

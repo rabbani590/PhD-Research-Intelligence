@@ -379,11 +379,9 @@ def status(folder, today=None) -> dict:
 
 def report(folder, experiment, out, today=None) -> dict:
     """Write one experiment, with everything linked to it, as Markdown."""
-    dst = check_path(out, must_exist=False)
-    if dst.suffix.lower() != ".md":
-        raise PhdriError("bad_format", "The report is written as .md.")
-    if dst.exists():
-        raise PhdriError("would_overwrite", f"'{dst.name}' already exists.", "Choose a new file name.")
+    from .writer import report_path, save as save_report
+
+    dst = report_path(out, "experiment report")
     events = _load(folder)
     s = state(events)
     x, day = _get(s, "experiments", experiment, "experiment"), _day(today) if today else dt.date.today()
@@ -411,5 +409,5 @@ def report(folder, experiment, out, today=None) -> dict:
     dev = [d for d in s["deviations"].values() if d["experiment"] == experiment]
     L += ["## Deviations", ""] + ([f"- {d['id']} ({d['status']}): {d['what']}\n  - Impact: {d.get('impact') or 'not stated'}\n  - Cause: {d.get('cause') or 'not stated'}\n  - Corrective action: {d.get('corrective_action') or 'not stated'}" for d in dev] or ["None recorded."])
     L += ["", "## Record", "", f"The chain of {len(events)} lines was intact when this was written ({now()}). Head hash: `{events[-1]['hash']}`.", "", NOTICE, ""]
-    write_atomic(dst, "\n".join(L))
+    save_report(dst, "\n".join(L))
     return {"file": str(dst), "entries": len(mine), "deviations": len(dev), "head": events[-1]["hash"]}

@@ -74,7 +74,7 @@ Paths on this page such as `schemas/…` and `templates/…` start at the plugin
 | `cite verify`, `cite format`, `cite check` | `.bib`, or JSON that follows `schemas/reference.schema.json` |
 | `claims check` | `schemas/claim-ledger.schema.json` |
 | `evidence add`, `supervision add`, `quality rate` | `schemas/evidence-input`, `supervision`, `quality-rating` (`.schema.json`) |
-| `report build` | `schemas/report.schema.json`; start from `templates/report/report-spec.json`. A paragraph with a numeric result is refused unless the number is in the claim ledger or the paragraph is marked `ILLUSTRATIVE` |
+| `report build` | `schemas/report.schema.json`; start from `templates/report/report-spec.json`. A paragraph with a numeric result is refused unless the number is in the claim ledger or the paragraph is marked `ILLUSTRATIVE` (an invented example). `SIMULATED` marks results of a model that was run, and these need their source |
 | `journal assess` | `{"journal": "", "issn": "", "checks": [{"id": "", "answer": "yes", "source": "https://…", "checked_on": "YYYY-MM-DD"}]}` |
 | `viz render` | `schemas/viz.schema.json` |
 | `ethics check`, `ethics draft` | `schemas/ethics-plan.schema.json` |

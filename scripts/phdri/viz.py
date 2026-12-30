@@ -79,7 +79,7 @@ def _caption(c, info) -> str:
     if c["kind"] in ("bar", "line") and c.get("y") and c["error"] != "none":
         bits.append(("Error bars show " if c["kind"] == "bar" else "Shaded bands show ") + ERRORS[c["error"]])
     bits += [n[0].upper() + n[1:] for n in info.get("notes", [])]
-    return ("ILLUSTRATIVE DATA. " if c.get("illustrative") else "") + ". ".join(b.rstrip(".") for b in bits) + "."
+    return ("ILLUSTRATIVE DATA. " if c.get("illustrative") else "SIMULATED DATA. " if c.get("simulated") else "") + ". ".join(b.rstrip(".") for b in bits) + "."
 
 
 def render(spec: dict, out_dir, base=None) -> dict:
